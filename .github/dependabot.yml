@@ -1,0 +1,10 @@
+# Dependabot updates only the course's own automation. Team folders get no automatic PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    labels: []

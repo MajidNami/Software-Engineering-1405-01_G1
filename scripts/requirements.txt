@@ -1,0 +1,4 @@
+# Packages for scripts/se.py and scripts/ci.py
+PyYAML>=6.0
+jsonschema>=4.20
+ruff>=0.15

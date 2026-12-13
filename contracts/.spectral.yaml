@@ -1,0 +1,4 @@
+# Lint rules for every contracts/<team>/openapi.yaml (run by CI with Spectral).
+extends: ["spectral:oas"]
+rules:
+  info-contact: off

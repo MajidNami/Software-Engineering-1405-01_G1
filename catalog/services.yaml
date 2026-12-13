@@ -1,0 +1,164 @@
+# Service catalog: the single source for services, teams, members and ports.
+#
+# CODEOWNERS, labels, the service table in README.md, the team section of
+# each service README, issue-form choices and deploy/compose.yaml are all
+# generated from this file. After editing it, run:
+#
+#     python scripts/se.py generate
+#
+# and commit the result. CI fails if a generated file is out of date.
+#
+# Field guide
+#   code        Service code (S1 … S8, C1, C2). Never changes, even if a name does.
+#   kind        team: built by student team(s) | staff: contract and mock maintained by course staff
+#   status      proposed | active | frozen | retired
+#               frozen: kept for reference, no new work; retired: removed from the system
+#   teams       One entry per team. A service taken by two teams has two entries
+#               (S5A and S5B); each team has its own folder, contract and container.
+#     code      Team code; the folder name is its lower-case form (S5A -> services/s5a)
+#     members   GitHub usernames. Names, student numbers and contacts never go here.
+#     port      Local port of the team container (teams from 9101, staff mocks from 9121)
+#     stack     Selects the CI checks for the service (django | mock)
+
+term: "1405-1"
+
+# GitHub usernames of course staff. They own catalog/, docs/, platform/, .github/
+# and the staff services, and review any folder whose team has no members yet.
+staff:
+  - MajidNami
+
+services:
+  - code: S1
+    name_fa: اطلس و جست‌وجو
+    name_en: Atlas & Discovery
+    kind: team
+    status: active
+    teams:
+      - code: S1
+        name: Hasan Dandeh Be Dandeh
+        members: []
+        port: 9101
+        stack: django
+
+  - code: S2
+    name_fa: برنامه‌ریز سفر گروهی
+    name_en: Group Trip Planner
+    kind: team
+    status: active
+    teams:
+      - code: S2
+        name: The Endgame
+        members: []
+        port: 9102
+        stack: django
+
+  - code: S3
+    name_fa: رویدادها و تجربه‌ها
+    name_en: Events & Experiences
+    kind: team
+    status: active
+    teams:
+      - code: S3
+        name: REST In Peace
+        members: []
+        port: 9103
+        stack: django
+
+  - code: S4
+    name_fa: طبیعت‌گردی، وضعیت و ایمنی
+    name_en: Trails, Conditions & Safety
+    kind: team
+    status: active
+    teams:
+      - code: S4
+        name: BlueByte
+        members: []
+        port: 9104
+        stack: django
+
+  - code: S5
+    name_fa: نظر، رسانه و اعتماد
+    name_en: Reviews, Media & Trust
+    kind: team
+    status: active
+    teams:
+      - code: S5A
+        name: Prometheus
+        members: []
+        port: 9105
+        stack: django
+      - code: S5B
+        name: Stardust
+        members: []
+        port: 9106
+        stack: django
+
+  - code: S6
+    name_fa: طراحی مسیر
+    name_en: Route Planner
+    kind: team
+    status: active
+    teams:
+      - code: S6A
+        name: Tea++
+        members: []
+        port: 9107
+        stack: django
+      - code: S6B
+        name: Ctrl Z
+        members: []
+        port: 9108
+        stack: django
+
+  - code: S7
+    name_fa: میراث و تاریخ
+    name_en: Heritage & History
+    kind: team
+    status: active
+    teams:
+      - code: S7
+        name: QuadCore
+        members: []
+        port: 9109
+        stack: django
+
+  - code: S8
+    name_fa: روایت‌ها و گشت‌های مجازی
+    name_en: Stories & Virtual Tours
+    kind: team
+    status: active
+    teams:
+      - code: S8A
+        name: LebDev
+        members: []
+        port: 9110
+        stack: django
+      - code: S8B
+        name: "314"
+        members: []
+        port: 9111
+        stack: django
+
+  - code: C1
+    name_fa: امکانات و حمل‌ونقل
+    name_en: Facilities & Transportation
+    kind: staff
+    status: active
+    teams:
+      - code: C1
+        name: Course staff
+        members: []
+        port: 9121
+        stack: mock
+
+  - code: C2
+    name_fa: دانشنامه
+    name_en: Encyclopedia
+    kind: staff
+    status: active
+    teams:
+      - code: C2
+        name: Course staff
+        members: []
+        port: 9122
+        stack: mock
