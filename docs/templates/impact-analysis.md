@@ -1,24 +1,24 @@
-# تحلیل اثر تغییر: عنوان کوتاه
+# Change impact analysis: short title
 
-<!-- این فایل را در docs/changes/ سرویس خود با نام YYYY-MM-DD-short-title.md کپی کنید. -->
+<!-- Copy this file to your service's docs/changes/ folder as YYYY-MM-DD-short-title.md. -->
 
-- **درخواست تغییر:** `#` شماره Issue
-- **تاریخ:**
+- **Change request:** issue `#`
+- **Date:**
 
-## تغییر
+## Change
 
-<!-- چه چیزی تغییر می‌کند و چرا. -->
+<!-- What changes and why. -->
 
-## اثر
+## Impact
 
-| مورد اثرپذیر | شناسه یا مسیر | شرح اثر |
+| Affected item | ID or path | Impact |
 | --- | --- | --- |
-| نیازمندی | `FR-01.2` | |
-| قرارداد | `contracts/s4/openapi.yaml` | |
-| مصرف‌کنندگان | `S2` | |
-| داده و پایگاه داده | | |
-| آزمون‌ها | | |
+| Requirement | `FR-01.2` | |
+| Contract | `contracts/s4/openapi.yaml` | |
+| Consumers | `S2` | |
+| Data and database | | |
+| Tests | | |
 
-## ریسک و بازگشت
+## Risk and rollback
 
-<!-- آنچه ممکن است خراب شود، چگونه پیش از ادغام سنجیده می‌شود و در صورت مشکل چگونه به حالت پیشین برمی‌گردیم. -->
+<!-- What could break, how it is verified before merging, and how to roll back if needed. -->

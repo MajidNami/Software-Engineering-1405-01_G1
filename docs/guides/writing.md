@@ -1,29 +1,29 @@
-# نوشتن اسناد
+# Writing documents
 
-اسناد مخزن با Markdown نوشته می‌شوند تا مانند کد بازبینی شوند و تغییر هر خط در تاریخچه بماند. قواعد نگارش اسناد درس برای اسناد مخزن هم برقرار است.
+Documents in this repository are written in Markdown so they are reviewed like code and every changed line stays in the history.
 
-## متن راست‌به‌چپ
+## Style
 
-- شناسه، نام فایل، مسیر، دستور و کد را داخل علامت کد (backtick) بنویسید، مانند `FR-01.2` یا `services/s4/`. این کار هم جست‌وجو را ساده می‌کند و هم ترتیب کلمه‌ها در متن راست‌به‌چپ به هم نمی‌ریزد.
-- هر جا اصطلاحی از یک استاندارد می‌آید، معادل انگلیسی آن را یک بار کنار واژه فارسی بیاورید، مانند «تغییر شکننده ‎(Breaking Change)‎».
-- جدول را به فهرست‌های بلند ترجیح دهید.
+- Put IDs, file names, paths, commands and code in backticks, for example `FR-01.2` or `services/s4/`. This keeps them searchable and keeps mixed right-to-left and left-to-right text in order.
+- Prefer tables to long lists.
+- Write each requirement as a single sentence with a single behavior.
 
-## شناسه‌ها و ارجاع
+## IDs and references
 
-| مورد | شناسه در سند تیم | ارجاع از سند یا Issue دیگر |
+| Item | ID in the team's document | Reference from another document or issue |
 | --- | --- | --- |
-| داستان کاربر | `US-01` | `S4:US-01` |
-| نیازمندی عملکردی و غیرعملکردی | `FR-01.2`، `NFR-01.1` | `S4:FR-01.2` |
-| فرض، تصمیم و پرسش باز | `AS-01`، `DE-01`، `OQ-01` | `S4:OQ-01` |
-| نیاز بین‌سرویسی | `N-01` | `S2:N-01` |
-| تصمیم معماری | `ADR-001` | `S4:ADR-001` |
-| درخواست تغییر قرارداد | شماره Issue | `#45` |
+| User story | `US-01` | `S4:US-01` |
+| Functional and non-functional requirement | `FR-01.2`, `NFR-01.1` | `S4:FR-01.2` |
+| Assumption, decision, open question | `AS-01`, `DE-01`, `OQ-01` | `S4:OQ-01` |
+| Cross-service need | `N-01` | `S2:N-01` |
+| Architecture decision | `ADR-001` | `S4:ADR-001` |
+| Contract change request | Issue number | `#45` |
 
-شناسه‌های سند فاز ۳ تغییر نمی‌کنند. شناسه‌ای که یک بار به کار رفته دوباره استفاده نمی‌شود و نیازمندی حذف‌شده با عبارت «حذف‌شده» در سند می‌ماند. در سرویس دوتیمی، پیشوند ارجاع کد تیم است، مانند `S5A:FR-02.1`.
+IDs from the Phase 3 document never change. An ID is never reused; a removed requirement stays in the document marked as removed. In a service with two teams, the prefix is the team code, for example `S5A:FR-02.1`.
 
-## سربرگ سند
+## Front matter
 
-هر سند اصلی تیم با سربرگی مانند این آغاز می‌شود:
+Each main team document starts with front matter like this:
 
 ```yaml
 ---
@@ -33,25 +33,25 @@ version: "1.0"
 ---
 ```
 
-با هر تغییر نیازمندی پس از نسخه پایه، شماره نسخه بالا می‌رود و یک ردیف به جدول «تاریخچه تغییر» افزوده می‌شود.
+After the baseline, every requirement change increases the version and adds a row to the change history table.
 
-## نمودار
+## Diagrams
 
-نمودارها با [Mermaid](https://mermaid.js.org/) در خود فایل نوشته می‌شوند و GitHub آن‌ها را نمایش می‌دهد. تصویر نمودار پذیرفته نیست، چون نمی‌توان آن را مانند متن بازبینی کرد. نمونه مدل حالت:
+Diagrams are written in [Mermaid](https://mermaid.js.org/) inside the document, and GitHub renders them. Diagram images are not accepted because they cannot be reviewed like text. Example state model:
 
 ````markdown
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending: ثبت پیشنهاد (FR-02.1)
-    Pending --> Published: تأیید بازبین (FR-02.2)
-    Pending --> Rejected: رد با دلیل (FR-02.3)
-    Rejected --> Pending: اصلاح و ثبت دوباره (FR-02.4)
+    [*] --> Pending: submit proposal (FR-02.1)
+    Pending --> Published: reviewer approves (FR-02.2)
+    Pending --> Rejected: reviewer rejects with a reason (FR-02.3)
+    Rejected --> Pending: edit and resubmit (FR-02.4)
     Published --> [*]
 ```
 ````
 
-نمودار توالی ‎(sequenceDiagram)‎، کلاس ‎(classDiagram)‎ و موجودیت-رابطه ‎(erDiagram)‎ هم به همین شکل نوشته می‌شوند.
+Sequence (`sequenceDiagram`), class (`classDiagram`) and entity-relationship (`erDiagram`) diagrams are written the same way.
 
-## بررسی خودکار
+## Automated checks
 
-`python scripts/se.py check` سربرگ و بخش‌های الزامی `srs.md`، جدول نیازهای بین‌سرویسی و پیوندهای درونی همه اسناد را بررسی می‌کند. CI قالب Markdown را هم با markdownlint می‌سنجد و نتیجه آن فقط هشدار است.
+`python scripts/se.py check` verifies the front matter and required sections of `srs.md`, the cross-service needs table and the internal links of all documents. CI also runs markdownlint on changed documents; its findings are warnings only.

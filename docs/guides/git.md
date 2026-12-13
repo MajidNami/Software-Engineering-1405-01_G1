@@ -1,43 +1,43 @@
-# Git و GitHub در این مخزن
+# Git and GitHub for this repository
 
-این راهنما فقط همان بخشی از Git را می‌گوید که برای کار در این مخزن لازم است. روند کامل کار و قاعده‌های بازبینی در [CONTRIBUTING.md](../../CONTRIBUTING.md) آمده است.
+This guide covers only the Git you need for this repository. The full workflow and review rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-## یک بار برای همیشه
+## One-time setup
 
-۱. Git را نصب کنید و نام و رایانامه کامیت‌ها را تنظیم کنید. برای اینکه رایانامه شخصی شما در تاریخچه عمومی مخزن نیاید، می‌توانید از رایانامه noreply خود GitHub استفاده کنید؛ این نشانی در GitHub، بخش Settings و سپس Emails دیده می‌شود.
+1. Install Git and set the name and email used in your commits. To keep your personal email out of this public history, you can use your GitHub noreply address, shown in GitHub under **Settings → Emails**.
 
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "12345678+username@users.noreply.github.com"
-```
+   ```bash
+   git config --global user.name "Your Name"
+   git config --global user.email "12345678+username@users.noreply.github.com"
+   ```
 
-۲. دعوت‌نامه مخزن را بپذیرید و مخزن را clone کنید. برای ورود به GitHub از خط فرمان، برای نمونه Git Credential Manager (همراه Git برای Windows) یا دستور `gh auth login` کافی است.
+2. Accept the repository invitation and clone the repository. To sign in to GitHub from the command line, Git Credential Manager (bundled with Git for Windows) or `gh auth login` is enough.
 
-```bash
-git clone https://github.com/MajidNami/Software-Engineering-1405-01_G1.git
-```
+   ```bash
+   git clone https://github.com/MajidNami/Software-Engineering-1405-01_G1.git
+   ```
 
-## چرخه هر کار
+## The cycle for each piece of work
 
 ```bash
 git switch main
-git pull                                   # آخرین نسخه main
-git switch -c s4/docs/srs-p3               # شاخه تازه برای همین کار
+git pull                                   # latest main
+git switch -c s4/docs/srs-p3               # a new branch for this work
 git add services/s4/docs/srs.md
-git commit -m "تبدیل سند فاز ۳ به Markdown"
-git push -u origin s4/docs/srs-p3          # سپس در GitHub روی Compare & pull request بزنید
+git commit -m "Convert the Phase 3 document to Markdown"
+git push -u origin s4/docs/srs-p3          # then click "Compare & pull request" on GitHub
 ```
 
-هر شاخه برای یک کار کوچک است. کار را در چند کامیت کوچک انجام دهید و زود PR باز کنید؛ PR کوچک زودتر بازبینی و ادغام می‌شود. پس از ادغام، به `main` برگردید، `git pull` کنید و برای کار تازه شاخه تازه بسازید.
+Each branch is for one small piece of work. Commit in small steps and open the PR early; small PRs are reviewed and merged sooner. After the merge, switch back to `main`, run `git pull` and start a new branch for the next task.
 
-اگر بازبین تغییری خواست، روی همان شاخه کامیت تازه بسازید و `git push` کنید؛ PR خودکار به‌روز می‌شود.
+If a reviewer requests changes, add commits to the same branch and `git push`; the PR updates automatically.
 
-## مشکلات رایج
+## Common problems
 
-| مشکل | راه حل |
+| Problem | Solution |
 | --- | --- |
-| push به `main` رد شد | تغییر مستقیم `main` ممکن نیست. با `git switch -c <شاخه>` شاخه بسازید؛ تغییرهای کامیت‌نشده با شما می‌آیند |
-| GitHub می‌گوید شاخه با `main` تداخل ‎(conflict)‎ دارد | `git pull origin main`، تداخل را در فایل‌های نشان‌داده‌شده حل کنید، سپس `git add`، `git commit` و `git push` |
-| فایل `.env` یا رمزی را کامیت کرده‌اید | [SECURITY.md](../../SECURITY.md) را دنبال کنید؛ ابتدا رمز را باطل کنید |
-| بررسی `ci-ok` قرمز است | روی Details بزنید؛ پیام هر بررسی دستور درست کردن را می‌گوید. پیش از push می‌توانید `python scripts/se.py check` را اجرا کنید |
-| PR تأیید لازم دارد | از یک هم‌تیمی بخواهید در بخش Reviewers بازبینی کند؛ نویسنده PR نمی‌تواند PR خودش را تأیید کند |
+| Push to `main` is rejected | `main` cannot be changed directly. Create a branch with `git switch -c <branch>`; uncommitted changes come with you |
+| GitHub reports a conflict with `main` | Run `git pull origin main`, resolve the conflicts in the listed files, then `git add`, `git commit` and `git push` |
+| You committed a `.env` file or a secret | Follow [SECURITY.md](../../SECURITY.md); revoke the secret first |
+| The `ci-ok` check is red | Click **Details**; each check says how to fix it. Run `python scripts/se.py check` before pushing |
+| The PR needs an approval | Ask a teammate to review it under **Reviewers**; authors cannot approve their own PRs |

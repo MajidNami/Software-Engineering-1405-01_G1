@@ -1,49 +1,48 @@
-# تنظیمات مخزن
+# Repository settings
 
-این راهنما فقط برای کادر درس است. همه تنظیمات با حساب مالک مخزن و از بخش Settings انجام می‌شوند و یک بار کافی است.
+This guide is for the course staff only. All settings are made once, by the repository owner, under **Settings**.
 
-## ۱. General
+## 1. General
 
-| بخش | تنظیم |
+| Section | Setting |
 | --- | --- |
-| Features | Issues روشن؛ Wiki، Projects و Discussions خاموش |
-| Pull Requests | فقط Allow squash merging روشن، با پیام پیش‌فرض Pull request title and description؛ Allow merge commits و Allow rebase merging خاموش |
-| Pull Requests | Automatically delete head branches روشن |
+| Features | Issues on; Wiki, Projects and Discussions off |
+| Pull Requests | Only **Allow squash merging** on, with the default message **Pull request title and description**; **Allow merge commits** and **Allow rebase merging** off |
+| Pull Requests | **Automatically delete head branches** on |
 
-## ۲. Rules › Rulesets › New branch ruleset
+## 2. Rules → Rulesets → New branch ruleset
 
-| تنظیم | مقدار |
+| Setting | Value |
 | --- | --- |
 | Ruleset name | `main` |
 | Enforcement status | Active |
-| Bypass list | Repository admin (فقط برای اضطرار) |
+| Bypass list | Repository admin (emergencies only) |
 | Target branches | Include default branch |
-| Restrict deletions | روشن |
-| Require linear history | روشن |
-| Require a pull request before merging | روشن: Required approvals = 1، Dismiss stale pull request approvals when new commits are pushed، Require review from Code Owners، Require conversation resolution before merging؛ Allowed merge methods = Squash |
-| Require status checks to pass | روشن: بررسی `ci-ok`؛ گزینه Require branches to be up to date before merging خاموش |
-| Block force pushes | روشن |
+| Restrict deletions | On |
+| Require linear history | On |
+| Require a pull request before merging | On: required approvals = 1; dismiss stale pull request approvals when new commits are pushed; require review from Code Owners; require conversation resolution before merging; allowed merge methods = Squash |
+| Require status checks to pass | On: `ci-ok`; **Require branches to be up to date before merging** off |
+| Block force pushes | On |
 
-بررسی `ci-ok` پس از نخستین اجرای CI در فهرست بررسی‌ها دیده می‌شود.
+The `ci-ok` check appears in the list after CI has run once.
 
-## ۳. Code security
+## 3. Code security
 
-Secret scanning و Push protection را روشن کنید. Dependabot alerts و Dependabot security updates هم روشن باشند.
+Turn on secret scanning and push protection, Dependabot alerts and Dependabot security updates.
 
-## ۴. Actions › General
+## 4. Actions → General
 
-در بخش Workflow permissions گزینه Read repository contents and packages permissions را انتخاب کنید و Allow GitHub Actions to create and approve pull requests را خاموش نگه دارید. هر گردش‌کار دسترسی لازم خود را در فایل خودش تعیین می‌کند.
+Under **Workflow permissions**, choose **Read repository contents and packages permissions** and leave **Allow GitHub Actions to create and approve pull requests** off. Each workflow declares the permissions it needs.
 
-## ۵. اعضا و تیم‌ها
+## 5. Members and teams
 
-۱. نام کاربری GitHub اعضای هر تیم را در `members` همان تیم در [`catalog/services.yaml`](../../catalog/services.yaml) بنویسید، `python scripts/se.py generate` را اجرا کنید و نتیجه را با یک PR ادغام کنید.
+1. Add the GitHub usernames of each team's members to `members` in [`catalog/services.yaml`](../../catalog/services.yaml), run `python scripts/se.py generate` and merge the result through a PR.
+2. Under **Settings → Collaborators**, invite each member with the **Write** role and each coach with the **Triage** role. CODEOWNERS only recognizes users with write access.
 
-۲. در Settings › Collaborators هر عضو را با نقش Write و هر مربی را با نقش Triage دعوت کنید. CODEOWNERS فقط کسانی را می‌شناسد که دسترسی نوشتن دارند.
+## 6. Labels
 
-## ۶. برچسب‌ها
+After the first PR is merged, run the **Sync labels** workflow once from the Actions tab (**Run workflow**). It creates the labels in `.github/labels.yml` and runs again whenever that file changes. GitHub's default labels, such as `bug` and `enhancement`, can be deleted by hand.
 
-پس از ادغام نخستین PR، در Actions گردش‌کار Sync labels را یک بار با Run workflow اجرا کنید. این گردش‌کار برچسب‌های فایل `.github/labels.yml` را می‌سازد و با هر تغییر آن فایل خودکار دوباره اجرا می‌شود. برچسب‌های پیش‌فرض GitHub مانند `bug` و `enhancement` را می‌توانید دستی حذف کنید.
+## 7. Moving to a GitHub organization
 
-## ۷. انتقال به سازمان GitHub
-
-اگر مخزن به یک Organization منتقل شود، تنظیمات بالا و تاریخچه می‌مانند. پس از انتقال می‌توان برای هر تیم یک تیم GitHub ساخت و CODEOWNERS را به‌جای نام کاربری‌ها با نام تیم‌ها ساخت.
+If the repository is transferred to an organization, the settings above and the history are kept. Each team can then get a GitHub team, and CODEOWNERS can be generated with team names instead of usernames.

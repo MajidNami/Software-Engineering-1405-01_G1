@@ -1,12 +1,12 @@
-# بخش‌های مشترک قراردادها
+# Shared contract components
 
-این پوشه بخش‌هایی را نگه می‌دارد که همه قراردادها به یک شکل به کار می‌برند تا هر سرویس آن‌ها را دوباره طراحی نکند:
+This folder holds the parts that every contract uses in the same way, so no service has to design them again:
 
-| بخش | کاربرد |
+| Component | Purpose |
 | --- | --- |
-| مرجع موجودیت | شیوه یکسان اشاره به موجودیت سرویس دیگر، مانند یک مکان در C1 یا یک اثر در S7 |
-| پاکت رخداد | قالب یکسان رخدادهایی که سرویس‌ها پس از تغییر داده منتشر می‌کنند |
-| هویت کاربر | شیوه دریافت هویت کاربر واردشده از هسته |
-| قالب خطا | ساختار یکسان پاسخ خطا در همه API‌ها |
+| Entity reference | A uniform way to point to an entity owned by another service, such as a place in C1 or a heritage site in S7 |
+| Event envelope | A uniform format for the events services publish after their data changes |
+| User identity | How a service receives the identity of the signed-in user from the core |
+| Error format | A uniform structure for error responses across all APIs |
 
-این بخش‌ها را کادر درس نگه می‌دارد و قراردادهای تیم‌ها با `$ref` به آن‌ها ارجاع می‌دهند.
+These components are maintained by the course staff, and team contracts reference them with `$ref`.

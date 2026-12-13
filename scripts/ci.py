@@ -213,7 +213,7 @@ def quote(name: str) -> str:
     return urllib.parse.quote(name, safe="")
 
 
-PROVIDER_FIELDS = ("سرویس فراهم‌کننده", "قرارداد", "سرویس طرف دیگر")
+PROVIDER_FIELDS = ("Provider", "Contract", "Other service")
 FIELD = re.compile(r"^###\s+(?P<label>.+?)\s*\n+(?P<value>.*?)(?=^###\s|\Z)", re.M | re.S)
 CODE = re.compile(r"^\s*([SC]\d{1,2}[A-Z]?)\b")
 

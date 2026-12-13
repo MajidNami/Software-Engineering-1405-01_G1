@@ -48,9 +48,9 @@ class Team:
 
     @property
     def label(self) -> str:
-        """Human label used in issue forms, e.g. 'S5A · نظر، رسانه و اعتماد (Prometheus)'."""
-        team_name = "کادر درس" if self.service.kind == "staff" else self.name
-        return f"{self.code} · {self.service.name_fa} ({team_name})"
+        """Human label used in issue forms, e.g. 'S5A · Reviews, Media & Trust (Prometheus)'."""
+        team_name = "course staff" if self.service.kind == "staff" else self.name
+        return f"{self.code} · {self.service.name_en} ({team_name})"
 
 
 @dataclass
@@ -245,16 +245,15 @@ def user_link(user: str) -> str:
 
 def services_table(cat: Catalog) -> list[str]:
     rows = [
-        "| کد | سرویس | تیم | پوشه | پورت محلی |",
+        "| Code | Service | Team | Folder | Local port |",
         "| --- | --- | --- | --- | --- |",
     ]
     for s in cat.services:
-        title = f"{s.name_fa} ({s.name_en})"
+        title = s.name_en
         for t in s.teams:
             if s.kind == "staff":
-                rows.append(
-                    f"| `{t.code}` | {title} | کادر درس (قرارداد و mock) | `contracts/{t.folder}/` | `{t.port}` |"
-                )
+                staff = "Course staff (contract and mock)"
+                rows.append(f"| `{t.code}` | {title} | {staff} | `contracts/{t.folder}/` | `{t.port}` |")
             else:
                 rows.append(
                     f"| `{t.code}` | {title} | {t.name} | [`services/{t.folder}`](services/{t.folder}/) | `{t.port}` |"
@@ -264,23 +263,23 @@ def services_table(cat: Catalog) -> list[str]:
 
 def team_header(team: Team) -> list[str]:
     s = team.service
-    members = "، ".join(user_link(u) for u in team.members) if team.members else "هنوز ثبت نشده است"
+    members = ", ".join(user_link(u) for u in team.members) if team.members else "Not registered yet"
     lines = [
-        f"# {team.code} · {s.name_fa}",
+        f"# {team.code} · {s.name_en}",
         "",
         "| | |",
         "| --- | --- |",
-        f"| سرویس | `{s.code}` · {s.name_fa} ({s.name_en}) |",
-        f"| تیم | `{team.code}` · {team.name} |",
-        f"| اعضا | {members} |",
-        f"| پورت محلی | `{team.port}` |",
-        f"| قرارداد | `contracts/{team.folder}/` |",
-        "| سند نیازمندی‌ها | [`docs/srs.md`](docs/srs.md) |",
+        f"| Service | `{s.code}` · {s.name_en} |",
+        f"| Team | `{team.code}` · {team.name} |",
+        f"| Members | {members} |",
+        f"| Local port | `{team.port}` |",
+        f"| Contract | `contracts/{team.folder}/` |",
+        "| Requirements | [`docs/srs.md`](docs/srs.md) |",
     ]
     others = [t for t in s.teams if t is not team]
     if others:
-        names = "، ".join(f"`{t.code}` · {t.name}" for t in others)
-        lines.append(f"| تیم دیگر همین سرویس | {names} (پوشه، قرارداد و کانتینر جدا) |")
+        names = ", ".join(f"`{t.code}` · {t.name}" for t in others)
+        lines.append(f"| Other team on this service | {names} (separate folder, contract and container) |")
     return lines
 
 
@@ -302,31 +301,31 @@ def codeowners(cat: Catalog) -> str:
 
 
 STATUS_LABELS = [
-    ("status:registered", "ededed", "ثبت‌شده: در سند تیم آمده و هنوز به فراهم‌کننده اعلام نشده است"),
-    ("status:negotiating", "fbca04", "در حال گفت‌وگو: دو تیم درباره درخواست گفت‌وگو می‌کنند"),
-    ("status:accepted", "0e8a16", "پذیرفته‌شده: فراهم‌کننده پذیرفته و هنوز در قرارداد منتشر نشده است"),
-    ("status:published", "006b75", "منتشرشده در قرارداد"),
-    ("status:changed-or-rejected", "d4c5f9", "تغییر یا رد با دلیل"),
-    ("status:escalated", "d93f0b", "ارجاع به کادر"),
+    ("status:registered", "ededed", "Recorded in the team's documents, not yet sent to the provider"),
+    ("status:negotiating", "fbca04", "The two teams are discussing the request"),
+    ("status:accepted", "0e8a16", "Accepted by the provider, not yet published in the contract"),
+    ("status:published", "006b75", "Published in a contract version"),
+    ("status:changed-or-rejected", "d4c5f9", "Changed or rejected, with a reason"),
+    ("status:escalated", "d93f0b", "Escalated to the course staff"),
 ]
 
 TYPE_LABELS = [
-    ("type:contract-request", "c2e0c6", "درخواست قرارداد از سرویس فراهم‌کننده"),
-    ("type:change-request", "c2e0c6", "درخواست تغییر در قرارداد منتشرشده"),
-    ("type:integration-bug", "c2e0c6", "خطای یکپارچگی میان دو سرویس"),
-    ("type:boundary-question", "c2e0c6", "پرسش درباره مرز دو سرویس"),
+    ("type:contract-request", "c2e0c6", "Request for data or a capability from a provider"),
+    ("type:change-request", "c2e0c6", "Change to a published contract"),
+    ("type:integration-bug", "c2e0c6", "Response that does not match the published contract"),
+    ("type:boundary-question", "c2e0c6", "Which service owns a piece of data or a decision"),
 ]
 
 
 def labels(cat: Catalog) -> list[dict]:
     out: list[dict] = []
     for t in cat.contract_teams:
-        out.append({"name": f"svc:{t.folder}", "color": "1d76db", "description": f"{t.code} · {t.service.name_fa}"})
-    out.append({"name": "svc:platform", "color": "1d76db", "description": "هسته، درگاه و بسته مشترک کادر"})
+        out.append({"name": f"svc:{t.folder}", "color": "1d76db", "description": f"{t.code} · {t.service.name_en}"})
+    out.append({"name": "svc:platform", "color": "1d76db", "description": "Core, gateway and shared packages"})
     for t in cat.contract_teams:
-        out.append({"name": f"provider:{t.folder}", "color": "5319e7", "description": f"فراهم‌کننده: {t.code}"})
+        out.append({"name": f"provider:{t.folder}", "color": "5319e7", "description": f"Provider: {t.code}"})
     for t in cat.folder_teams:
-        out.append({"name": f"consumer:{t.folder}", "color": "bfd4f2", "description": f"مصرف‌کننده: {t.code}"})
+        out.append({"name": f"consumer:{t.folder}", "color": "bfd4f2", "description": f"Consumer: {t.code}"})
     for name, color, desc in TYPE_LABELS + STATUS_LABELS:
         out.append({"name": name, "color": color, "description": desc})
     return out

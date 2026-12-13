@@ -1,15 +1,15 @@
-# سرویس‌ها
+# Services
 
-هر تیم یک پوشه دارد که نام آن کد تیم است (مانند `s4`، یا `s5a` و `s5b` در سرویس دوتیمی). سند و کد هر سرویس کنار هم در همین پوشه‌اند و تأیید تیم مالک برای هر تغییر آن لازم است.
+Each team has one folder named after its team code (`s4`, or `s5a` and `s5b` for a service with two teams). The service's documents and code live side by side in that folder, and every change to it needs the owning team's approval.
 
-| مسیر | محتوا | از فاز |
+| Path | Contents | From phase |
 | --- | --- | --- |
-| `README.md` | مشخصات تیم (از کاتالوگ)، هدف و مرز سرویس و دستورهای اجرا | P4 |
-| `docs/srs.md` | سند نیازمندی‌ها، تبدیل‌شده از سند فاز ۳ | P4، هفته نخست |
-| `docs/design/` | تصمیم‌های معماری (ADR)، مدل داده، نمودارها، سناریوهای کیفی و طرح آزمون | P5 |
-| `docs/changes/` | تحلیل اثر هر تغییر کنترل‌شده | P6 |
-| `docs/validation/` | نتیجه آزمون مسیرهای کاربر، کاربردپذیری و پرسش تحقیق و توسعه | P7 |
-| `src/`، `tests/` | کد و آزمون‌های سرویس | P4 |
-| `Dockerfile`، `compose.yaml`، `.env.example` | اجرای سرویس و پایگاه داده آن | P4 |
+| `README.md` | Team details (from the catalog), purpose, service boundary and run commands | P4 |
+| `docs/srs.md` | Software requirements specification, converted from the Phase 3 document | P4, week 1 |
+| `docs/design/` | Architecture decisions (ADRs), data model, diagrams, quality scenarios and test plan | P5 |
+| `docs/changes/` | Impact analysis of each controlled change | P6 |
+| `docs/validation/` | Results of user-journey tests, usability tests and the R&D question | P7 |
+| `src/`, `tests/` | Service code and tests | P4 |
+| `Dockerfile`, `compose.yaml`, `.env.example` | Running the service and its database | P4 |
 
-پوشه [`_template/`](_template/) اسکلت آماده یک سرویس Django است که با `python scripts/se.py new-service <پوشه>` در پوشه هر تیم کپی می‌شود؛ فایل‌های موجود بازنویسی نمی‌شوند. قالب‌های اسناد در [`docs/templates/`](../docs/templates/) هستند.
+[`_template/`](_template/) is a ready-to-run Django service skeleton. `python scripts/se.py new-service <folder>` copies it into a team folder without overwriting existing files. Document templates are in [`docs/templates/`](../docs/templates/).

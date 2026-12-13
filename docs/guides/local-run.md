@@ -1,46 +1,46 @@
-# اجرای محلی
+# Running locally
 
-همه دستورها از ریشه مخزن و با ابزار `scripts/se.py` اجرا می‌شوند که روی Linux، macOS و Windows یکسان کار می‌کند.
+All commands run from the repository root with `scripts/se.py`, which works the same on Linux, macOS and Windows.
 
-## پیش‌نیازها
+## Prerequisites
 
-| ابزار | کاربرد |
+| Tool | Used for |
 | --- | --- |
-| Python 3.12 یا تازه‌تر | ابزار مخزن و سرویس‌های Django |
-| Git | کار با مخزن |
-| Docker با Compose نسخه ۲ (مانند Docker Desktop) | اجرای سرویس‌ها، پایگاه داده آن‌ها و mock قراردادها |
+| Python 3.12 or later | The repository tool and Django services |
+| Git | Working with the repository |
+| Docker with Compose v2 (for example Docker Desktop) | Running services, their databases and contract mocks |
 
-بسته‌های ابزار مخزن را یک بار نصب کنید:
+Install the tool's dependencies once:
 
 ```bash
 pip install -r scripts/requirements.txt
 ```
 
-## دستورها
+## Commands
 
-| دستور | کار |
+| Command | What it does |
 | --- | --- |
-| `python scripts/se.py check` | همان بررسی‌هایی که CI روی هر PR اجرا می‌کند: کاتالوگ، فایل‌های ساخته‌شده، ساختار `srs.md`، پیوندهای اسناد و فایل‌های ممنوع |
-| `python scripts/se.py up` | ساخت و اجرای همه سرویس‌هایی که کد دارند |
-| `python scripts/se.py up s4` | ساخت و اجرای یک سرویس و پایگاه داده آن |
-| `python scripts/se.py down` | توقف همه کانتینرهایی که `up` اجرا کرده است |
-| `python scripts/se.py mock c1` | اجرای mock یک قرارداد منتشرشده روی پورت همان سرویس |
-| `python scripts/se.py fix s4` | مرتب کردن قالب کد Python سرویس پیش از PR |
+| `python scripts/se.py check` | The checks CI runs on every PR: catalog, generated files, `srs.md` structure, document links and forbidden files |
+| `python scripts/se.py up` | Build and run every service that has code |
+| `python scripts/se.py up s4` | Build and run one service and its database |
+| `python scripts/se.py down` | Stop everything started by `up` |
+| `python scripts/se.py mock c1` | Run a mock of a published contract on that service's port |
+| `python scripts/se.py fix s4` | Format a service's Python code before opening a PR |
 
-پس از `up s4`، سرویس روی پورت خودش در دسترس است، مانند `http://localhost:9104/health/`. پورت هر تیم در [جدول سرویس‌ها](../../README.md) آمده است.
+After `up s4`, the service listens on its own port, for example `http://localhost:9104/health/`. Each team's port is in the [services table](../../README.md).
 
-## اجرای یک سرویس Django بدون Docker
+## Running a Django service without Docker
 
-برای توسعه سریع، می‌توانید سرویس را بدون Docker و با پایگاه داده SQLite محلی اجرا کنید:
+For fast iteration, you can run a service without Docker, using a local SQLite database:
 
 ```bash
 cd services/s4
 python -m venv .venv
-source .venv/bin/activate        # در Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt
 python src/manage.py migrate
 python src/manage.py runserver 9104
-pytest                            # آزمون‌های سرویس
+pytest                            # the service's tests
 ```
 
-تنظیمات محلی را در فایل `.env` بنویسید که از روی `.env.example` ساخته می‌شود. فایل `.env` هرگز کامیت نمی‌شود.
+Put local settings in a `.env` file created from `.env.example`. Never commit `.env`.

@@ -1,21 +1,21 @@
-<!-- عنوان PR: <نوع>(<پوشه سرویس>): <شرح>، مانند feat(s4): اطلاعیه بسته شدن مسیر. پرسش ۱، ۲ و ۴ الزامی‌اند و پاسخ یک‌خطی کافی است. -->
+<!-- Title: <type>(<service-folder>): <description>, for example "feat(s4): notify users when a trail is closed". Sections 1, 2 and 4 are required; one line each is enough. -->
 
-## ۱. چه تغییری و چرا
+## 1. What changed and why
 
-<!-- یک یا دو جمله. -->
+<!-- One or two sentences. -->
 
-## ۲. کار مرتبط
+## 2. Related work
 
-<!-- کلید کار در برد تیم یا شماره Issue، مانند Closes #12. -->
+<!-- Task key on the team board or issue number, for example "Closes #12". -->
 
-## ۳. آزمون‌ها
+## 3. Tests
 
-<!-- آزمون‌هایی که افزوده یا اجرا شد؛ اگر به این تغییر ربطی ندارد، خالی بماند. -->
+<!-- Tests added or run. Leave empty if not applicable. -->
 
-## ۴. استفاده از هوش مصنوعی
+## 4. Use of AI
 
-<!-- آیا استفاده شد، در چه کاری، و خروجی آن چگونه بررسی شد. اگر استفاده نشد، بنویسید «استفاده نشد». -->
+<!-- Whether AI was used, for what, and how its output was checked. If not used, write "Not used". -->
 
-## ۵. تصویر پیش و پس
+## 5. Screenshots
 
-<!-- فقط برای تغییر رابط کاربری. -->
+<!-- Before and after, for UI changes only. -->

@@ -1,25 +1,25 @@
-# ADR-000: عنوان کوتاه تصمیم
+# ADR-000: Short title of the decision
 
-<!-- این فایل را در docs/design/adr/ سرویس خود با نام ADR-001-short-title.md کپی کنید. شماره‌ها پشت سر هم‌اند و هرگز دوباره استفاده نمی‌شوند. -->
+<!-- Copy this file to your service's docs/design/adr/ folder as ADR-001-short-title.md. Numbers are sequential and never reused. -->
 
-- **وضعیت:** پیشنهادی | پذیرفته‌شده | کنارگذاشته | جایگزین‌شده با ADR-000
-- **تاریخ:**
-- **نیازمندی‌های مرتبط:** `FR-01.2`، `NFR-01.1`
+- **Status:** Proposed | Accepted | Deprecated | Superseded by ADR-000
+- **Date:**
+- **Related requirements:** `FR-01.2`, `NFR-01.1`
 
-## زمینه
+## Context
 
-<!-- مسئله، نیرو‌ها و محدودیت‌هایی که تصمیم را لازم کرده‌اند. -->
+<!-- The problem, forces and constraints that require a decision. -->
 
-## گزینه‌ها
+## Options
 
-| گزینه | مزیت | عیب |
+| Option | Pros | Cons |
 | --- | --- | --- |
 | | | |
 
-## تصمیم
+## Decision
 
-<!-- گزینه انتخاب‌شده و دلیل آن، در یک یا دو بند. -->
+<!-- The chosen option and why, in one or two paragraphs. -->
 
-## پیامدها
+## Consequences
 
-<!-- آنچه با این تصمیم آسان‌تر یا دشوارتر می‌شود و کارهایی که به دنبال دارد. -->
+<!-- What becomes easier or harder, and any follow-up work. -->

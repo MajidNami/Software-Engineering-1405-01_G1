@@ -1,46 +1,46 @@
 ---
-team: S8A      # کادر پر می‌کند
+team: S8A      # filled in by the course staff
 doc: srs
-version: "1.0"      # همان شماره نسخه سند فاز ۳
+version: "1.0"      # the version of the Phase 3 document
 ---
 
-# سند نیازمندی‌های S8A · روایت‌ها و گشت‌های مجازی
+# Software Requirements Specification — S8A Stories & Virtual Tours
 
-> این قالب موقت است و تا انتشار قالب نهایی فقط بخش‌های سند را نشان می‌دهد. متن سند فاز ۳ در هفته نخست فاز ۴ در همین بخش‌ها قرار می‌گیرد و شناسه‌های آن (`US-01`، `FR-01.2`، `NFR-01.1`، `AS-01`، `DE-01`، `OQ-01`) تغییر نمی‌کنند. بخش «مشخصات» سند فاز ۳ که نام اعضا را دارد، در این فایل نمی‌آید.
+> This is a provisional template that only lists the sections of the document; the final template will replace it. In the first week of Phase 4 the content of the Phase 3 document moves into these sections, and its IDs (`US-01`, `FR-01.2`, `NFR-01.1`, `AS-01`, `DE-01`, `OQ-01`) stay unchanged. The Phase 3 cover section with member names does not go into this file.
 
-## ۱. مرز سرویس
+## 1. Service boundary
 
-## ۲. گردآوری اطلاعات
+## 2. Information gathering
 
-## ۳. سناریو
+## 3. Scenario
 
-## ۴. واژه‌نامه
+## 4. Glossary
 
-## ۵. داستان‌های کاربر
+## 5. User stories
 
-## ۶. مدل حالت
+## 6. State model
 
-## ۷. نیازمندی‌های عملکردی
+## 7. Functional requirements
 
-## ۸. نیازمندی‌های غیرعملکردی
+## 8. Non-functional requirements
 
-## ۹. خارج از دامنه
+## 9. Out of scope
 
-## ۱۰. نیازهای بین‌سرویسی
+## 10. Cross-service needs
 
-همان جدول بخش ۶ سند فاز ۳، با یک ستون تازه در ابتدا: شناسه نیاز (`N-01`، `N-02` و …). در ستون «سرویس فراهم‌کننده» کد سرویس از کاتالوگ (مانند `S5`) یا نام C1 و C2 می‌آید.
+The table from section 6 of the Phase 3 document, with one new first column: the need ID (`N-01`, `N-02`, …). The provider column holds a service or team code from the catalog, such as `S5` or `C1`.
 
-| شناسه | سرویس فراهم‌کننده | داده یا قابلیت | زمان نیاز | مرتبط با | در نبود آن | در شرح فاز ۲ |
+| ID | Provider | Data or capability | When needed | Related to | Behavior when unavailable | In Phase 2 description |
 | --- | --- | --- | --- | --- | --- | --- |
 
-## ۱۱. ماتریس ردیابی
+## 11. Traceability matrix
 
-## ۱۲. اعتبارسنجی
+## 12. Validation
 
-## ۱۳. فرض‌ها، تصمیم‌ها و پرسش‌های باز
+## 13. Assumptions, decisions and open questions
 
-## ۱۴. تاریخچه تغییر
+## 14. Change history
 
-| نسخه | تغییر | دلیل |
+| Version | Change | Reason |
 | --- | --- | --- |
-| 1.0 | نسخه پایه از سند فاز ۳ | — |
+| 1.0 | Baseline from the Phase 3 document | — |

@@ -3,145 +3,145 @@
 
 - name: svc:s1
   color: 1d76db
-  description: S1 · اطلس و جست‌وجو
+  description: S1 · Atlas & Discovery
 - name: svc:s2
   color: 1d76db
-  description: S2 · برنامه‌ریز سفر گروهی
+  description: S2 · Group Trip Planner
 - name: svc:s3
   color: 1d76db
-  description: S3 · رویدادها و تجربه‌ها
+  description: S3 · Events & Experiences
 - name: svc:s4
   color: 1d76db
-  description: S4 · طبیعت‌گردی، وضعیت و ایمنی
+  description: S4 · Trails, Conditions & Safety
 - name: svc:s5a
   color: 1d76db
-  description: S5A · نظر، رسانه و اعتماد
+  description: S5A · Reviews, Media & Trust
 - name: svc:s5b
   color: 1d76db
-  description: S5B · نظر، رسانه و اعتماد
+  description: S5B · Reviews, Media & Trust
 - name: svc:s6a
   color: 1d76db
-  description: S6A · طراحی مسیر
+  description: S6A · Route Planner
 - name: svc:s6b
   color: 1d76db
-  description: S6B · طراحی مسیر
+  description: S6B · Route Planner
 - name: svc:s7
   color: 1d76db
-  description: S7 · میراث و تاریخ
+  description: S7 · Heritage & History
 - name: svc:s8a
   color: 1d76db
-  description: S8A · روایت‌ها و گشت‌های مجازی
+  description: S8A · Stories & Virtual Tours
 - name: svc:s8b
   color: 1d76db
-  description: S8B · روایت‌ها و گشت‌های مجازی
+  description: S8B · Stories & Virtual Tours
 - name: svc:c1
   color: 1d76db
-  description: C1 · امکانات و حمل‌ونقل
+  description: C1 · Facilities & Transportation
 - name: svc:c2
   color: 1d76db
-  description: C2 · دانشنامه
+  description: C2 · Encyclopedia
 - name: svc:platform
   color: 1d76db
-  description: هسته، درگاه و بسته مشترک کادر
+  description: Core, gateway and shared packages
 - name: provider:s1
   color: 5319e7
-  description: 'فراهم‌کننده: S1'
+  description: 'Provider: S1'
 - name: provider:s2
   color: 5319e7
-  description: 'فراهم‌کننده: S2'
+  description: 'Provider: S2'
 - name: provider:s3
   color: 5319e7
-  description: 'فراهم‌کننده: S3'
+  description: 'Provider: S3'
 - name: provider:s4
   color: 5319e7
-  description: 'فراهم‌کننده: S4'
+  description: 'Provider: S4'
 - name: provider:s5a
   color: 5319e7
-  description: 'فراهم‌کننده: S5A'
+  description: 'Provider: S5A'
 - name: provider:s5b
   color: 5319e7
-  description: 'فراهم‌کننده: S5B'
+  description: 'Provider: S5B'
 - name: provider:s6a
   color: 5319e7
-  description: 'فراهم‌کننده: S6A'
+  description: 'Provider: S6A'
 - name: provider:s6b
   color: 5319e7
-  description: 'فراهم‌کننده: S6B'
+  description: 'Provider: S6B'
 - name: provider:s7
   color: 5319e7
-  description: 'فراهم‌کننده: S7'
+  description: 'Provider: S7'
 - name: provider:s8a
   color: 5319e7
-  description: 'فراهم‌کننده: S8A'
+  description: 'Provider: S8A'
 - name: provider:s8b
   color: 5319e7
-  description: 'فراهم‌کننده: S8B'
+  description: 'Provider: S8B'
 - name: provider:c1
   color: 5319e7
-  description: 'فراهم‌کننده: C1'
+  description: 'Provider: C1'
 - name: provider:c2
   color: 5319e7
-  description: 'فراهم‌کننده: C2'
+  description: 'Provider: C2'
 - name: consumer:s1
   color: bfd4f2
-  description: 'مصرف‌کننده: S1'
+  description: 'Consumer: S1'
 - name: consumer:s2
   color: bfd4f2
-  description: 'مصرف‌کننده: S2'
+  description: 'Consumer: S2'
 - name: consumer:s3
   color: bfd4f2
-  description: 'مصرف‌کننده: S3'
+  description: 'Consumer: S3'
 - name: consumer:s4
   color: bfd4f2
-  description: 'مصرف‌کننده: S4'
+  description: 'Consumer: S4'
 - name: consumer:s5a
   color: bfd4f2
-  description: 'مصرف‌کننده: S5A'
+  description: 'Consumer: S5A'
 - name: consumer:s5b
   color: bfd4f2
-  description: 'مصرف‌کننده: S5B'
+  description: 'Consumer: S5B'
 - name: consumer:s6a
   color: bfd4f2
-  description: 'مصرف‌کننده: S6A'
+  description: 'Consumer: S6A'
 - name: consumer:s6b
   color: bfd4f2
-  description: 'مصرف‌کننده: S6B'
+  description: 'Consumer: S6B'
 - name: consumer:s7
   color: bfd4f2
-  description: 'مصرف‌کننده: S7'
+  description: 'Consumer: S7'
 - name: consumer:s8a
   color: bfd4f2
-  description: 'مصرف‌کننده: S8A'
+  description: 'Consumer: S8A'
 - name: consumer:s8b
   color: bfd4f2
-  description: 'مصرف‌کننده: S8B'
+  description: 'Consumer: S8B'
 - name: type:contract-request
   color: c2e0c6
-  description: درخواست قرارداد از سرویس فراهم‌کننده
+  description: Request for data or a capability from a provider
 - name: type:change-request
   color: c2e0c6
-  description: درخواست تغییر در قرارداد منتشرشده
+  description: Change to a published contract
 - name: type:integration-bug
   color: c2e0c6
-  description: خطای یکپارچگی میان دو سرویس
+  description: Response that does not match the published contract
 - name: type:boundary-question
   color: c2e0c6
-  description: پرسش درباره مرز دو سرویس
+  description: Which service owns a piece of data or a decision
 - name: status:registered
   color: ededed
-  description: 'ثبت‌شده: در سند تیم آمده و هنوز به فراهم‌کننده اعلام نشده است'
+  description: Recorded in the team's documents, not yet sent to the provider
 - name: status:negotiating
   color: fbca04
-  description: 'در حال گفت‌وگو: دو تیم درباره درخواست گفت‌وگو می‌کنند'
+  description: The two teams are discussing the request
 - name: status:accepted
   color: 0e8a16
-  description: 'پذیرفته‌شده: فراهم‌کننده پذیرفته و هنوز در قرارداد منتشر نشده است'
+  description: Accepted by the provider, not yet published in the contract
 - name: status:published
   color: 006b75
-  description: منتشرشده در قرارداد
+  description: Published in a contract version
 - name: status:changed-or-rejected
   color: d4c5f9
-  description: تغییر یا رد با دلیل
+  description: Changed or rejected, with a reason
 - name: status:escalated
   color: d93f0b
-  description: ارجاع به کادر
+  description: Escalated to the course staff

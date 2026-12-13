@@ -1,21 +1,21 @@
-# واژه‌نامه مشترک
+# Glossary
 
-واژه‌هایی که در همه سرویس‌ها یک معنا دارند. واژه‌های ویژه هر سرویس در بخش «واژه‌نامه» سند نیازمندی‌های همان سرویس می‌آیند.
+Terms with the same meaning across all services. Service-specific terms belong in the glossary section of that service's requirements document.
 
-| واژه | English | معنا در این پروژه |
-| --- | --- | --- |
-| سرویس | Service | بخشی مستقل از سامانه با داده، API و پایگاه داده خودش که یک تیم آن را می‌سازد |
-| مرز سرویس | Service Boundary | داده‌ها و تصمیم‌هایی که فقط به یک سرویس تعلق دارند |
-| فراهم‌کننده | Provider | سرویسی که داده یا قابلیتی را به سرویس دیگر می‌دهد |
-| مصرف‌کننده | Consumer | سرویسی که داده یا قابلیت سرویس دیگر را به کار می‌برد |
-| قرارداد | Contract | توصیف منتشرشده API یک سرویس با OpenAPI که سرویس‌های دیگر به آن تکیه می‌کنند |
-| نیاز بین‌سرویسی | Cross-Service Need | داده یا قابلیتی که سرویسی از سرویس دیگر لازم دارد؛ شناسه آن مانند `N-01` است |
-| تغییر شکننده | Breaking Change | تغییری در قرارداد که مصرف‌کننده موجود را از کار می‌اندازد |
-| رخداد | Event | پیامی که سرویس پس از تغییر داده خود منتشر می‌کند تا سرویس‌های دیگر باخبر شوند |
-| mock | Mock | سرور ساختگی که از روی قرارداد ساخته می‌شود و تا آماده شدن سرویس واقعی به جای آن پاسخ می‌دهد |
-| نسخه پایه | Baseline | نسخه‌ای از سند یا قرارداد که تغییر آن فقط با درخواست تغییر ممکن است |
-| تحلیل اثر | Impact Analysis | بررسی اینکه یک تغییر بر کدام نیازمندی‌ها، قراردادها و سرویس‌ها اثر می‌گذارد |
-| تصمیم معماری | Architecture Decision Record (ADR) | سند کوتاهی که یک تصمیم مهم طراحی، گزینه‌ها و پیامدهای آن را ثبت می‌کند |
-| روز یکپارچه‌سازی | Integration Day (ID) | نقطه‌ای که سرویس‌ها با هم اجرا و آزموده می‌شوند (ID-1 تا ID-4) |
-| درخواست ادغام | Pull Request (PR) | درخواست افزودن تغییرهای یک شاخه به `main` که پیش از ادغام بازبینی می‌شود |
-| مالک کد | Code Owner | تیمی که تأیید آن برای تغییر پوشه‌اش لازم است (فایل `.github/CODEOWNERS`) |
+| Term | Meaning in this project |
+| --- | --- |
+| Service | An independent part of the system with its own data, API and database, built by one team |
+| Service boundary | The data and decisions that belong to exactly one service |
+| Provider | A service that supplies data or a capability to another service |
+| Consumer | A service that uses data or a capability of another service |
+| Contract | The published description of a service's API, in OpenAPI, that other services rely on |
+| Cross-service need | Data or a capability one service needs from another; identified as `N-01`, `N-02`, … |
+| Breaking change | A contract change that stops an existing consumer from working |
+| Event | A message a service publishes after its data changes so that other services can react |
+| Mock | A stand-in server generated from a contract that answers until the real service is ready |
+| Baseline | A version of a document or contract that can change only through a change request |
+| Impact analysis | An assessment of which requirements, contracts and services a change affects |
+| Architecture decision record (ADR) | A short document recording an important design decision, its options and consequences |
+| Integration Day (ID) | A checkpoint where services run and are tested together (ID-1 to ID-4) |
+| Pull request (PR) | A request to merge a branch into `main`, reviewed before merging |
+| Code owner | The team whose approval is required for changes to its folder (`.github/CODEOWNERS`) |

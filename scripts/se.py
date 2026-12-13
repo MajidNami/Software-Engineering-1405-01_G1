@@ -239,7 +239,7 @@ def table_rows(text: str) -> list[list[str]]:
     return rows
 
 
-NEEDS_SECTION = "نیازهای بین‌سرویسی"
+NEEDS_SECTION = "Cross-service needs"
 
 
 def check_srs(cat: cat_mod.Catalog, report: Report) -> None:
@@ -248,7 +248,7 @@ def check_srs(cat: cat_mod.Catalog, report: Report) -> None:
     template_needs = table_rows(section(template, NEEDS_SECTION))
     needs_header = template_needs[0] if template_needs else []
     known_codes = {s.code for s in cat.services} | {t.code for t in cat.teams}
-    known_names = {s.name_fa: s.code for s in cat.services}
+    known_names = {name: s.code for s in cat.services for name in (s.name_fa, s.name_en)}
 
     for team in cat.folder_teams:
         path = cat_mod.SERVICES_DIR / team.folder / "docs" / "srs.md"

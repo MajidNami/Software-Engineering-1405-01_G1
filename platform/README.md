@@ -1,11 +1,11 @@
-# بخش‌های مشترک سامانه
+# Platform
 
-این پوشه بخش‌هایی را نگه می‌دارد که همه سرویس‌ها به آن‌ها تکیه می‌کنند و مالک آن‌ها کادر درس است:
+This folder holds the shared components every service relies on. They are owned by the course staff:
 
-| پوشه | محتوا |
+| Folder | Contents |
 | --- | --- |
-| `core/` | هسته Django: ورود کاربر، صفحه اصلی و API مشترک |
-| `gateway/` | درگاه مرکزی که هر مسیر را به کانتینر سرویس مربوط می‌فرستد، مانند `/s4/` به S4 |
-| `kit/` | بسته مشترک ورود کاربر و ظاهر (قلم Vazirmatn و راست‌به‌چپ) که در قالب سرویس نصب می‌شود |
+| `core/` | Django core: sign-in, home page and shared API |
+| `gateway/` | Gateway that routes each path to its service container, for example `/s4/` to S4 |
+| `kit/` | Shared sign-in and UI package (Vazirmatn font, right-to-left layout) installed in the service template |
 
-تیم‌ها این پوشه را تغییر نمی‌دهند و پیشنهاد یا اشکال مربوط به آن را با مربی تیم یا در تالار درس مطرح می‌کنند.
+Teams do not change this folder. Suggestions and problems go to the team's coach or the course forum.

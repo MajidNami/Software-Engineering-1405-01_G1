@@ -1,27 +1,24 @@
-# قراردادها
+# Contracts
 
-هر سرویس API خود را در پوشه‌ای با کد تیم منتشر می‌کند و سرویس‌های دیگر فقط به همین قرارداد تکیه می‌کنند.
+Each service publishes its API in a folder named after its team code, and other services rely only on that contract.
 
-| مسیر | محتوا |
+| Path | Contents |
 | --- | --- |
-| `contracts/<پوشه>/openapi.yaml` | توصیف API با OpenAPI 3 |
-| `contracts/<پوشه>/CHANGELOG.md` | تغییرهای هر نسخه و Issueهایی که به آن انجامیده‌اند |
-| `contracts/<پوشه>/consumers.yaml` | تیم‌هایی که از این قرارداد استفاده می‌کنند و نیازی که هر کدام دارد |
-| [`_shared/`](_shared/) | بخش‌های مشترک همه قراردادها |
+| `contracts/<folder>/openapi.yaml` | API description in OpenAPI 3 |
+| `contracts/<folder>/CHANGELOG.md` | Changes in each version and the issues that led to them |
+| `contracts/<folder>/consumers.yaml` | Teams that use this contract and the need each one has |
+| [`_shared/`](_shared/) | Parts shared by all contracts |
 
-پوشه قرارداد هر تیم با نخستین انتشار ساخته می‌شود. قرارداد C1 و C2 را کادر درس نگه می‌دارد. در سرویس دوتیمی هر تیم قرارداد خودش را دارد؛ اگر دو تیم بر سر یک قرارداد یکسان توافق کنند، همان قرارداد در پوشه هر دو منتشر می‌شود.
+A team's contract folder is created with its first publication. The C1 and C2 contracts are maintained by the course staff. In a service with two teams, each team has its own contract; if both teams agree on an identical contract, it is simply published in both folders.
 
-## از درخواست تا انتشار
+## From request to publication
 
-۱. مصرف‌کننده درخواست را با فرم «درخواست قرارداد» در Issues ثبت می‌کند و برچسب‌های `provider:` و `consumer:` خودکار زده می‌شوند.
+1. The consumer opens a **Contract request** issue. The `provider:` and `consumer:` labels are added automatically.
+2. Both teams discuss the request in that issue. Summaries of in-person meetings are posted there too.
+3. The provider publishes the contract with a PR to its folder: the version in `openapi.yaml` is increased, `CHANGELOG.md` and `consumers.yaml` are updated, and the PR description links the accepted requests with `Closes #…`. A rejected request is closed with a reason.
+4. After the merge, any team can run a mock of that version: `python scripts/se.py mock s5a`.
 
-۲. دو تیم زیر همان Issue گفت‌وگو می‌کنند. خلاصه جلسه حضوری هم زیر Issue ثبت می‌شود.
-
-۳. فراهم‌کننده قرارداد را با یک PR در پوشه خود منتشر می‌کند: نسخه در `openapi.yaml` بالا می‌رود، `CHANGELOG.md` و `consumers.yaml` به‌روز می‌شوند و متن PR با `Closes #…` به درخواست‌های پذیرفته‌شده پیوند می‌خورد. درخواستی که رد شود با ذکر دلیل بسته می‌شود.
-
-۴. پس از ادغام، هر تیم می‌تواند mock همان نسخه را اجرا کند: `python scripts/se.py mock s5a`.
-
-نمونه `consumers.yaml`:
+Example `consumers.yaml`:
 
 ```yaml
 consumers:
@@ -30,10 +27,10 @@ consumers:
     issue: 14
 ```
 
-## نسخه‌بندی
+## Versioning
 
-نسخه قرارداد از نسخه‌بندی معنایی ‎(Semantic Versioning)‎ پیروی می‌کند. در فاز ۴ نسخه‌ها `0.x` هستند و قرارداد آزادانه تغییر می‌کند. نسخه `1.0` در روز یکپارچه‌سازی دوم ‎(ID-2)‎ منتشر می‌شود؛ از آن پس تغییر شکننده ‎(Breaking Change)‎ فقط با فرم «درخواست تغییر قرارداد» و تأیید تیم‌های مصرف‌کننده ممکن است.
+Contracts follow [Semantic Versioning](https://semver.org/). During Phase 4, versions are `0.x` and the contract can change freely. Version `1.0` is published at the second Integration Day (ID-2). From then on, a breaking change requires a **Contract change request** issue and the approval of the consuming teams.
 
-## بررسی خودکار
+## Automated checks
 
-CI هر `openapi.yaml` تغییرکرده را با Spectral و قواعد [`.spectral.yaml`](.spectral.yaml) می‌سنجد و خطای آن مانع ادغام است.
+CI lints every changed `openapi.yaml` with Spectral using the rules in [`.spectral.yaml`](.spectral.yaml). Errors block the merge.

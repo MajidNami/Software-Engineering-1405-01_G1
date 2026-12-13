@@ -1,86 +1,86 @@
-# روند کار
+# Contributing
 
-هر عضو تیم دسترسی نوشتن به مخزن دارد و روی شاخه‌ای در همین مخزن کار می‌کند؛ fork لازم نیست. هر تغییر فقط با Pull Request ‎(PR)‎ و تأیید یک هم‌تیمی وارد شاخه `main` می‌شود و `main` همیشه قابل اجراست.
+Every team member has write access and works on a branch in this repository; forks are not needed. Changes reach `main` only through a pull request (PR) approved by a teammate, and `main` must always run.
 
-## روند کار در یک نگاه
+## Workflow at a glance
 
 ```bash
-git switch main && git pull                 # ۱. آخرین نسخه main
-git switch -c s4/feat/trail-alerts          # ۲. شاخه تازه برای یک کار کوچک
-# … تغییر، کامیت، تغییر، کامیت …
-python scripts/se.py check                  # ۳. همان بررسی‌هایی که CI اجرا می‌کند
-git push -u origin s4/feat/trail-alerts     # ۴. فرستادن شاخه و باز کردن PR در GitHub
+git switch main && git pull                 # 1. start from the latest main
+git switch -c s4/feat/trail-alerts          # 2. one branch per small piece of work
+# … edit, commit, edit, commit …
+python scripts/se.py check                  # 3. the same checks CI runs
+git push -u origin s4/feat/trail-alerts     # 4. push and open a PR on GitHub
 ```
 
-پس از باز شدن PR، CI بررسی‌ها را اجرا می‌کند و یکی از هم‌تیمی‌ها تغییر را بازبینی می‌کند. اگر بررسی‌ای قرمز شد یا بازبین تغییری خواست، کار روی همان شاخه ادامه پیدا می‌کند و PR خودکار به‌روز می‌شود.
+When the PR is opened, CI runs the checks and a teammate reviews the change. If a check fails or the reviewer requests changes, keep working on the same branch; the PR updates automatically.
 
-## شاخه و عنوان PR
+## Branch names and PR titles
 
-| مورد | قالب | نمونه |
+| Item | Format | Example |
 | --- | --- | --- |
-| شاخه | `<پوشه سرویس>/<نوع>/<شرح-کوتاه>` | `s4/feat/trail-alerts`، `s4/docs/srs-p3`، `s5a/contract/v0.2` |
-| عنوان PR | `<نوع>(<پوشه سرویس>): <شرح>` | `feat(s4): اطلاعیه بسته شدن مسیر` |
+| Branch | `<service-folder>/<type>/<short-description>` | `s4/feat/trail-alerts`, `s4/docs/srs-p3`, `s5a/contract/v0.2` |
+| PR title | `<type>(<service-folder>): <description>` | `feat(s4): notify users when a trail is closed` |
 
-نوع یکی از این‌هاست: `feat` قابلیت تازه، `fix` رفع خطا، `docs` سند، `contract` قرارداد، `test` آزمون، `refactor` بازآرایی کد بدون تغییر رفتار، `chore` کارهای جانبی مانند پیکربندی.
+Types: `feat` new feature, `fix` bug fix, `docs` documentation, `contract` API contract, `test` tests, `refactor` code change without behavior change, `chore` maintenance such as configuration.
 
-عنوان PR از قالب Conventional Commits پیروی می‌کند، چون PR با روش Squash ادغام می‌شود و عنوان آن پیام کامیت روی `main` است. پیام کامیت‌های درون شاخه آزاد است.
+PR titles follow [Conventional Commits](https://www.conventionalcommits.org/). PRs are squash-merged, so the title becomes the commit message on `main`. Commit messages inside a branch are free-form.
 
-## قالب PR
+## PR description
 
-قالب PR پنج پرسش کوتاه دارد. پرسش ۱، ۲ و ۴ الزامی‌اند و پاسخ یک‌خطی کافی است؛ پرسش ۳ و ۵ را فقط وقتی پر کنید که به تغییر ربط داشته باشند.
+The PR template asks five short questions. Questions 1, 2 and 4 are required and a one-line answer is enough; fill in 3 and 5 only when they apply.
 
-| # | پرسش |
+| # | Question |
 | --- | --- |
-| ۱ | چه تغییری و چرا |
-| ۲ | کار مرتبط: کلید کار در برد تیم یا شماره Issue (`Closes #12`) |
-| ۳ | آزمون‌هایی که افزوده یا اجرا شد |
-| ۴ | استفاده از هوش مصنوعی: آیا استفاده شد، در چه کاری، و خروجی آن چگونه بررسی شد |
-| ۵ | برای تغییر رابط کاربری، تصویر پیش و پس از تغییر |
+| 1 | What changed and why |
+| 2 | Related work: task key on the team board or issue number (`Closes #12`) |
+| 3 | Tests added or run |
+| 4 | Use of AI: whether it was used, for what, and how its output was checked |
+| 5 | For UI changes, screenshots before and after |
 
-## بازبینی و ادغام
+## Review and merge
 
-- هر PR دست‌کم یک تأیید از کسی غیر از نویسنده لازم دارد. پوشه هر تیم مالک دارد (فایل `.github/CODEOWNERS`) و PR که به پوشه تیم دیگری دست بزند، تأیید آن تیم را هم لازم دارد.
-- با هر کامیت تازه، تأییدهای قبلی برداشته می‌شوند و بازبینی دوباره لازم است.
-- همه گفت‌وگوهای PR باید پیش از ادغام حل شوند.
-- ادغام فقط با Squash انجام می‌شود و تاریخچه `main` خطی می‌ماند. force push و حذف `main` ممکن نیست.
-- به‌روز بودن شاخه با `main` پیش از ادغام لازم نیست.
+- Every PR needs at least one approval from someone other than the author. Each team folder has owners (`.github/CODEOWNERS`); a PR that touches another team's folder also needs that team's approval.
+- New commits dismiss earlier approvals.
+- All review conversations must be resolved before merging.
+- PRs are merged with squash only, so the history of `main` stays linear. Force pushes and deleting `main` are blocked.
+- Branches do not need to be up to date with `main` before merging.
 
-## کدام بررسی مانع ادغام است
+## Which checks block a merge
 
-بررسی‌های محتوایی (ساخت، آزمون، قرارداد و رمز) همیشه مانع ادغام‌اند. قاعده‌های شکلی فقط وقتی مانع‌اند که از `main` محافظت کنند و در کمتر از یک دقیقه درست شوند؛ بقیه فقط هشدار می‌دهند. پیام هر بررسی می‌گوید چه چیزی و با کدام دستور درست می‌شود.
+Content checks (build, tests, contracts and secrets) always block a merge. Form rules block only when they protect `main` and take less than a minute to fix; all other rules are warnings. Every check message says what is wrong and how to fix it.
 
-| قاعده | سطح | راه درست کردن |
+| Rule | Level | How to fix |
 | --- | --- | --- |
-| تأیید هم‌تیمی و تأیید تیم مالک پوشه | الزامی | درخواست بازبینی از هم‌تیمی |
-| سبز بودن بررسی `ci-ok` | الزامی | پیام بررسی قرمز را بخوانید |
-| نبود رمز، فایل ممنوع (مانند `.env`، `.idea`، `*.sqlite3`، `node_modules`، `__pycache__`) و فایل بزرگ‌تر از ۲ مگابایت | الزامی | حذف فایل و افزودن آن به `.gitignore`؛ اگر رمز بود، [SECURITY.md](SECURITY.md) |
-| PDF و فایل Office در پوشه اسناد | الزامی | تبدیل به Markdown |
-| عنوان PR با قالب بالا | الزامی | ویرایش عنوان PR |
-| پرسش ۱، ۲ و ۴ قالب PR | الزامی | ویرایش متن PR |
-| حل شدن گفت‌وگوهای PR | الزامی | پاسخ و حل گفت‌وگو |
-| قالب کد Python | الزامی | `python scripts/se.py fix s4` |
-| ساختار `srs.md`، پیوندهای درونی اسناد و هماهنگی با کاتالوگ | الزامی | `python scripts/se.py check` |
-| نام شاخه | هشدار | — |
-| اندازه PR بیش از حدود ۴۰۰ خط | هشدار | تقسیم کار به PRهای کوچک‌تر، اگر ممکن است |
-| lint کد | هشدار | `python scripts/se.py fix s4` |
+| Approval by a teammate and by the folder's owning team | Required | Request a review from a teammate |
+| `ci-ok` check is green | Required | Open the failed check and read its message |
+| No secrets, forbidden files (such as `.env`, `.idea`, `*.sqlite3`, `node_modules`, `__pycache__`) or files over 2 MB | Required | Remove the file and add it to `.gitignore`; for secrets, see [SECURITY.md](SECURITY.md) |
+| No PDF or Office files in documentation folders | Required | Convert to Markdown |
+| PR title format | Required | Edit the PR title |
+| PR description questions 1, 2 and 4 | Required | Edit the PR description |
+| Review conversations resolved | Required | Reply and resolve |
+| Python code formatting | Required | `python scripts/se.py fix s4` |
+| `srs.md` structure, internal links and consistency with the catalog | Required | `python scripts/se.py check` |
+| Branch name | Warning | — |
+| PR larger than about 400 lines | Warning | Split the work into smaller PRs when possible |
+| Lint findings | Warning | `python scripts/se.py fix s4` |
 
-## همکاری با تیم‌های دیگر
+## Working with other teams
 
-هر گفت‌وگوی میان دو تیم یک Issue با فرم ثابت است و فقط آنچه در Issue ثبت شده معتبر است. چهار فرم وجود دارد: درخواست قرارداد، درخواست تغییر قرارداد، خطای یکپارچگی و پرسش مرزی. Issue بدون فرم بسته است و پرسش‌های عمومی درس در تالار درس مطرح می‌شوند.
+Every conversation between two teams is an issue created from a form, and only what is recorded in the issue counts. There are four forms: contract request, contract change request, integration bug and boundary question. Blank issues are disabled; general course questions belong on the course forum.
 
-برچسب سرویس‌ها خودکار زده می‌شود: `svc:` از مسیر فایل‌های PR و `provider:` و `consumer:` از فرم Issue. برچسب `status:` وضعیت هر درخواست را نشان می‌دهد:
+Labels are applied automatically: `svc:` from the paths a PR changes, and `provider:` and `consumer:` from the issue form. A `status:` label tracks each request:
 
-| برچسب | وضعیت |
+| Label | Meaning |
 | --- | --- |
-| `status:registered` | ثبت‌شده |
-| `status:negotiating` | در حال گفت‌وگو |
-| `status:accepted` | پذیرفته‌شده |
-| `status:published` | منتشرشده در قرارداد |
-| `status:changed-or-rejected` | تغییر یا رد با دلیل |
-| `status:escalated` | ارجاع به کادر |
+| `status:registered` | Recorded in the team's documents, not yet sent to the provider |
+| `status:negotiating` | The two teams are discussing the request |
+| `status:accepted` | Accepted by the provider, not yet published in the contract |
+| `status:published` | Published in a contract version |
+| `status:changed-or-rejected` | Changed or rejected, with a reason |
+| `status:escalated` | Escalated to the course staff |
 
-شیوه انتشار و نسخه‌بندی قرارداد در [`contracts/README.md`](contracts/README.md) آمده است.
+How contracts are published and versioned is described in [`contracts/README.md`](contracts/README.md).
 
-## اسناد
+## Documents
 
-اسناد تیم فایل Markdown در پوشه `docs/` سرویس‌اند. نمودارها با Mermaid در خود فایل نوشته می‌شوند تا مانند کد بازبینی شوند. شناسه‌های سند فاز ۳ (`US-01`، `FR-01.2`) در سند تیم تغییر نمی‌کنند و در ارجاع از بیرون با کد تیم می‌آیند، مانند `S4:FR-01.2`. جزئیات در [راهنمای نوشتن اسناد](docs/guides/writing.md) آمده است.
+Team documents are Markdown files in the service's `docs/` folder. Diagrams are written in Mermaid inside the document so they are reviewed like code. Requirement IDs from the Phase 3 document (`US-01`, `FR-01.2`) never change inside the team's document and are prefixed with the team code when referenced from elsewhere, for example `S4:FR-01.2`. See the [writing guide](docs/guides/writing.md).
