@@ -22,6 +22,12 @@
 
 term: "1405-1"
 
+# GitHub organization that owns this repository. When it is set, CODEOWNERS
+# names the organization's teams (@<org>/s5a, @<org>/staff) instead of people,
+# and the Sync teams workflow keeps those teams in line with this file.
+# Leave it empty while the repository belongs to a personal account.
+org:
+
 # GitHub usernames of course staff. They own catalog/, docs/, platform/, .github/
 # and the staff services, and review any folder whose team has no members yet.
 staff:
