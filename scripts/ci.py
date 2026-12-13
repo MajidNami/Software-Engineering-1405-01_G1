@@ -76,7 +76,7 @@ def cmd_changes(base: str, head: str) -> int:
             continue
         team = cat.team(folder)
         if folder == "_template" or (team and team.stack == "django"):
-            services.append({"folder": folder, "port": team.port if team else 0})
+            services.append(folder)
 
     with_spec = {p.parent.name for p in cat_mod.CONTRACTS_DIR.glob("*/openapi.yaml") if p.parent.name != "_shared"}
     shared_changed = any(p.startswith(("contracts/_shared/", "contracts/.spectral")) for p in changed)
