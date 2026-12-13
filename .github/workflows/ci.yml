@@ -1,0 +1,142 @@
+# Checks for every PR and every push to main. Only the checks for changed paths run;
+# the single required check `ci-ok` collects their results.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.paths.outputs.services }}
+      contracts: ${{ steps.paths.outputs.contracts }}
+      markdown: ${{ steps.paths.outputs.markdown }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/requirements.txt
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python scripts/ci.py changes "$BASE" "$GITHUB_SHA"
+
+  hygiene:
+    name: Repository checks
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/requirements.txt
+      - name: Catalog, generated files, srs.md, links and forbidden files
+        run: python scripts/se.py check
+      - name: Secrets (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.2 dir /repo --no-banner --redact
+      - name: Markdown style (warnings only)
+        if: needs.changes.outputs.markdown != '[]'
+        env:
+          FILES: ${{ needs.changes.outputs.markdown }}
+        run: python scripts/ci.py lint-md
+
+  pr-form:
+    name: PR title and description
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/requirements.txt
+      - run: python scripts/ci.py pr-check
+
+  services:
+    name: Service ${{ matrix.service.folder }}
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service.folder }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Code format (fix with python scripts/se.py fix)
+        run: ruff format --check --diff .
+      - name: Lint (warnings only)
+        run: ruff check . --exit-zero --output-format=github | sed 's/^::error/::warning/'
+      - name: Tests
+        run: pytest -p no:cacheprovider
+      - name: Docker build and health check
+        if: matrix.service.folder != '_template'
+        env:
+          PORT: ${{ matrix.service.port }}
+        run: |
+          docker compose up -d --build --wait --wait-timeout 180
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 3 "http://localhost:${PORT}/health/"
+      - name: Stop containers
+        if: always() && matrix.service.folder != '_template'
+        run: docker compose down -v
+
+  contracts:
+    name: Contract ${{ matrix.contract }}
+    needs: changes
+    if: needs.changes.outputs.contracts != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        contract: ${{ fromJSON(needs.changes.outputs.contracts) }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: OpenAPI rules (Spectral)
+        env:
+          SPEC: contracts/${{ matrix.contract }}/openapi.yaml
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint "$SPEC" --ruleset contracts/.spectral.yaml --fail-severity error
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [changes, hygiene, pr-form, services, contracts]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All checks for changed paths passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          results = {name: job["result"] for name, job in json.loads(os.environ["RESULTS"]).items()}
+          for name, result in results.items():
+              print(f"{name}: {result}")
+          failed = [n for n, r in results.items() if r in ("failure", "cancelled")]
+          if failed:
+              print(f"::error::Failed checks: {', '.join(failed)}. Open them above to see what to fix.")
+              sys.exit(1)
+          PY

@@ -1,0 +1,37 @@
+# Containers of service {{code}}: the web app and its own database.
+# Run from the repository root: python scripts/se.py up {{folder}}
+
+services:
+  {{folder}}-web:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SERVICE_ID: {{folder}}
+      POSTGRES_HOST: {{folder}}-db
+      POSTGRES_DB: {{folder}}
+      POSTGRES_USER: {{folder}}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    ports:
+      - "{{port}}:8000"
+    depends_on:
+      {{folder}}-db:
+        condition: service_healthy
+
+  {{folder}}-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: {{folder}}
+      POSTGRES_USER: {{folder}}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    volumes:
+      - {{folder}}-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U {{folder}} -d {{folder}}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  {{folder}}-db:
