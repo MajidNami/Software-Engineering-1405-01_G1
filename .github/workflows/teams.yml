@@ -1,0 +1,31 @@
+# Creates the organization's GitHub teams listed in catalog/services.yaml,
+# keeps their members in line with the catalog and sets each team's access.
+# The token lives in the org-admin environment, which only main can use.
+name: Sync teams
+
+on:
+  push:
+    branches: [main]
+    paths: [catalog/services.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-teams
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment: org-admin
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/requirements.txt
+      - run: python scripts/ci.py sync-teams
+        env:
+          ORG_ADMIN_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}

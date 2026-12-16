@@ -1,8 +1,23 @@
 # Repository settings
 
-This guide is for the course staff only. All settings are made once, by the repository owner, under **Settings**.
+This guide is for the course staff only. The repository belongs to a GitHub organization, so each team is a GitHub team and access is managed from the catalog. Every step is done once, by an organization owner. The reasons are recorded in [ADR-002](../system/adr/0002-github-organization.md).
 
-## 1. General
+## 1. Organization
+
+1. Create the organization on the **Free** plan (profile picture → **Your organizations** → **New organization**). Choose a name that can stay for later terms; each term gets its own repository in the same organization.
+2. Under the organization's **Settings → Member privileges**:
+
+   | Setting | Value |
+   | --- | --- |
+   | Base permissions | No permission |
+   | Repository creation | Public and private both off |
+   | Allow members to create teams | Off |
+
+3. Under the organization's **Settings → Actions → General**, choose **Allow *organization*, and select non-*organization*, actions and reusable workflows** with only **Allow actions created by GitHub** checked, and set **Workflow permissions** to **Read repository contents and packages permissions**. Every workflow in this repository uses only actions published by GitHub.
+4. Transfer the repository to the organization: repository **Settings → General → Danger Zone → Transfer ownership**. History, issues, pull requests, labels and workflow runs move with it, and GitHub redirects the old address.
+5. Set `org` in [`catalog/services.yaml`](../../catalog/services.yaml) to the organization name, run `python scripts/se.py generate` and merge the result through a PR. From then on, CODEOWNERS names teams (`@<org>/s5a`, `@<org>/staff`) instead of people.
+
+## 2. General
 
 | Section | Setting |
 | --- | --- |
@@ -10,13 +25,13 @@ This guide is for the course staff only. All settings are made once, by the repo
 | Pull Requests | Only **Allow squash merging** on, with the default message **Pull request title and description**; **Allow merge commits** and **Allow rebase merging** off |
 | Pull Requests | **Automatically delete head branches** on |
 
-## 2. Rules → Rulesets → New branch ruleset
+## 3. Rules → Rulesets → New branch ruleset
 
 | Setting | Value |
 | --- | --- |
 | Ruleset name | `main` |
 | Enforcement status | Active |
-| Bypass list | Repository admin (emergencies only) |
+| Bypass list | Organization admin (emergencies only) |
 | Target branches | Include default branch |
 | Restrict deletions | On |
 | Require linear history | On |
@@ -26,23 +41,49 @@ This guide is for the course staff only. All settings are made once, by the repo
 
 The `ci-ok` check appears in the list after CI has run once.
 
-## 3. Code security
+## 4. Code security
 
-Turn on secret scanning and push protection, Dependabot alerts and Dependabot security updates.
+Turn on secret scanning and push protection, private vulnerability reporting, Dependabot alerts and Dependabot security updates.
 
-## 4. Actions → General
+## 5. Actions → General
 
 Under **Workflow permissions**, choose **Read repository contents and packages permissions** and leave **Allow GitHub Actions to create and approve pull requests** off. Each workflow declares the permissions it needs.
 
-## 5. Members and teams
+## 6. Teams and members
 
-1. Add the GitHub usernames of each team's members to `members` in [`catalog/services.yaml`](../../catalog/services.yaml), run `python scripts/se.py generate` and merge the result through a PR.
-2. Under **Settings → Collaborators**, invite each member with the **Write** role and each coach with the **Triage** role. CODEOWNERS only recognizes users with write access.
+The **Sync teams** workflow keeps the organization's teams in line with the catalog. It creates a `staff` team and one team per student team, named after the team code (`S5A` → `@<org>/s5a`); invites members who are listed in the catalog; removes members who are no longer listed; and gives each team its access to this repository:
 
-## 6. Labels
+| Team | Access |
+| --- | --- |
+| `staff` | Maintain |
+| Team of an active or proposed service | Write |
+| Team of a frozen or retired service | Read |
+
+Teams that are not in the catalog, such as `coaches`, are never changed.
+
+### One-time setup
+
+1. Create a fine-grained personal access token at **Settings → Developer settings → Personal access tokens → Fine-grained tokens**:
+
+   | Field | Value |
+   | --- | --- |
+   | Resource owner | The organization |
+   | Expiration | The end of the term |
+   | Repository access | Only this repository |
+   | Repository permissions | Administration: Read and write |
+   | Organization permissions | Members: Read and write |
+
+   If the organization requires approval for tokens, approve it under the organization's **Settings → Personal access tokens → Pending requests**.
+2. In this repository, open **Settings → Environments → New environment** and name it `org-admin`. Under **Deployment branches and tags**, allow only `main`. Add the token as the environment secret `ORG_ADMIN_TOKEN`. Because only `main` can use this environment, a workflow pushed to another branch cannot read the token.
+3. Run **Sync teams** once from the Actions tab (**Run workflow**).
+
+### Day to day
+
+1. Add each member's GitHub username to `members` in [`catalog/services.yaml`](../../catalog/services.yaml), run `python scripts/se.py generate` and merge the result through a PR. **Sync teams** runs on its own after the merge, and its summary lists every invitation and removal.
+2. Members get an invitation by email and on GitHub. A team's review counts only after its members accept the invitation; until a team has members in the catalog, its folders are reviewed by staff.
+3. Coaches go in a `coaches` team created by hand, with the **Triage** role on this repository (**Settings → Collaborators and teams**).
+4. When the token expires, create a new one and replace the secret.
+
+## 7. Labels
 
 After the first PR is merged, run the **Sync labels** workflow once from the Actions tab (**Run workflow**). It creates the labels in `.github/labels.yml` and runs again whenever that file changes. GitHub's default labels, such as `bug` and `enhancement`, can be deleted by hand.
-
-## 7. Moving to a GitHub organization
-
-If the repository is transferred to an organization, the settings above and the history are kept. Each team can then get a GitHub team, and CODEOWNERS can be generated with team names instead of usernames.
