@@ -118,7 +118,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: OpenAPI rules (Spectral)
         env:
-          SPEC: contracts/${{ matrix.contract }}/openapi.yaml
+          SPEC: ${{ matrix.contract == '_shared' && 'contracts/_shared/example.openapi.yaml' || format('contracts/{0}/openapi.yaml', matrix.contract) }}
         run: npx --yes @stoplight/spectral-cli@6.17.1 lint "$SPEC" --ruleset contracts/.spectral.yaml --fail-severity error
 
   ci-ok:

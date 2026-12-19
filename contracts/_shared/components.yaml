@@ -1,0 +1,264 @@
+# Shared contract components, maintained by the course staff.
+# Team contracts reference these parts with $ref instead of defining their own, for example:
+#   $ref: "../_shared/components.yaml#/components/responses/NotFound"
+# The rules for using them are in contracts/_shared/README.md.
+openapi: 3.1.0
+info:
+  title: SE1 shared contract components
+  version: 1.0.0
+  description: Login token, error responses, pagination and map coordinates used by every service contract.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Access token of the signed-in user (RFC 6750). The core issues it and the gateway passes it on.
+        The user ID is the token's sub claim (RFC 7519).
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Page number, starting from 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      description: Number of items per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    Page:
+      description: >-
+        Envelope of every list response, in the format of Django REST Framework's PageNumberPagination.
+        A list operation sets the item schema of results, for example
+        allOf: [{$ref: Page}, {properties: {results: {items: {$ref: Food}}}}].
+      type: object
+      required: [count, next, previous, results]
+      properties:
+        count:
+          description: Total number of items across all pages
+          type: integer
+          minimum: 0
+        next:
+          description: URL of the next page; null on the last page
+          type: [string, "null"]
+          format: uri
+        previous:
+          description: URL of the previous page; null on the first page
+          type: [string, "null"]
+          format: uri
+        results:
+          description: Items of this page; each list operation sets their schema
+          type: array
+          items: {}
+
+    Problem:
+      description: Error response body (RFC 9457 Problem Details).
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          description: about:blank, or a URI that the provider's contract defines for one specific error
+          type: string
+          format: uri-reference
+          default: about:blank
+        title:
+          description: Short summary of the error type; the same for every occurrence
+          type: string
+        status:
+          description: The HTTP status code
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          description: Explanation of this occurrence, readable by the user
+          type: string
+        instance:
+          description: Path of the request that failed
+          type: string
+          format: uri-reference
+        errors:
+          description: Invalid inputs, one item each (only with 400 and 422)
+          type: array
+          items:
+            type: object
+            required: [detail, pointer]
+            properties:
+              detail:
+                type: string
+              pointer:
+                description: JSON Pointer (RFC 6901) to the input in the request body, such as "#/name"
+                type: string
+      example:
+        type: about:blank
+        title: Not Found
+        status: 404
+        detail: غذایی با این شناسه پیدا نشد.
+        instance: /foods/57
+
+    GeoPoint:
+      description: GeoJSON Point (RFC 7946), with coordinates in [longitude, latitude] order.
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          const: Point
+        coordinates:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: number
+          prefixItems:
+            - type: number
+              minimum: -180
+              maximum: 180
+            - type: number
+              minimum: -90
+              maximum: 90
+      example:
+        type: Point
+        coordinates: [51.4363, 33.985]
+
+    GeoLineString:
+      description: GeoJSON LineString (RFC 7946), such as a route or a trail.
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          const: LineString
+        coordinates:
+          type: array
+          minItems: 2
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items:
+              type: number
+      example:
+        type: LineString
+        coordinates: [[51.4363, 33.985], [51.4401, 33.9812]]
+
+    GeoPolygon:
+      description: >-
+        GeoJSON Polygon (RFC 7946), such as an area. The first and last positions of each ring are the same.
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          const: Polygon
+        coordinates:
+          type: array
+          minItems: 1
+          items:
+            type: array
+            minItems: 4
+            items:
+              type: array
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+      example:
+        type: Polygon
+        coordinates: [[[51.43, 33.98], [51.44, 33.98], [51.44, 33.99], [51.43, 33.98]]]
+
+  responses:
+    BadRequest:
+      description: The request is malformed or an input is invalid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: یکی از ورودی‌ها معتبر نیست.
+            errors:
+              - detail: must not be empty
+                pointer: "#/name"
+    Unauthorized:
+      description: The request needs a signed-in user, and the token is missing or invalid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+    Forbidden:
+      description: The user is signed in but may not do this.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Forbidden
+            status: 403
+    NotFound:
+      description: The requested item does not exist.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Not Found
+            status: 404
+    Conflict:
+      description: The request conflicts with the current state of the item.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+    UnprocessableContent:
+      description: The input is well formed but breaks a rule of the service.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Unprocessable Content
+            status: 422
+    InternalError:
+      description: An unexpected error in the provider.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Internal Server Error
+            status: 500
+    ServiceUnavailable:
+      description: The provider, or a service it depends on, is unavailable for now.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Service Unavailable
+            status: 503

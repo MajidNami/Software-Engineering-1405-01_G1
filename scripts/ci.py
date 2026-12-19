@@ -88,7 +88,8 @@ def cmd_changes(base: str, head: str) -> int:
         if len(parts) >= 3 and parts[0] == "contracts" and parts[1] in with_spec:
             contracts.add(parts[1])
     if shared_changed:
-        contracts |= with_spec
+        # "_shared" lints contracts/_shared/example.openapi.yaml (see the contracts job in ci.yml).
+        contracts |= with_spec | {"_shared"}
 
     markdown = [p for p in changed if p.endswith(".md") and (ROOT / p).is_file()]
     output("services", services)

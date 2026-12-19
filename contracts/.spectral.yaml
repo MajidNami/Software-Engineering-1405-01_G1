@@ -1,4 +1,44 @@
-# Lint rules for every contracts/<team>/openapi.yaml (run by CI with Spectral).
+# Lint rules for every contracts/<folder>/openapi.yaml, run by CI with Spectral.
+# Errors block the merge; warnings are reported only. The naming rules below are the ones
+# listed in contracts/_shared/README.md.
 extends: ["spectral:oas"]
 rules:
   info-contact: off
+  # Servers are set by the course platform (gateway and mocks), not by each contract.
+  oas3-api-servers: off
+
+  version-semver:
+    description: info.version is a semantic version such as 0.9.0.
+    severity: warn
+    given: $.info.version
+    then:
+      function: pattern
+      functionOptions:
+        match: "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+
+  paths-kebab-case:
+    description: Paths use lowercase words with hyphens, such as /heritage-sites/{site_id}.
+    severity: warn
+    given: $.paths[*]~
+    then:
+      function: pattern
+      functionOptions:
+        match: "^(/([a-z0-9]+(-[a-z0-9]+)*|\\{[a-z][a-z0-9_]*\\}))+$"
+
+  operation-id-camel-case:
+    description: operationId is lowerCamelCase, such as getFood.
+    severity: warn
+    given: $..[get,put,post,patch,delete].operationId
+    then:
+      function: pattern
+      functionOptions:
+        match: "^[a-z][a-zA-Z0-9]*$"
+
+  property-snake-case:
+    description: Field names are snake_case, such as updated_at.
+    severity: warn
+    given: $..properties[*]~
+    then:
+      function: pattern
+      functionOptions:
+        match: "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
