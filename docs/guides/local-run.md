@@ -25,7 +25,6 @@ pip install -r scripts/requirements.txt
 | `python scripts/se.py up s4` | Build and run one service and its database |
 | `python scripts/se.py down` | Stop everything started by `up` |
 | `python scripts/se.py mock c1` | Run a mock of a published contract on that service's port |
-| `python scripts/se.py mock s5a --spec services/s2/mocks/s5a.yaml` | Run a temporary mock from your own file until the provider publishes its contract ([details](../../contracts/README.md#mocks)) |
 | `python scripts/se.py fix s4` | Format a service's Python code before opening a PR |
 
 After `up s4`, the service listens on its own port, for example `http://localhost:9104/health/`. Each team's port is in the [services table](../../README.md).

@@ -1,7 +1,7 @@
-# Example contract of LF (Local Foods), the fictional service used in the course documents.
+# Example contract of LF (Local Foods), the made-up service of the course documents.
 # LF is not one of the course services: copy the structure of this file, not its content.
-# A team contract lives in contracts/<folder>/openapi.yaml, so its references to the shared
-# parts start with ../_shared/ exactly as they do here.
+# A team contract is contracts/<folder>/openapi.yaml, so references to the shared parts
+# start with ../_shared/ as they do here.
 openapi: 3.1.0
 info:
   title: LF Local Foods
@@ -66,7 +66,6 @@ paths:
       summary: Details of one local food
       description: Expected response time is under 500 ms.
       tags: [foods]
-      x-needs: [S1:N-05]
       parameters:
         - name: food_id
           in: path
@@ -129,38 +128,30 @@ paths:
           $ref: "../_shared/components.yaml#/components/responses/Unauthorized"
 
 webhooks:
-  lf.food.published:
+  foodPublished:
     post:
       operationId: foodPublished
       summary: A food was published
       description: >-
-        Sent to POST /events of every team listed for this event in consumers.yaml,
-        after a suggestion is approved or a food is added by the team.
+        LF sends this POST to each team that asked for it, at the address that team gave in its
+        request issue, when a suggestion is approved or the team adds a food.
       tags: [foods]
-      x-needs: [S1:N-06]
       requestBody:
         required: true
         content:
-          application/cloudevents+json:
+          application/json:
             schema:
-              $ref: "#/components/schemas/FoodPublishedEvent"
+              $ref: "#/components/schemas/Food"
             example:
-              specversion: "1.0"
-              id: 9b2f6c1e-3a47-4d0e-8f51-2c7a9e0d4b18
-              source: /lf
-              type: lf.food.published
-              time: "2027-01-04T10:00:00+03:30"
-              datacontenttype: application/json
-              data:
-                id: 57
-                name: میرزاقاسمی
-                description: خوراک بادمجان کبابی، سیر، گوجه‌فرنگی و تخم‌مرغ، از غذاهای محلی گیلان
-                city_ids: [1043]
-                restaurant_ids: [4821, 4907]
-                updated_at: "2027-01-04T10:00:00+03:30"
+              id: 57
+              name: میرزاقاسمی
+              description: خوراک بادمجان کبابی، سیر، گوجه‌فرنگی و تخم‌مرغ، از غذاهای محلی گیلان
+              city_ids: [1043]
+              restaurant_ids: [4821, 4907]
+              updated_at: "2027-01-04T10:00:00+03:30"
       responses:
-        "202":
-          $ref: "../_shared/events.yaml#/components/responses/EventAccepted"
+        "200":
+          description: The receiving team got the message.
 
 components:
   securitySchemes:
@@ -243,13 +234,3 @@ components:
         created_at:
           type: string
           format: date-time
-
-    FoodPublishedEvent:
-      allOf:
-        - $ref: "../_shared/events.yaml#/components/schemas/CloudEvent"
-        - type: object
-          properties:
-            type:
-              const: lf.food.published
-            data:
-              $ref: "#/components/schemas/Food"
