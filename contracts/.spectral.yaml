@@ -1,4 +1,7 @@
-# Lint rules for every contracts/<team>/openapi.yaml (run by CI with Spectral).
+# Lint rules for every contracts/<folder>/openapi.yaml, run by CI with Spectral.
+# Errors block the merge; warnings are reported only.
 extends: ["spectral:oas"]
 rules:
   info-contact: off
+  # Servers are set by the course platform, not by each contract.
+  oas3-api-servers: off

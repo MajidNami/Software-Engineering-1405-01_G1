@@ -425,7 +425,8 @@ def cmd_mock(args: argparse.Namespace) -> int:
     if not spec.is_file():
         print(f"{rel(spec)} does not exist yet: {team.code} has not published a contract.")
         return 1
-    mount = f"{spec.parent.resolve()}:/contract:ro"
+    # The whole repository is mounted so that references to contracts/_shared/ resolve.
+    inside = spec.resolve().relative_to(ROOT.resolve()).as_posix()
     print(f"Mock of {team.code} at http://localhost:{team.port} (Ctrl+C to stop)")
     return run(
         [
@@ -435,12 +436,12 @@ def cmd_mock(args: argparse.Namespace) -> int:
             "-p",
             f"{team.port}:4010",
             "-v",
-            mount,
+            f"{ROOT.resolve()}:/repo:ro",
             "stoplight/prism:5",
             "mock",
             "-h",
             "0.0.0.0",
-            "/contract/openapi.yaml",
+            f"/repo/{inside}",
         ]
     )
 

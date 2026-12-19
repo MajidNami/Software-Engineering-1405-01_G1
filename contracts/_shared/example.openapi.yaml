@@ -1,0 +1,236 @@
+# Example contract of LF (Local Foods), the made-up service of the course documents.
+# LF is not one of the course services: copy the structure of this file, not its content.
+# A team contract is contracts/<folder>/openapi.yaml, so references to the shared parts
+# start with ../_shared/ as they do here.
+openapi: 3.1.0
+info:
+  title: LF Local Foods
+  version: 0.9.0
+  description: >-
+    Local foods of each city and the restaurants that serve them. Cities and restaurants are
+    places owned by C1; this contract holds only their IDs.
+
+tags:
+  - name: foods
+    description: Local foods and the places linked to them
+  - name: suggestions
+    description: New foods suggested by users
+
+paths:
+  /foods:
+    get:
+      operationId: listFoods
+      summary: Local foods of a city
+      description: Returns the published foods linked to one city, one page at a time.
+      tags: [foods]
+      parameters:
+        - name: city_id
+          in: query
+          required: true
+          description: ID of the city in C1
+          schema:
+            type: integer
+        - $ref: "../_shared/components.yaml#/components/parameters/Page"
+        - $ref: "../_shared/components.yaml#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: One page of foods; results is empty if the city has none.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "../_shared/components.yaml#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      results:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/FoodSummary"
+              example:
+                count: 2
+                next: null
+                previous: null
+                results:
+                  - id: 57
+                    name: میرزاقاسمی
+                    summary: بادمجان کبابی با سیر و گوجه و تخم‌مرغ
+                  - id: 58
+                    name: باقلاقاتق
+                    summary: باقلای تازه با شوید و تخم‌مرغ
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+
+  /foods/{food_id}:
+    get:
+      operationId: getFood
+      summary: Details of one local food
+      description: Expected response time is under 500 ms.
+      tags: [foods]
+      parameters:
+        - name: food_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The food
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Food"
+              example:
+                id: 57
+                name: میرزاقاسمی
+                description: خوراک بادمجان کبابی، سیر، گوجه‌فرنگی و تخم‌مرغ، از غذاهای محلی گیلان
+                city_ids: [1043]
+                restaurant_ids: [4821, 4907]
+                updated_at: "2027-01-04T10:00:00+03:30"
+        "404":
+          $ref: "../_shared/components.yaml#/components/responses/NotFound"
+
+  /food-suggestions:
+    post:
+      operationId: createFoodSuggestion
+      summary: Suggest a new local food
+      description: The suggestion waits for review and is not shown to other users until it is published.
+      tags: [suggestions]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodSuggestionInput"
+            example:
+              name: کته کباب
+              description: کباب تابه‌ای با برنج کته
+              city_id: 1043
+      responses:
+        "201":
+          description: The suggestion was recorded and waits for review.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodSuggestion"
+              example:
+                id: 212
+                name: کته کباب
+                description: کباب تابه‌ای با برنج کته
+                city_id: 1043
+                status: pending_review
+                rejection_reason: null
+                created_at: "2027-01-05T18:20:00+03:30"
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+        "401":
+          $ref: "../_shared/components.yaml#/components/responses/Unauthorized"
+
+webhooks:
+  foodPublished:
+    post:
+      operationId: foodPublished
+      summary: A food was published
+      description: >-
+        LF sends this POST to each team that asked for it, at the address that team gave in its
+        request issue, when a suggestion is approved or the team adds a food.
+      tags: [foods]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Food"
+            example:
+              id: 57
+              name: میرزاقاسمی
+              description: خوراک بادمجان کبابی، سیر، گوجه‌فرنگی و تخم‌مرغ، از غذاهای محلی گیلان
+              city_ids: [1043]
+              restaurant_ids: [4821, 4907]
+              updated_at: "2027-01-04T10:00:00+03:30"
+      responses:
+        "200":
+          description: The receiving team got the message.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: "../_shared/components.yaml#/components/securitySchemes/bearerAuth"
+
+  schemas:
+    FoodSummary:
+      type: object
+      required: [id, name, summary]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        summary:
+          description: One-line description shown in lists
+          type: string
+
+    Food:
+      type: object
+      required: [id, name, description, city_ids, restaurant_ids, updated_at]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        city_ids:
+          description: IDs of the cities in C1 that this food belongs to; at least one
+          type: array
+          minItems: 1
+          items:
+            type: integer
+        restaurant_ids:
+          description: IDs of the restaurants in C1 that serve this food; may be empty
+          type: array
+          items:
+            type: integer
+        updated_at:
+          type: string
+          format: date-time
+
+    FoodSuggestionInput:
+      type: object
+      required: [name, description, city_id]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        city_id:
+          description: ID of the city in C1
+          type: integer
+
+    FoodSuggestion:
+      type: object
+      required: [id, name, description, city_id, status, rejection_reason, created_at]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        city_id:
+          type: integer
+        status:
+          description: State of the suggestion (state model of the LF requirements)
+          type: string
+          enum: [pending_review, published, rejected]
+        rejection_reason:
+          description: Set only when status is rejected
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time

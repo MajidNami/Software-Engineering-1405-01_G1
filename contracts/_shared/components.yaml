@@ -1,0 +1,174 @@
+# Shared contract parts, maintained by the course staff.
+# A team contract refers to them with $ref instead of defining its own, for example:
+#   $ref: "../_shared/components.yaml#/components/responses/NotFound"
+# How to use them: contracts/_shared/README.md.
+openapi: 3.1.0
+info:
+  title: SE1 shared contract parts
+  version: 1.0.0
+  description: Login, lists, error responses and map coordinates, in the formats Django REST Framework uses.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token of the signed-in user, sent in the Authorization header.
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Page number, starting from 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      description: Number of items per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    Page:
+      description: >-
+        Every list response, as returned by Django REST Framework's PageNumberPagination.
+        A list operation sets the schema of the items in results.
+      type: object
+      required: [count, next, previous, results]
+      properties:
+        count:
+          description: Total number of items
+          type: integer
+          minimum: 0
+        next:
+          description: Link to the next page; null on the last page
+          type: [string, "null"]
+        previous:
+          description: Link to the previous page; null on the first page
+          type: [string, "null"]
+        results:
+          type: array
+          items: {}
+
+    Error:
+      description: Error response, as returned by Django REST Framework.
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+      example:
+        detail: Not found.
+
+    ValidationError:
+      description: >-
+        Invalid input, as returned by Django REST Framework: each invalid field with its messages.
+        Errors that belong to no single field are under non_field_errors.
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: string
+      example:
+        name: ["This field is required."]
+
+    GeoPoint:
+      description: A point (GeoJSON), with coordinates in [longitude, latitude] order.
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          const: Point
+        coordinates:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: number
+      example:
+        type: Point
+        coordinates: [51.4363, 33.985]
+
+    GeoLineString:
+      description: A line (GeoJSON), such as a route or a trail.
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          const: LineString
+        coordinates:
+          type: array
+          minItems: 2
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items:
+              type: number
+      example:
+        type: LineString
+        coordinates: [[51.4363, 33.985], [51.4401, 33.9812]]
+
+    GeoPolygon:
+      description: An area (GeoJSON). The first and last points of each ring are the same.
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          const: Polygon
+        coordinates:
+          type: array
+          minItems: 1
+          items:
+            type: array
+            minItems: 4
+            items:
+              type: array
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+      example:
+        type: Polygon
+        coordinates: [[[51.43, 33.98], [51.44, 33.98], [51.44, 33.99], [51.43, 33.98]]]
+
+  responses:
+    BadRequest:
+      description: An input is missing or invalid.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationError"
+    Unauthorized:
+      description: The user is not signed in.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            detail: Authentication credentials were not provided.
+    Forbidden:
+      description: The user is signed in but may not do this.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            detail: You do not have permission to perform this action.
+    NotFound:
+      description: The item does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            detail: Not found.

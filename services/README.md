@@ -6,7 +6,7 @@ Each team has one folder named after its team code (`s4`, or `s5a` and `s5b` for
 | --- | --- | --- |
 | `README.md` | Team details (from the catalog), purpose, service boundary and run commands | P4 |
 | `docs/srs.md` | Software requirements specification, converted from the Phase 3 document | P4, week 1 |
-| `docs/design/` | Architecture decisions (ADRs), data model, diagrams, quality scenarios and test plan | P5 |
+| `docs/design/` | Architecture decisions (ADRs) and the data model from P4; diagrams, quality scenarios and test plan from P5 | P4 |
 | `docs/changes/` | Impact analysis of each controlled change | P6 |
 | `docs/validation/` | Results of user-journey tests, usability tests and the R&D question | P7 |
 | `src/`, `tests/` | Service code and tests | P4 |
