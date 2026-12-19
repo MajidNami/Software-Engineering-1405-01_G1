@@ -421,11 +421,23 @@ def cmd_mock(args: argparse.Namespace) -> int:
     if team is None:
         print(f"Unknown service: {args.service}")
         return 1
-    spec = cat_mod.CONTRACTS_DIR / team.folder / "openapi.yaml"
-    if not spec.is_file():
-        print(f"{rel(spec)} does not exist yet: {team.code} has not published a contract.")
-        return 1
-    mount = f"{spec.parent.resolve()}:/contract:ro"
+    if args.spec:
+        spec = Path(args.spec).resolve()
+        if not spec.is_file():
+            print(f"{args.spec} does not exist.")
+            return 1
+        if not spec.is_relative_to(ROOT.resolve()):
+            print("The --spec file must be inside the repository.")
+            return 1
+        print(f"Temporary mock of {team.code} from {rel(spec)}")
+    else:
+        spec = cat_mod.CONTRACTS_DIR / team.folder / "openapi.yaml"
+        if not spec.is_file():
+            print(f"{rel(spec)} does not exist yet: {team.code} has not published a contract.")
+            print(f"To work with a temporary mock: python scripts/se.py mock {team.folder} --spec <file>")
+            return 1
+    # The whole repository is mounted so that references to contracts/_shared/ resolve.
+    inside = spec.resolve().relative_to(ROOT.resolve()).as_posix()
     print(f"Mock of {team.code} at http://localhost:{team.port} (Ctrl+C to stop)")
     return run(
         [
@@ -435,12 +447,12 @@ def cmd_mock(args: argparse.Namespace) -> int:
             "-p",
             f"{team.port}:4010",
             "-v",
-            mount,
+            f"{ROOT.resolve()}:/repo:ro",
             "stoplight/prism:5",
             "mock",
             "-h",
             "0.0.0.0",
-            "/contract/openapi.yaml",
+            f"/repo/{inside}",
         ]
     )
 
@@ -472,8 +484,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("up", help="build and run all or some services with Docker")
     p.add_argument("services", nargs="*", help="service folders, e.g. s4")
     sub.add_parser("down", help="stop everything started by up")
-    p = sub.add_parser("mock", help="run a mock server from a published contract")
+    p = sub.add_parser("mock", help="run a mock server of a contract on the service's port")
     p.add_argument("service", help="service folder, e.g. s5a or c1")
+    p.add_argument(
+        "--spec",
+        help="temporary mock from this OpenAPI file instead of the published contract, e.g. services/s2/mocks/s5a.yaml",
+    )
     sub.add_parser("generate", help="(staff) rebuild files generated from catalog/services.yaml")
     p = sub.add_parser("new-service", help="(staff) add the code skeleton from services/_template")
     p.add_argument("folder", help="team folder from the catalog, e.g. s4")
