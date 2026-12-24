@@ -15,17 +15,15 @@
 The section above is generated from the catalog. The rest of this page belongs to the team and is filled in during Phase 4 from the service boundary table of the Phase 3 document.
 
 ## Purpose
-
+The Route Planner service enables users to design, explore, and save walking and cycling routes. It provides route planning, route analytics, and support for loop and multi-day routes.
 <!-- One or two sentences: which problem this service solves, and for whom. -->
-
 ## Service boundary
 
 | Part | Items |
 | --- | --- |
-| We own | |
-| We do not own (with the owning service) | |
-| We provide to others | |
-
+| We own | Walking and cycling route graphs and profiles; network-based routing; route analysis (distance, duration, elevation, difficulty, surface, and warnings); loop and multi-day route planning; route storage, versioning, review, access control, and GPX export. |
+| We do not own (with the owning service) | Facilities and transport data (Facilities & Transport); GPS tracking, actual traversed routes, and safety management (S4); historical artifacts (S7); atlas and search (S1); travel plans (S2); narration and virtual tours (S8); external map and elevation data (OSM, DEM, map.ir). Real-time and audio navigation are out of scope. |
+| We provide to others | Route geometry and estimated duration to S2 and S4; elevation data for GPS correction to S4; public route layers to S1; route data for narration and virtual tours to S8. |
 ## Run and test
 
 Run these commands from the repository root. See [`docs/guides/local-run.md`](../../docs/guides/local-run.md) for details.
