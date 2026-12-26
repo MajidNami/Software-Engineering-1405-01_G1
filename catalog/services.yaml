@@ -54,7 +54,11 @@ services:
     teams:
       - code: S2
         name: The Endgame
-        members: []
+        members: 
+          - Nikiua
+          - fatemetz
+          - Masouma-kanso
+          - TahamiMahdieh
         port: 9102
         stack: django
 
