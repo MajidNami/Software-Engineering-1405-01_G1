@@ -18,7 +18,7 @@ This document specifies the Group Trip Planner service (S2), which turns the pre
 | Part | Items |
 | --- | --- |
 | We own | Group trip (destination, duration, members, status)<br>Member invitation (invitations, invitation and participation status)<br>Member preferences<br>Shared places list<br>Voting (deadline, quorum, results)<br>Group place score (average, least misery)<br>Itinerary (days, stops, visit order, time per stop)<br>Itinerary validation (time and place conflicts)<br>Collaborative editing (detection of incompatible edits)<br>Rescheduling (replacement plan, applied after group approval)<br>Attendance confirmation (attendance at stops, completed visits) |
-| We do not own (with the owning service) | Place information and IDs: Facilities & Transport<br>Travel time between places: Facilities & Transport<br>Suggested places per area: S1 Atlas and Search<br>Event session information: S3 Events and Experiences<br>Place closure notices and travel condition alerts: S4 Nature, Status and Safety<br>Place ratings and reviews: S5 Reviews, Media and Trust<br>Walking and cycling routes: S6 Route Design<br>Visiting hours and conditions of historical sites: S7 Heritage and History<br>Stops of published narratives and travelogues: S8 Narratives and Virtual Tours |
+| We do not own (with the owning service) | Place information and IDs: Facilities & Transportation<br>Travel time between places: Facilities & Transportation<br>Suggested places per area: S1 Atlas and Discovery<br>Event session information: S3 Events and Experiences<br>Place closure notices and travel condition alerts: S4 Trails, Conditions and Safety<br>Place ratings and reviews: S5 Reviews, Media and Trust<br>Walking and cycling routes: S6 Route Planner<br>Visiting hours and conditions of historical sites: S7 Heritage and History<br>Stops of published Stories and travelogues: S8 Stories and Virtual Tours |
 | We provide to others | Planned trip information: S4<br>Attendance confirmation at stops: S5<br>Executed itinerary: S8 |
 
 S2 owns trip information, member preferences, voting, the scheduled itinerary and attendance confirmation. It consumes place, event, rating, route and other information owned by other services, through the owner's API or events.
@@ -28,10 +28,10 @@ S2 owns trip information, member preferences, voting, the scheduled itinerary an
 - W-01 Real-time editing with live synchronization: optional in Phase 2; versioned collaborative editing (US-07) remains.
 - W-02 Offline mode and synchronization after reconnecting: optional in Phase 2; server-side resilience remains.
 - W-03 Exact, global optimization of the whole trip: Phase 2 considers a per-day heuristic sufficient.
-- W-04 Car routing and independent travel time calculation: owned by Facilities & Transport; S2 only consumes and caches the owner's data.
-- W-05 Producing the atlas, event management, safety alerts, reviews, routes, historical site data and narratives: owned by S1, S3, S4, S5, S6, S7 and S8 respectively. Integration stays in scope, including consuming S6 routes and issuing and checking single-use review permits (DE-F4, DE-F8).
+- W-04 Car routing and independent travel time calculation: owned by Facilities & Transportation; S2 only consumes and caches the owner's data.
+- W-05 Producing the atlas, event management, safety alerts, reviews, routes, historical site data and Stories: owned by S1, S3, S4, S5, S6, S7 and S8 respectively. Integration stays in scope, including consuming S6 routes and issuing and checking single-use review permits (DE-F4, DE-F8).
 - W-06 Continuous location tracking or GPS attendance confirmation: attendance is declared by the member (AS-F6).
-- W-07 Booking and payment for accommodation, transport or tickets: not in the S2 description or the stories; not developed this term.
+- W-07 Booking and payment for accommodation, transportation or tickets: not in the S2 description or the stories; not developed this term.
 - W-08 Behavioural profiling and recommendations from click history: Phase 2 asks only for declared preferences in aggregation.
 - W-10 Notifying the creator of an attempt to accept an expired invitation: the creator sends a new invitation if needed (DE-F3).
 - W-11 Withdrawal of an invitation by the creator: an invitation is only accepted, rejected or expires (DE-F7).
@@ -51,7 +51,7 @@ S2 owns trip information, member preferences, voting, the scheduled itinerary an
 | Preference Aggregation | Turning members' preferences into a score for each place, using methods such as average or least misery. | S2 |
 | Itinerary | The scheduled trip plan showing the order and time of place visits and events over the days. | S2 |
 | Stop | A specific place or event that has a time allocated in the itinerary. | S2 |
-| Travel Time | The time needed to move between two places. | Facilities & Transport |
+| Travel Time | The time needed to move between two places. | Facilities & Transportation |
 | Rescheduling | Producing a replacement plan when conditions change or the current plan becomes inconsistent. | S2 |
 | Executed Itinerary | The plan the group actually carried out, with the stops whose attendance was confirmed. | S2 |
 
@@ -76,14 +76,14 @@ Members create a trip, invite each other, record interests and places in a share
 | --- | --- |
 | Trip creator | A group member who creates the trip and invites the other travellers. |
 | Trip member | A person invited to or joined in the trip who can record interests, vote and take part in editing the itinerary. |
-| S1 Atlas and Search | Gives S2 the suggested places of each area. |
+| S1 Atlas and Discovery | Gives S2 the suggested places of each area. |
 | S3 Events and Experiences | Provides event session information for the itinerary. |
-| S4 Nature, Status and Safety | Receives trip information and sends closure notices and travel condition alerts to S2. |
+| S4 Trails, Conditions and Safety | Receives trip information and sends closure notices and travel condition alerts to S2. |
 | S5 Reviews, Media and Trust | Provides place ratings and enables reviews for stops with confirmed attendance. |
-| S6 Route Design | Provides walking and cycling routes. |
+| S6 Route Planner | Provides walking and cycling routes. |
 | S7 Heritage and History | Provides visiting hours and conditions of historical sites. |
-| S8 Narratives and Virtual Tours | Provides narrative stops and receives the executed itinerary to build travelogues. |
-| Facilities & Transport | Provides place information and travel times between places. |
+| S8 Stories and Virtual Tours | Provides Story stops and receives the executed itinerary to build travelogues. |
+| Facilities & Transportation | Provides place information and travel times between places. |
 
 **Main data and processes**
 
@@ -102,14 +102,14 @@ Members create a trip, invite each other, record interests and places in a share
 **Planning and carrying out a multi-day group trip.** Five people want a three-day trip to Kashan. Some are interested in historical sites; others prefer nature and local experiences. They also want to attend some local events held during the trip. One of them decides to use S2 to coordinate the plan.
 
 1. **Create and invite.** One person creates a trip with destination Kashan, a duration of three days and a date. As trip creator, this person alone may change the core information (destination, start date, duration). The creator then invites the others.
-2. **Interests and places.** Each member records interests and places to visit. S2 gets the area's suggested places from S1. Members add places to the shared list, and place information comes from Facilities & Transport.
+2. **Interests and places.** Each member records interests and places to visit. S2 gets the area's suggested places from S1. Members add places to the shared list, and place information comes from Facilities & Transportation.
 3. **Voting.** Once the shared list is complete, each member gives each place a score from 1 to 5. The scores of each place are summed and shown as a ranked leaderboard, and places are chosen on the collective preference.
-4. **Data from other services.** S2 gets place information and travel times from Facilities & Transport, event sessions on the trip days from S3, place ratings from S5, historical site hours and conditions from S7 and, if needed, walking and cycling routes from S6.
+4. **Data from other services.** S2 gets place information and travel times from Facilities & Transportation, event sessions on the trip days from S3, place ratings from S5, historical site hours and conditions from S7 and, if needed, walking and cycling routes from S6.
 5. **Generate and validate.** Using the aggregated preferences and this data, S2 proposes a three-day plan with a per-day heuristic. For example, a museum visit is scheduled before closing time, and travel times and fixed event times are respected. The service's validator checks that no time conflict remains.
 6. **Review and edit.** All members see the plan, comment on the order and timing and submit changes. Each change is checked against the latest version. If it does not conflict, a new version is created and shown to everyone. If two members started from the same version and changed the same stop, the second change is not saved and both changes are shown to the member whose change was rejected, to choose. No change is overwritten without members knowing.
 7. **Changes in conditions.** If S4 publishes a closure notice for a place in the plan, S2 receives it and informs the members, who can propose a replacement or adjust the other visits. The replacement plan replaces the previous one if a majority (more than half of the members) approves it; if a majority rejects it, the previous plan is kept unchanged.
 8. **Trip and attendance.** On reaching each stop, members record their attendance, so S2 knows which visits happened. Attendance confirmation goes to S5 so that members can review places they really visited.
-9. **End of trip.** S2 gives the executed itinerary and confirmed stops to S8 to build a travelogue. Later, on a user's request, S2 can also take the stops of a published S8 narrative into a new trip.
+9. **End of trip.** S2 gives the executed itinerary and confirmed stops to S8 to build a travelogue. Later, on a user's request, S2 can also take the stops of a published S8 Story into a new trip.
 
 **Result.** The group has a shared, scheduled plan based on members' preferences and real constraints, which can be revised when conditions change, and the information about the actual trip is available to related services.
 
@@ -117,7 +117,7 @@ Members create a trip, invite each other, record interests and places in a share
 
 | Source | Type | Summary | Needs found |
 | --- | --- | --- | --- |
-| Phase 2 description | Service description | Multi-day trip, invitations, preferences, shared list; voting with deadline and quorum; aggregation with at least two methods; heuristic daily and hourly planning with an independent validator; collaborative editing; rescheduling; attendance; exchange with other services. R&D question: compare the heuristic with a simpler method such as greedy on sample trips by feasible visits, wasted time and the least satisfied member's satisfaction. Optional: plain-language explanation with a ready-made language model, real-time editing, offline mode. Initial data: travel time matrix of places in a few sample areas from Facilities & Transport. | The capabilities listed in the summary; R&D comparison; optional features. |
+| Phase 2 description | Service description | Multi-day trip, invitations, preferences, shared list; voting with deadline and quorum; aggregation with at least two methods; heuristic daily and hourly planning with an independent validator; collaborative editing; rescheduling; attendance; exchange with other services. R&D question: compare the heuristic with a simpler method such as greedy on sample trips by feasible visits, wasted time and the least satisfied member's satisfaction. Optional: plain-language explanation with a ready-made language model, real-time editing, offline mode. Initial data: travel time matrix of places in a few sample areas from Facilities & Transportation. | The capabilities listed in the summary; R&D comparison; optional features. |
 | CS-01 Wanderlog | Case study | For individuals, families and friends planning multi-day trips: daily plan, invitation by link or email, collaborative editing, places with opening hours, route optimization. Reported problem: slowness as stops increase (a long group trip also reported slowness and disruption, cause not certain). | Shared list and plan, member participation, travel time display; avoid slowness with many stops. |
 | CS-02 TripIt | Case study | For leisure and business travellers: consolidates booking information, adds and edits activities, shares plans with view or edit permission. Reported problems: occasionally jumbled entered data; an edit-sharing option reported as unavailable although the official guide describes it. | Shared plan, separate view and edit access, plan correction; avoid accepting inconsistent data and unclear edit permission. |
 | User 1 | Interview (trip coordinator, two-day trip of four friends to the north) | Suggestions scattered across private and group messages, one place written under two names, differing tastes (forest or beach), traffic and queues broke the plan, sudden bad weather forced a change. | Shared suggestion list, no duplicate places, preference aggregation with attention to satisfaction, voting with deadline, opening status, travel time and if available traffic and weather, rest time, replanning with group approval, access to the latest version. |
@@ -186,27 +186,27 @@ Members create a trip, invite each other, record interests and places in a share
 | Actor | Trip member |
 | Goal | As a trip member, I want to record a favourite place with my interest level in the shared list so that everyone's suggestions are collected in one place and not lost. |
 | Priority | Must |
-| Dependencies | US-01; S1; Facilities & Transport (place information) |
+| Dependencies | US-01; S1; Facilities & Transportation (place information) |
 | Source | User 1 (suggestions got lost among messages); CS-01 |
 
 **Main flow**
 
 1. The member picks a place from the area suggestions (S1).
 2. The member enters an interest level from 1 to 5.
-3. The service records the place with its information (Facilities & Transport) in the shared list and shows it to all members.
+3. The service records the place with its information (Facilities & Transportation) in the shared list and shows it to all members.
 
 **Exception flows**
 
 - 1a. If S1 does not respond, the service informs the member that suggestions are unavailable (graceful degradation).
 - 3a. If the place is already in the list, the service creates no duplicate and records the member's interest on the same place.
-- 3b. If Facilities & Transport does not respond, the service does not record the place and shows an error (fail-closed).
+- 3b. If Facilities & Transportation does not respond, the service does not record the place and shows an error (fail-closed).
 
 **Acceptance criteria**
 
 1. Given a trip member, when they record a place with interest 4, then the place with their name and interest is visible in every member's list.
 2. Given S1 is unavailable, when a member asks for area suggestions, then a message that suggestions are unavailable is shown (flow 1a).
 3. Given a place already in the list, when another member adds it, then the list shows one place with two interests (flow 3a).
-4. Given Facilities & Transport does not respond, when a member records a place, then it is not recorded and an error is shown (flow 3b).
+4. Given Facilities & Transportation does not respond, when a member records a place, then it is not recorded and an error is shown (flow 3b).
 
 ### US-04: Vote with a deadline and quorum
 
@@ -273,13 +273,13 @@ Members create a trip, invite each other, record interests and places in a share
 | Actor | Trip creator |
 | Goal | As a trip creator, I want a day-by-day, hour-by-hour plan that respects opening hours, travel times and fixed-time events so that it is feasible in practice. |
 | Priority | Must |
-| Dependencies | US-05; Facilities & Transport; S3; S7 |
+| Dependencies | US-05; Facilities & Transportation; S3; S7 |
 | Source | User 1 (distance and closed places); User 2 (tight plan); CS-01 |
 
 **Main flow**
 
 1. The creator requests plan generation.
-2. The service gets opening hours and travel times (Facilities & Transport), event sessions (S3) and site visiting conditions (S7).
+2. The service gets opening hours and travel times (Facilities & Transportation), event sessions (S3) and site visiting conditions (S7).
 3. The service arranges the order and time of each day's stops with a heuristic algorithm.
 4. The validator checks the plan and, if there is no conflict, the service shows it.
 
@@ -385,37 +385,37 @@ Members create a trip, invite each other, record interests and places in a share
 4. Given S5 does not respond, when a member records attendance, then it is saved and the confirmation stays in the retry queue (flow 3a).
 5. Given the trip has ended and attendance is recorded, when S8 asks for the executed itinerary, then the list of confirmed stops is returned.
 
-### US-10: Add the stops of an S8 narrative to the itinerary
+### US-10: Add the stops of an S8 Story to the itinerary
 
 | Field | Value |
 | --- | --- |
 | Actor | Trip creator |
-| Goal | As a trip creator, I want to add the stops of a published S8 narrative to my trip plan so that the group gets its suggested route without entering each place by hand. |
+| Goal | As a trip creator, I want to add the stops of a published S8 Story to my trip plan so that the group gets its suggested route without entering each place by hand. |
 | Priority | Should |
 | Dependencies | US-03; US-06; S8 |
-| Source | Phase 2 description (turning S8 narrative stops into a plan on user request) |
+| Source | Phase 2 description (turning S8 Story stops into a plan on user request) |
 
 **Main flow**
 
-1. The creator picks a published S8 narrative and asks to add its stops to the trip.
-2. The service gets the narrative's stop list from S8.
+1. The creator picks a published S8 Story and asks to add its stops to the trip.
+2. The service gets the Story's stop list from S8.
 3. The service adds the stops to the shared list as suggested places.
 4. The creator reviews the added stops and the plan is updated by running generation and validation again (US-06).
 
 **Exception flows**
 
-- 1a. If the narrative is unpublished or does not exist in S8, the service adds nothing and shows the reason.
+- 1a. If the Story is unpublished or does not exist in S8, the service adds nothing and shows the reason.
 - 2a. If S8 does not respond, the service reports the request as not done and the trip is unchanged.
 - 3a. If a stop is already in the shared list, the service does not add it again.
 - 4a. If a stop does not fit in the plan, the service shows it among the left-out places (flow 4a of US-06).
 
 **Acceptance criteria**
 
-1. Given a published narrative with 5 stops, when the creator adds it, then 5 stops appear in the shared list.
+1. Given a published Story with 5 stops, when the creator adds it, then 5 stops appear in the shared list.
 2. Given the stops have been added, when the plan is regenerated, then they respect opening hours and travel times like other places.
-3. Given an unpublished or missing narrative, when adding is requested, then no stop is added and an error is shown (flow 1a).
+3. Given an unpublished or missing Story, when adding is requested, then no stop is added and an error is shown (flow 1a).
 4. Given S8 does not respond, when adding is requested, then the trip is unchanged and a message is shown (flow 2a).
-5. Given a narrative stop already in the list, when the narrative is added, then no duplicate is created (flow 3a).
+5. Given a Story stop already in the list, when the Story is added, then no duplicate is created (flow 3a).
 
 
 
@@ -717,7 +717,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | --- | --- |
 | Description | WHEN a member records a place and an interest level (1 to 5), the service SHALL record the place with that interest in the shared list. |
 | Trigger | Place and interest submitted |
-| Preconditions | The user is signed in and is a trip member. The place is not in the list; its information is received from Facilities & Transport. |
+| Preconditions | The user is signed in and is a trip member. The place is not in the list; its information is received from Facilities & Transportation. |
 | Postconditions | The place, its information and the member's interest are stored in the shared list. |
 | Inputs | Place ID, interest (1–5) |
 | Outputs | Recorded place |
@@ -767,18 +767,18 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Verification | Test: change 2 to 5 before the start date (replaced); on or after the start date (rejected). |
 | Related story | US-03 |
 
-### FR-03.8: Reject a place when Facilities & Transport fails
+### FR-03.8: Reject a place when Facilities & Transportation fails
 
 | Field | Value |
 | --- | --- |
-| Description | IF Facilities & Transport does not respond, THEN the service SHALL reject recording the place with an error message (fail-closed). |
+| Description | IF Facilities & Transportation does not respond, THEN the service SHALL reject recording the place with an error message (fail-closed). |
 | Trigger | Place submission |
 | Preconditions | The user is signed in and is a trip member. |
 | Postconditions | The place is not recorded. |
 | Inputs | Place ID |
 | Outputs | Error message |
 | Priority | Must |
-| Verification | Test: switch Facilities & Transport off; nothing is recorded and an error is shown. |
+| Verification | Test: switch Facilities & Transportation off; nothing is recorded and an error is shown. |
 | Related story | US-03 |
 
 ### FR-03.9: Reject out-of-range interest
@@ -1121,7 +1121,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 
 | Field | Value |
 | --- | --- |
-| Description | WHEN the creator requests plan generation, the service SHALL get the opening hours and travel times of the trip's places from Facilities & Transport. |
+| Description | WHEN the creator requests plan generation, the service SHALL get the opening hours and travel times of the trip's places from Facilities & Transportation. |
 | Trigger | Plan generation request |
 | Preconditions | The user is signed in and is the trip creator. An aggregation method is selected (FR-05.4). |
 | Postconditions | The input data is available to the algorithm. |
@@ -1803,16 +1803,16 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Verification | Test: a repeat check and a fake permit are both rejected. |
 | Related story | US-09 |
 
-### FR-10.1: Get narrative stops
+### FR-10.1: Get Story stops
 
 | Field | Value |
 | --- | --- |
-| Description | WHEN the creator asks to add a published narrative, the service SHALL get its stops from S8. |
-| Trigger | Add-narrative request |
-| Preconditions | The user is signed in and is the trip creator. The narrative is published. |
+| Description | WHEN the creator asks to add a published Story, the service SHALL get its stops from S8. |
+| Trigger | Add-Story request |
+| Preconditions | The user is signed in and is the trip creator. The Story is published. |
 | Postconditions | The stop list is received. |
-| Inputs | Narrative ID |
-| Outputs | Narrative stops |
+| Inputs | Story ID |
+| Outputs | Story stops |
 | Priority | Should |
 | Verification | Test: receive 5 stops from a test S8. |
 | Related story | US-10 |
@@ -1831,18 +1831,18 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Verification | Test: 5 stops appear in the list. |
 | Related story | US-10 |
 
-### FR-10.3: Reject an unpublished narrative
+### FR-10.3: Reject an unpublished Story
 
 | Field | Value |
 | --- | --- |
-| Description | IF the narrative is unpublished or does not exist, THEN the service SHALL reject the addition with a message giving the reason. |
-| Trigger | Add-narrative request |
+| Description | IF the Story is unpublished or does not exist, THEN the service SHALL reject the addition with a message giving the reason. |
+| Trigger | Add-Story request |
 | Preconditions | The user is signed in and is the trip creator. |
 | Postconditions | Nothing is added. |
-| Inputs | Narrative ID |
+| Inputs | Story ID |
 | Outputs | Error message |
 | Priority | Should |
-| Verification | Test: unpublished narrative; nothing added, error shown. |
+| Verification | Test: unpublished Story; nothing added, error shown. |
 | Related story | US-10 |
 
 ### FR-10.4: Report failure when S8 is down
@@ -1850,7 +1850,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Field | Value |
 | --- | --- |
 | Description | IF S8 does not respond, THEN the service SHALL report that the request was not carried out. |
-| Trigger | Add-narrative request |
+| Trigger | Add-Story request |
 | Preconditions | The user is signed in and is the trip creator. |
 | Postconditions | The trip is unchanged. |
 | Inputs | — |
@@ -1939,12 +1939,12 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Priority | Must |
 | Related story or source | US-03; FR-03.2 |
 
-### NFR-03.2: Facilities & Transport unavailability
+### NFR-03.2: Facilities & Transportation unavailability
 
 | Field | Value |
 | --- | --- |
 | Type | Resilience |
-| Description | IF valid place information from Facilities & Transport is unavailable, THEN the service SHALL NOT record the place (fail-closed). |
+| Description | IF valid place information from Facilities & Transportation is unavailable, THEN the service SHALL NOT record the place (fail-closed). |
 | Fit criterion | On error or no response within 2 s, no new place is stored and an error is reported within 3 s (proposed). |
 | Verification | Test: fault injection, comparing data before and after. |
 | Rationale | Prevent invalid IDs or information from entering. |
@@ -2017,7 +2017,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | --- | --- |
 | Type | Constraint (architecture) |
 | Description | The service SHALL get data owned by other services only through the owner's API or events. |
-| Fit criterion | No direct connection to other services' databases; travel time only from Facilities & Transport and a cache of that source; walking and cycling route data only from S6. |
+| Fit criterion | No direct connection to other services' databases; travel time only from Facilities & Transportation and a cache of that source; walking and cycling route data only from S6. |
 | Verification | Inspection of code, connection settings and contracts; real connection shown in integration test. |
 | Rationale | Phase 2 requirement; no dependence on fake data in the final version. |
 | Priority | Must |
@@ -2100,10 +2100,10 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Field | Value |
 | --- | --- |
 | Type | Resilience |
-| Description | IF S8 does not respond, THEN the service SHALL NOT add narrative stops partially. |
+| Description | IF S8 does not respond, THEN the service SHALL NOT add Story stops partially. |
 | Fit criterion | With S8 cut or no response within 2 s, the trip list is unchanged and a "not done" message appears within 3 s (proposed). |
 | Verification | Test: fault test comparing the list before and after. |
-| Rationale | Prevent incomplete narrative data. |
+| Rationale | Prevent incomplete Story data. |
 | Priority | Should |
 | Related story or source | US-10; FR-10.4 |
 
@@ -2117,7 +2117,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | N-04 | S4 | Closure notices and alerts (S4 in turn reads planned trip information from S2) | When a notice is received and when trip information is provided for alert matching | US-08; FR-08.1 to FR-08.11; NFR-08.2, NFR-09.2, NFR-06.5 | S2 states that the freshness of alerts is uncertain. A replacement plan is activated only after group approval. | Yes |
 | N-05 | S7 | Visiting hours and conditions of historical sites | When generating and validating the daily plan | US-06; FR-06.10, FR-06.11, FR-06.14; NFR-06.3, NFR-06.5 | Graceful degradation: the plan is generated with the affected stops marked. | Yes |
 | N-06 | S5 | Place ratings, only for display to users (not used in aggregation); S2 provides single-use review permits and confirms them | When showing a place; after attendance is recorded; when S5 checks a permit | US-09; FR-09.4, FR-09.5, FR-09.9, FR-09.10 | Without ratings only the rating display is removed. If unavailable when providing a permit, attendance is saved and delivery stays in the retry queue. | Yes |
-| N-07 | S8 | Stops of published narratives (S2 provides the executed itinerary and confirmed stops) | When adding narrative stops and after the trip ends | US-09, US-10; FR-09.8, FR-10.1 to FR-10.6; NFR-06.5, NFR-09.2, NFR-10.1 | No partial stops are added and the trip is unchanged. | Yes |
+| N-07 | S8 | Stops of published Stories (S2 provides the executed itinerary and confirmed stops) | When adding Story stops and after the trip ends | US-09, US-10; FR-09.8, FR-10.1 to FR-10.6; NFR-06.5, NFR-09.2, NFR-10.1 | No partial stops are added and the trip is unchanged. | Yes |
 | N-09 | S6 | Designed walking and cycling routes | When generating the plan, if there is a route-based stop | US-06; FR-06.16, FR-06.17, FR-06.18 | Graceful degradation: the plan is built without route information and a message says it is missing. | Yes |
 | N-02 | C1 | Place information and IDs, opening hours and travel times between places | When recording a place and when generating or validating the daily plan | US-03, US-06, US-10; FR-03.4, FR-03.8, FR-06.1, FR-06.3, FR-06.4, FR-06.9; NFR-03.2, NFR-06.2, NFR-06.5 | Fail-closed: without valid place information the place is not recorded; without valid travel time plan generation stops and no new version is recorded. | Yes |
 ## 8. Traceability matrix
@@ -2147,7 +2147,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Consistency | V-05: scenario steps 6 and 7, US-03, US-07, US-08 | The group approval rule and score scale differed between the scenario, stories, requirements and tests. | Fixed: unified; a replacement is approved by majority (AS-F5: more than half) and the score scale is 1 to 5. |
 | Completeness | V-06: FR-07.9, OQ-F1 | FR-07.9 sets the trip to "Planned" but there is no separate story for finalizing the plan. | Open: add a story such as US-12 with actor, scenario, exception flow and acceptance criteria, or add finalization criteria to a suitable story and correct the FR-07.9 reference. |
 | Completeness | V-07: S6, OQ-N3 | S6 was in the service boundary as a route source, but no functional requirement requested or used its data. | Fixed: S6 is used as an optional route source in US-06 and FR-06.16 to FR-06.18 were defined (DE-F4). |
-| Belongs to this service | V-08: FR-03.3, OQ-F10 | The owner of manual place search, S1 or Facilities & Transport, was unclear. | Fixed: manual place search was removed (FR-03.3, W-12). |
+| Belongs to this service | V-08: FR-03.3, OQ-F10 | The owner of manual place search, S1 or Facilities & Transportation, was unclear. | Fixed: manual place search was removed (FR-03.3, W-12). |
 | Completeness | V-09: OQ-F8 | Trip cancellation and removing a place from the list are not covered by stories or the state model. | Open: decide for each whether it is in scope; in-scope items need a story, FR, state transition and test; others must be listed under Won't. |
 | Realism | V-10: NFR-01.1, NFR-06.1, OQ-N1, OQ-N2 | The NFR numbers (10 users, p95 1 s, 20 runs, 5 s; timeouts of 2 and 3 s, 5/6 s for the model, 60 s resend) are proposals not yet confirmed against real contracts and environment. | Open: finalize with course capacity and dependent services' contracts, then record in the NFRs and test scenarios. |
 | Verifiability | V-11: NFR-06.6, OQ-N6, OQ-F5 | The satisfaction formula, exact definition of wasted time and the data set are not final. | Open: approve formulas, handling of members without preference or visit and the 12 sample trips, then run the comparison on identical input. |
@@ -2174,7 +2174,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | OQ-F7 | Open question | On a conflict, does the validator only report or is the plan regenerated? Where does each place's visit duration come from? | FR-06.2, FR-06.8, FR-06.15 | S2 team and the owner of visit duration data. Answered: report only; members set the visit duration. |
 | OQ-F8 | Open question | Are trip cancellation and members removing a place from the list in scope this term? | State model; US-02, US-03 | S2 team; if out, record under Won't. Answer: trip cancellation is better to have; place removal is done by editing interests. |
 | OQ-F9 | Open question | What happens if a member does not respond in the replacement approval vote, and what is the deadline? (Ties: DE-F6) | FR-08.6 to FR-08.9 | S2 team, align with OQ-N7. Answered: a member who has not responded by the deadline is not counted as a voter; the creator sets the deadline. |
-| OQ-F10 | Open question | Is manual place search in US-03's exception flow owned by S1 or Facilities & Transport? | FR-03.3 | S1 and Facilities & Transport teams via the coach. Answered: manual place search is not needed and was removed. |
+| OQ-F10 | Open question | Is manual place search in US-03's exception flow owned by S1 or Facilities & Transportation? | FR-03.3 | S1 and Facilities & Transportation teams via the coach. Answered: manual place search is not needed and was removed. |
 | OQ-F12 | Open question | What information does S8 need? | FR-09.8 | S2 and S8 teams. Answered: trip information and, per confirmed stop, place, plan, attendance time and number of attendees without identity. |
 | OQ-F13 | Open question | How is a route-based place recognized, and does its duration come from S6 or from the creator? | FR-06.16, FR-06.17 | S2 and S6 teams. Answered: the creator decides. |
 | OQ-F14 | Open question | How does the review permit reach S5: does S5 ask S2 when a review is written (proposed) or does S2 send it? How long is it valid? | FR-09.4, FR-09.9 | S2 and S5 teams. Unanswered in the table (DE-F8 records that S5 asks S2). |
