@@ -1,0 +1,287 @@
+openapi: 3.1.0
+info:
+  title: S6B Route Planner
+  version: 0.1.0
+  description: Routes, elevation data and public route events provided to S1, S2, S4 and S8.
+
+tags:
+  - name: routes
+    description: Saved and public routes
+  - name: elevations
+    description: DEM elevation data
+
+paths:
+  /routes/{route_id}:
+    get:
+      operationId: getRoute
+      tags: [routes]
+      summary: Details of one saved route
+      description: >-
+        Public routes need no token. Private routes need the owner's token.
+        Deleted, cancelled and unsaved routes return 404.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - name: route_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200":
+          description: Route found
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Route"}
+              examples:
+                saved:
+                  value:
+                    id: 7b1e4c2a-9f3d-4a61-8c5e-000000000001
+                    name: توچال از دربند
+                    activity_type: hiking
+                    status: saved
+                    visibility: public
+                    profile_version: 1.0.0
+                    geometry:
+                      type: LineString
+                      coordinates: [[51.425, 35.821], [51.422, 35.852], [51.419, 35.884]]
+                    distance_m: 7400
+                    duration_s: 11700
+                    ascent_m: 920
+                    descent_m: 80
+                    difficulty: hard
+                    updated_at: "2027-01-02T09:05:00+03:30"
+                invalid:
+                  value:
+                    id: 7b1e4c2a-9f3d-4a61-8c5e-000000000002
+                    name: گشت درکه
+                    activity_type: hiking
+                    status: invalid
+                    visibility: private
+                    profile_version: 1.0.0
+                    geometry:
+                      type: LineString
+                      coordinates: [[51.381, 35.812], [51.379, 35.824], [51.381, 35.812]]
+                    distance_m: 5100
+                    duration_s: 6300
+                    ascent_m: 260
+                    descent_m: 260
+                    difficulty: easy
+                    updated_at: "2027-01-05T07:00:00+03:30"
+        "401":
+          $ref: "../_shared/components.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "../_shared/components.yaml#/components/responses/Forbidden"
+        "404":
+          $ref: "../_shared/components.yaml#/components/responses/NotFound"
+
+  /elevations:
+    post:
+      operationId: getElevations
+      tags: [elevations]
+      summary: DEM elevation of a list of points
+      description: Returns one value for each input point.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [points]
+              properties:
+                points:
+                  type: array
+                  minItems: 1
+                  maxItems: 5000
+                  items: {$ref: "../_shared/components.yaml#/components/schemas/GeoPoint"}
+            example:
+              points:
+                - {type: Point, coordinates: [51.412, 35.812]}
+                - {type: Point, coordinates: [51.413, 35.815]}
+                - {type: Point, coordinates: [52.900, 36.900]}
+      responses:
+        "200":
+          description: Elevations in the same order as the points, null when unknown
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [elevations_m]
+                properties:
+                  elevations_m:
+                    type: array
+                    items: {type: [number, "null"]}
+              example:
+                elevations_m: [1720, 1788, null]
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+
+  /public-routes:
+    get:
+      operationId: listPublicRoutes
+      tags: [routes]
+      summary: Public routes for the atlas layer
+      description: Lists saved public routes, one page at a time.
+      parameters:
+        - $ref: "../_shared/components.yaml#/components/parameters/Page"
+        - $ref: "../_shared/components.yaml#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: One page of public routes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "../_shared/components.yaml#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      results:
+                        type: array
+                        items: {$ref: "#/components/schemas/Route"}
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                  - id: 7b1e4c2a-9f3d-4a61-8c5e-000000000001
+                    name: توچال از دربند
+                    activity_type: hiking
+                    status: saved
+                    visibility: public
+                    profile_version: 1.0.0
+                    geometry:
+                      type: LineString
+                      coordinates: [[51.425, 35.821], [51.422, 35.852], [51.419, 35.884]]
+                    distance_m: 7400
+                    duration_s: 11700
+                    ascent_m: 920
+                    descent_m: 80
+                    difficulty: hard
+                    updated_at: "2027-01-02T09:05:00+03:30"
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+        "404":
+          $ref: "../_shared/components.yaml#/components/responses/NotFound"
+
+webhooks:
+  publicRouteChanged:
+    post:
+      operationId: publicRouteChanged
+      tags: [routes]
+      summary: A route entered or left the public layer
+      description: >-
+        Sent to S1. If there is no response within 5 seconds, it is retried
+        every 5 minutes for up to 24 hours.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [route_id, action, route]
+              properties:
+                route_id: {type: string, format: uuid}
+                action: {type: string, enum: [published, removed]}
+                route:
+                  oneOf:
+                    - $ref: "#/components/schemas/Route"
+                    - type: "null"
+            examples:
+              published:
+                value:
+                  route_id: 7b1e4c2a-9f3d-4a61-8c5e-000000000001
+                  action: published
+                  route:
+                    id: 7b1e4c2a-9f3d-4a61-8c5e-000000000001
+                    name: توچال از دربند
+                    activity_type: hiking
+                    status: saved
+                    visibility: public
+                    profile_version: 1.0.0
+                    geometry:
+                      type: LineString
+                      coordinates: [[51.425, 35.821], [51.422, 35.852], [51.419, 35.884]]
+                    distance_m: 7400
+                    duration_s: 11700
+                    ascent_m: 920
+                    descent_m: 80
+                    difficulty: hard
+                    updated_at: "2027-01-02T09:05:00+03:30"
+              removed:
+                value:
+                  route_id: 7b1e4c2a-9f3d-4a61-8c5e-000000000001
+                  action: removed
+                  route: null
+      responses:
+        "204":
+          description: Received
+
+  routeStatusChanged:
+    post:
+      operationId: routeStatusChanged
+      tags: [routes]
+      summary: The status of a saved route changed
+      description: Sent to S4. The reason is set only when the status is invalid.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [route_id, status, updated_at, reason]
+              properties:
+                route_id: {type: string, format: uuid}
+                status: {$ref: "#/components/schemas/RouteStatus"}
+                updated_at: {type: string, format: date-time}
+                reason: {type: [string, "null"]}
+            example:
+              route_id: 7b1e4c2a-9f3d-4a61-8c5e-000000000002
+              status: invalid
+              updated_at: "2027-01-05T07:00:00+03:30"
+              reason: بخشی از مسیر به علت برف بسته است
+      responses:
+        "204":
+          description: Received
+
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: "../_shared/components.yaml#/components/securitySchemes/bearerAuth"
+
+  schemas:
+    RouteStatus:
+      type: string
+      enum: [saved, needs_review, invalid]
+
+    Route:
+      type: object
+      required:
+        - id
+        - name
+        - activity_type
+        - status
+        - visibility
+        - profile_version
+        - geometry
+        - distance_m
+        - duration_s
+        - ascent_m
+        - descent_m
+        - difficulty
+        - updated_at
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        activity_type:
+          type: string
+          enum: [urban_walking, hiking, road_cycling, mountain_biking]
+        status: {$ref: "#/components/schemas/RouteStatus"}
+        visibility: {type: string, enum: [public, private]}
+        profile_version: {type: string}
+        geometry: {$ref: "../_shared/components.yaml#/components/schemas/GeoLineString"}
+        distance_m: {type: number, minimum: 0}
+        duration_s: {type: integer, minimum: 0}
+        ascent_m: {type: number, minimum: 0}
+        descent_m: {type: number, minimum: 0}
+        difficulty: {type: string, enum: [easy, medium, hard]}
+        updated_at: {type: string, format: date-time}
