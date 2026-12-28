@@ -1,6 +1,6 @@
 # Services
 
-Each team has one folder named after its team code (`s4`, or `s5a` and `s5b` for a service with two teams). The service's documents and code live side by side in that folder, and every change to it needs the owning team's approval.
+Each team has one folder named after its team code (`s4`, or `s5a` and `s5b` for a service with two teams). The service's documents and code live side by side in that folder, and only the owning team changes it.
 
 | Path | Contents | From phase |
 | --- | --- | --- |
