@@ -1,0 +1,18 @@
+# Expected consumers from the Phase 3 document. Fill needs (e.g. S2:N-01) and issues
+# with the IDs each team gives in its own request.
+consumers:
+  - team: S1
+    needs: []
+    issues: []
+  - team: S2
+    needs: []
+    issues: []
+  - team: S4
+    needs: []
+    issues: []
+  - team: S8A
+    needs: []
+    issues: []
+  - team: S8B
+    needs: []
+    issues: []
