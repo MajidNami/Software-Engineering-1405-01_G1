@@ -185,3 +185,304 @@ The following items must be confirmed before merging this design into the final 
 3. Agree on the retry mechanism and retry policy for failed permission delivery.
 4. Update the Contract and Data section after the S2–S5 contract fields and operations are finalized.
 5. Merge this ER fragment into the complete S2 ER diagram and check the final design for consistency and 3NF.
+
+
+
+---
+
+## Shared Places, Member Preferences, Voting and Preference Aggregation (US-03–US-05)
+
+This section is the S2-11 data-model contribution for the shared-place list, member preferences, place polls and preference aggregation. The shared trip and trip-member entities below are references to the corresponding team designs, not additional table definitions. The ER fragment is intended for integration into the complete S2 ER diagram.
+
+### Main Decisions
+
+For US-03, S2 stores the association between a trip and an external place identifier, together with the preferences registered by trip members. Place details (such as the name and opening hours) are retrieved through the owning service's contract and are not copied into S2's database. Recommendations from S1 are not stored as shared places until a member selects a place. Before adding a new place, S2 validates its identifier and obtains the required information from the facilities and transport service (C1). If the required service is unavailable, the new place is not registered (FR-03.8).
+
+Standard PostgreSQL constraints and transactions are sufficient for this part; no PostGIS feature is required solely for storing place references, preferences, votes or aggregation choices. Internal entity identifiers use UUID, consistent with the preliminary attendance design. The external place identifier is provisionally represented as TEXT; its exact type and canonical representation must match the agreed provider contract.
+
+Each member may have one preference per shared place and one vote per poll. Poll options and votes are stored separately. Vote counts, group scores and satisfaction summaries are derived from the stored records rather than duplicated. Only the aggregation method selected for itinerary generation is persisted. Review ratings owned by S5 are separate from S2's member preferences and are not used in this aggregation.
+
+The poll in this section refers to US-04 (voting on disputed shared places), not the separate replacement-itinerary approval process in US-08.
+
+### ER Diagram
+
+```mermaid
+erDiagram
+    S2_TRIP ||--o{ S2_TRIP_PLACE : contains
+    S2_TRIP ||--o{ S2_POLL : has
+    S2_TRIP ||--o| S2_AGGREGATION_CHOICE : selects
+    S2_TRIP_PLACE ||--o{ S2_PREFERENCE : receives
+    S2_TRIP_MEMBER ||--o{ S2_PREFERENCE : registers
+    S2_POLL ||--|{ S2_POLL_OPTION : includes
+    S2_TRIP_PLACE ||--o{ S2_POLL_OPTION : is_option
+    S2_POLL_OPTION ||--o{ S2_POLL_VOTE : receives
+    S2_TRIP_MEMBER ||--o{ S2_POLL_VOTE : casts
+    S2_POLL |o--o| S2_POLL_OPTION : selects_winner
+
+    S2_TRIP {
+        uuid trip_id PK
+    }
+
+    S2_TRIP_MEMBER {
+        uuid trip_member_id PK
+    }
+
+    S2_TRIP_PLACE {
+        uuid trip_place_id PK
+        uuid trip_id FK
+        text place_id
+    }
+
+    S2_PREFERENCE {
+        uuid trip_place_id PK, FK
+        uuid trip_member_id PK, FK
+        smallint interest_score
+    }
+
+    S2_POLL {
+        uuid poll_id PK
+        uuid trip_id FK
+        timestamptz deadline
+        integer quorum
+        varchar status
+        uuid winner_trip_place_id FK
+    }
+
+    S2_POLL_OPTION {
+        uuid poll_id PK, FK
+        uuid trip_place_id PK, FK
+    }
+
+    S2_POLL_VOTE {
+        uuid poll_id PK, FK
+        uuid trip_member_id PK, FK
+        uuid trip_place_id FK
+    }
+
+    S2_AGGREGATION_CHOICE {
+        uuid trip_id PK, FK
+        varchar method
+    }
+```
+
+### Table Descriptions
+
+#### `s2_trip_place`
+
+**Description:**
+
+Stores the shared list of places selected by members of a trip (US-03). The same external place may appear in multiple trips, but cannot appear twice in the shared list of one trip.
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| `trip_place_id` | UUID | Primary Key, NOT NULL | Unique identifier of the shared-list entry. |
+| `trip_id` | UUID | Foreign Key, NOT NULL | References `s2_trip.trip_id`. |
+| `place_id` | TEXT | NOT NULL, CHECK (non-empty) | External place identifier from the place provider; no database foreign key. Its type is provisional pending the agreed contract. |
+
+**Additional constraints and validation:**
+
+- A unique constraint must be defined on (`trip_id`, `place_id`).
+- Before creating an entry, S2 obtains valid place information from C1. If this fails, no new place or associated preference is registered.
+- A member adding an existing place registers a preference against the existing entry rather than creating a duplicate.
+- The initial shared-list entry and its member preference are created in a single transaction.
+
+**Sample data:**
+
+| trip_place_id | trip_id | place_id |
+|---|---|---|
+| `e2000000-0000-4000-8000-000000000001` | `e1000000-0000-4000-8000-000000000001` | `place-501` |
+| `e2000000-0000-4000-8000-000000000002` | `e1000000-0000-4000-8000-000000000001` | `place-502` |
+| `e2000000-0000-4000-8000-000000000003` | `e1000000-0000-4000-8000-000000000002` | `place-501` |
+
+#### `s2_preference`
+
+**Description:**
+
+Stores a trip member's interest score for a place in the shared list. Each member can register one score per place, from 1 to 5 (US-03). A member without a preference for a place has no row for that place.
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| `trip_place_id` | UUID | Primary Key (part), Foreign Key, NOT NULL | References `s2_trip_place.trip_place_id`. |
+| `trip_member_id` | UUID | Primary Key (part), Foreign Key, NOT NULL | References `s2_trip_member.trip_member_id`. |
+| `interest_score` | SMALLINT | NOT NULL, CHECK (interest_score BETWEEN 1 AND 5) | Interest expressed by the member. |
+
+**Additional constraints and validation:**
+
+- The composite primary key is (`trip_place_id`, `trip_member_id`).
+- The member and shared place must belong to the same trip.
+- A preference update replaces the existing score rather than adding a second row. Updates are permitted only before the trip start date (FR-03.7, DE-F5).
+- If an aggregation has already been calculated, registering or updating a preference triggers recalculation of the affected place's scores (FR-05.7).
+- A missing preference is not interpreted as a zero score.
+
+**Sample data:**
+
+| trip_place_id | trip_member_id | interest_score |
+|---|---|---|
+| `e2000000-0000-4000-8000-000000000001` | `e4000000-0000-4000-8000-000000000001` | 4 |
+| `e2000000-0000-4000-8000-000000000001` | `e4000000-0000-4000-8000-000000000002` | 2 |
+| `e2000000-0000-4000-8000-000000000002` | `e4000000-0000-4000-8000-000000000001` | 5 |
+
+#### `s2_poll`
+
+**Description:**
+
+Represents a vote opened by the trip creator to resolve disagreement over shared places, including its deadline, quorum, lifecycle state and final winner (US-04).
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| `poll_id` | UUID | Primary Key, NOT NULL | Unique identifier of the poll. |
+| `trip_id` | UUID | Foreign Key, NOT NULL | References `s2_trip.trip_id`. |
+| `deadline` | TIMESTAMPTZ | NOT NULL | Deadline for submitting votes. |
+| `quorum` | INTEGER | NOT NULL, CHECK (quorum >= 1) | Minimum number of votes needed for a valid result. |
+| `status` | VARCHAR(32) | NOT NULL, CHECK | One of `open`, `closed_valid`, `invalid`, or `awaiting_creator_decision`. |
+| `winner_trip_place_id` | UUID | NULL, composite Foreign Key (see below) | The winning option when a final valid result has been decided. |
+
+**Additional constraints and validation:**
+
+- A poll must be opened by the trip creator and contain at least two distinct options in the shared list of that trip.
+- When opening or extending a poll, the deadline must be in the future and no later than one day before the trip start date. At creation, the quorum must not exceed the number of trip members.
+- A composite foreign key on (`poll_id`, `winner_trip_place_id`) references `s2_poll_option` (`poll_id`, `trip_place_id`). It ensures that the winner belongs to this poll. The winner must be NULL until the result is valid, and NOT NULL in `closed_valid`.
+- At the deadline, if fewer votes than the quorum have been received, the poll becomes `invalid` without a winner.
+- If the quorum is reached and exactly one option has the highest vote count, the poll becomes `closed_valid` and records that option as the winner.
+- If the quorum is reached and multiple options tie for the highest count, the poll becomes `awaiting_creator_decision`. Only the creator may choose one of those tied options, after which the poll becomes `closed_valid`.
+- The creator may extend an `invalid` poll with a valid new deadline, returning it to `open` and retaining the existing votes.
+- Vote registration, deadline closure and winner selection must be checked and performed transactionally so that concurrent operations cannot produce an inconsistent result. The winner foreign key may be added after both tables are defined.
+
+**Sample data:**
+
+| poll_id | trip_id | deadline | quorum | status | winner_trip_place_id |
+|---|---|---|---|---|---|
+| `e3000000-0000-4000-8000-000000000001` | `e1000000-0000-4000-8000-000000000001` | `2027-01-02 18:00:00+03:30` | 2 | open | NULL |
+| `e3000000-0000-4000-8000-000000000002` | `e1000000-0000-4000-8000-000000000001` | `2026-12-29 17:00:00+03:30` | 1 | closed_valid | `e2000000-0000-4000-8000-000000000002` |
+
+#### `s2_poll_option`
+
+**Description:**
+
+Stores the shared places included as options in each place poll (US-04).
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| `poll_id` | UUID | Primary Key (part), Foreign Key, NOT NULL | References `s2_poll.poll_id`. |
+| `trip_place_id` | UUID | Primary Key (part), Foreign Key, NOT NULL | References `s2_trip_place.trip_place_id`. |
+
+**Additional constraints and validation:**
+
+- The composite primary key is (`poll_id`, `trip_place_id`).
+- A shared place may occur only once in the same poll.
+- The poll and its options must belong to the same trip.
+- The service creates a poll and its at least two options in one transaction. Option counts are not stored separately.
+
+**Sample data (selected rows):**
+
+| poll_id | trip_place_id |
+|---|---|
+| `e3000000-0000-4000-8000-000000000001` | `e2000000-0000-4000-8000-000000000001` |
+| `e3000000-0000-4000-8000-000000000001` | `e2000000-0000-4000-8000-000000000002` |
+| `e3000000-0000-4000-8000-000000000002` | `e2000000-0000-4000-8000-000000000002` |
+
+The second poll also includes the first shared place; that fourth option row is omitted from this sample.
+
+#### `s2_poll_vote`
+
+**Description:**
+
+Stores the option selected by each member in a place poll. A member can vote only once in a particular poll (US-04).
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| `poll_id` | UUID | Primary Key (part), composite Foreign Key, NOT NULL | Identifies the poll; part of the option foreign key. |
+| `trip_member_id` | UUID | Primary Key (part), Foreign Key, NOT NULL | References `s2_trip_member.trip_member_id`. |
+| `trip_place_id` | UUID | Composite Foreign Key, NOT NULL | Identifies the selected shared place; part of the option foreign key. |
+
+**Additional constraints and validation:**
+
+- The composite primary key is (`poll_id`, `trip_member_id`), preventing duplicate votes.
+- A composite foreign key on (`poll_id`, `trip_place_id`) references `s2_poll_option` (`poll_id`, `trip_place_id`), preventing votes for places outside the poll.
+- The voter must be a member of the trip associated with the poll.
+- Votes are accepted only while the poll is `open` and the deadline has not passed. A second vote must be rejected, not used to overwrite an existing vote.
+- Existing votes are retained when an invalid poll is extended.
+- Vote totals are calculated from the stored vote records, including zero-vote options when displaying the result.
+
+**Sample data:**
+
+| poll_id | trip_member_id | trip_place_id |
+|---|---|---|
+| `e3000000-0000-4000-8000-000000000001` | `e4000000-0000-4000-8000-000000000001` | `e2000000-0000-4000-8000-000000000001` |
+| `e3000000-0000-4000-8000-000000000002` | `e4000000-0000-4000-8000-000000000001` | `e2000000-0000-4000-8000-000000000002` |
+| `e3000000-0000-4000-8000-000000000002` | `e4000000-0000-4000-8000-000000000002` | `e2000000-0000-4000-8000-000000000002` |
+
+#### `s2_aggregation_choice`
+
+**Description:**
+
+Stores the aggregation method selected by the trip creator for itinerary generation (US-05). A trip may have no selection yet, or exactly one current selection. The separate table avoids changing the trip table before team integration.
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| `trip_id` | UUID | Primary Key, Foreign Key, NOT NULL | References `s2_trip.trip_id`. |
+| `method` | VARCHAR(16) | NOT NULL, CHECK | Either `mean` or `min_interest` (least dissatisfaction). |
+
+**Additional constraints and validation:**
+
+- Only the trip creator may select the method; a later selection replaces the previous choice for the trip.
+- The group score for a place is computed using the mean or minimum of its registered interest scores, not S5 review ratings.
+- Members with no registered preferences for the trip are excluded from the comparison, and their names are returned in the list of members without preferences (FR-05.5, FR-05.6).
+- The comparison must provide the average member satisfaction and the least-satisfied member's satisfaction for each method. The precise satisfaction formula and selection of the compared places remain subject to the decision for OQ-F5.
+- Derived scores, satisfaction summaries and vote counts are not stored in separate tables. This avoids redundant data and ensures results use the latest preferences. For example, scores of 4 and 2 give a mean score of 3 and a minimum-interest score of 2.
+
+**Sample data:**
+
+| trip_id | method |
+|---|---|
+| `e1000000-0000-4000-8000-000000000001` | mean |
+| `e1000000-0000-4000-8000-000000000002` | min_interest |
+
+#### Cross-table validation and normalization (US-03–US-05)
+
+The sample rows above are illustrative. The two trip identifiers and member identifiers must match the final trip and membership examples; assume the first trip starts on 2027-01-04 and contains both sample members. Samples are a selection rather than a complete database snapshot.
+
+Each table has a primary key; the composite keys preserve the relationship between the relevant entities. Foreign keys are defined only between S2 tables. External identifiers reference service contracts rather than external database tables. Non-key attributes depend on their table's key; the derived data is calculated rather than stored redundantly. Cross-table rules such as same-trip membership, valid option counts, quorum bounds, deadline limits and tied-winner validation are enforced by the service within transactions. Final 3NF and key compatibility will be checked against the combined team-wide design.
+
+### Contract and Data
+
+The following is a preliminary source mapping for the S2 operations in this scope. It identifies sources of logical response fields, not agreed API names or schemas. Exact field names and types must be aligned with `openapi.yaml` before the contract is agreed.
+
+| Contract operation / information | Data source | Description |
+|---|---|---|
+| Regional recommendations | S1 contract | Suggested external place identifiers are returned by S1. |
+| Validate place and retrieve place details | C1 contract | Retrieves authoritative place information; S2 stores the agreed external place identifier. |
+| Shared list and member preferences | `s2_trip_place`, `s2_preference`, `s2_trip_member` and agreed external contracts | Shared-list entry, trip identifier, place identifier, member identifier and interest score come from S2; place and member display information is obtained through the appropriate contract or team-defined member source. |
+| Register or update member preference | `s2_trip_place`, `s2_preference` | Returns the shared place and current saved interest score. |
+| Create or view a poll | `s2_poll`, `s2_poll_option` | Poll identifier, trip identifier, deadline, quorum, status and available shared-place options. |
+| Register a vote | `s2_poll_vote` | Poll identifier, voter and selected option. |
+| Poll result | `s2_poll`, `s2_poll_option`, `s2_poll_vote` | Result status, winner and calculated vote counts for each option. |
+| Extend a poll or resolve a tie | `s2_poll`, `s2_poll_vote` | Updated deadline or confirmed winning option and status; existing votes are preserved. |
+| Aggregated scores and satisfaction comparison | `s2_preference`, `s2_trip_place`, `s2_trip_member` | Group scores and satisfaction are calculated from registered preferences; the membership set is used to find members without preferences. |
+| Select the aggregation method | `s2_aggregation_choice` | Stores and returns the selected method for the trip. |
+
+### Requirement Traceability
+
+| Requirement | Related table / design decision |
+|---|---|
+| FR-03.1–FR-03.3 – Place discovery | External service contracts; regional recommendations are fetched on demand. The final discovery scope follows the agreed SRS. |
+| FR-03.4 – Register a place with interest | `s2_trip_place` and `s2_preference`; atomic registration following place validation. |
+| FR-03.5–FR-03.6 – Display the shared list and prevent duplicate places | Unique (`trip_id`, `place_id`); join with `s2_preference` and resolve display information. |
+| FR-03.7, FR-03.9 – Update interest and enforce its range | `s2_preference.interest_score`, composite primary key, range check and trip start-date validation. |
+| FR-03.8 – Reject registration when required place information is unavailable | C1 validation before registration; no partial records. |
+| FR-04.1–FR-04.3 – Create, validate and display a poll | `s2_poll`, `s2_poll_option`; creator authorization, deadline, quorum and same-trip options. |
+| FR-04.4–FR-04.5, FR-04.10 – Accept one vote per member only while open | `s2_poll_vote`; composite primary key, eligible option and membership checks, and poll state/deadline validation. |
+| FR-04.6–FR-04.8 – Close a poll and report the valid or invalid result | `s2_poll.status`, winner option and vote counts derived from `s2_poll_vote`. |
+| FR-04.9 – Extend an invalid poll | Update `s2_poll.deadline` and state; preserve votes. |
+| FR-04.11–FR-04.12 – Resolve a tie | `awaiting_creator_decision` state; creator selects a tied top option; store winner and `closed_valid` atomically. |
+| FR-05.1–FR-05.3 – Aggregate and compare satisfaction | Mean and minimum scores derived from `s2_preference`; exact satisfaction calculation follows OQ-F5. |
+| FR-05.4 – Select aggregation method | `s2_aggregation_choice`. |
+| FR-05.5–FR-05.6 – Exclude and display members without preferences | Compare trip members against registered preferences. |
+| FR-05.7 – Recalculate after a preference changes | Recompute affected place scores from current `s2_preference` records. |
+
+### Open Integration Points
+
+1. Confirm the final names and types of `s2_trip.trip_id` and `s2_trip_member.trip_member_id`, including how a membership is associated with its trip, with the trip and membership design.
+2. Confirm the canonical external `place_id` type and identity shared by S1 and C1; align the shared-list entry and itinerary references. The TEXT representation is provisional.
+3. Confirm the satisfaction-comparison definition under OQ-F5 and align the aggregation method codes with the itinerary-generation contract. Keep US-04 place polls separate from US-08 replacement approval.
+4. Finalize the US-03–US-05 response-field source mapping after the operations and schemas are agreed. Keep the S4 closure-alert handling in the itinerary and integration design rather than duplicating it in the shared-place tables.
