@@ -20,6 +20,7 @@ This service is responsible for storing multimedia, storing ratings and reviews,
 notifying the corresponding services when damage reports arrive, reporting average ratings to some services, displaying reviews and ratings, and verifying reviews.
 
 ## Service boundary
+
 | Part | Items |
 | --- | --- |
 | We own | [View details](#we-own) |
