@@ -486,3 +486,212 @@ The following is a preliminary source mapping for the S2 operations in this scop
 2. Confirm the canonical external `place_id` type and identity shared by S1 and C1; align the shared-list entry and itinerary references. The TEXT representation is provisional.
 3. Confirm the satisfaction-comparison definition under OQ-F5 and align the aggregation method codes with the itinerary-generation contract. Keep US-04 place polls separate from US-08 replacement approval.
 4. Finalize the US-03–US-05 response-field source mapping after the operations and schemas are agreed. Keep the S4 closure-alert handling in the itinerary and integration design rather than duplicating it in the shared-place tables.
+
+---
+## Trip, Trip Members and Invitations
+
+### 1. Main Decisions
+S2 stores group trip information, trip membership and invitation records in its own PostgreSQL database.
+
+Each trip has a unique identifier, destination, start date, duration and lifecycle status. The trip creator is also registered as the first member of the trip. The creator is represented through the `s2_trip_member` table with the role `Creator`; therefore, a separate creator identifier is not stored in `s2_trip`.
+
+Trip members are identified internally by `trip_member_id` (UUID). The user identifier is stored as an external account identifier and does not have a foreign key to another service's database.
+
+Invitations are stored separately from trip membership. An invitation can be sent using either a traveller's user ID or email address. An invitation starts with the status `Pending` and can become `Accepted`, `Rejected` or `Expired`.
+
+Accepting a valid invitation creates a trip-member record and updates the invitation status in the same database transaction. Rejected or expired invitations do not create membership records.
+
+The invitation validity period is seven days from `sent_at`. An invitation cannot be accepted after this period. A new invitation may be created after an earlier invitation has been rejected or expired, provided that the traveller is not already a member.
+
+The database uses unique constraints to prevent duplicate membership and partial unique indexes to prevent multiple pending invitations for the same trip and recipient. Authorization rules, such as allowing only the trip creator to modify the core trip information or send invitations, are enforced at the application level.
+
+### 2. ER Diagram
+
+```mermaid
+
+erDiagram
+    S2_TRIP ||--|{ S2_TRIP_MEMBER : contains
+    S2_TRIP ||--o{ S2_INVITATION : has
+    S2_TRIP {
+        UUID trip_id PK
+        TEXT destination
+        DATE start_date
+        SMALLINT duration_days
+        VARCHAR status
+    }
+    S2_TRIP_MEMBER {
+        UUID trip_member_id PK
+        UUID trip_id FK
+        TEXT user_id
+        VARCHAR role
+    }
+    S2_INVITATION {
+        UUID invitation_id PK
+        UUID trip_id FK
+        TEXT invited_user_id
+        TEXT invited_email
+        VARCHAR status
+        TIMESTAMPTZ sent_at
+    }
+```
+### 3. Table Descriptions
+
+
+### 3.1. s2_trip
+
+**Description:**
+
+Stores the core information about a group trip, including its destination, start date, duration and current lifecycle status (US-01).
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| trip_id | UUID | Primary Key, NOT NULL | Unique identifier of the trip. |
+| destination | TEXT | NOT NULL | Destination of the group trip. |
+| start_date | DATE | NOT NULL | Planned starting date of the trip. |
+| duration_days | SMALLINT | NOT NULL, CHECK (duration_days BETWEEN 1 AND 14) | Number of days in the trip. |
+| status | VARCHAR(20) | NOT NULL, CHECK | Current lifecycle state of the trip: `In planning`, `Planned`, `In progress` or `Ended`. |
+
+**Additional constraints and validation:**
+
+- `trip_id` is the primary key and uniquely identifies each trip.
+- The destination must not be empty or contain only whitespace.
+- The start date must be provided and must not be in the past when the trip is created.
+- The duration must be between 1 and 14 days, inclusive.
+- The initial status of a newly created trip must be `In planning`.
+- When a trip is created, the creator must also be registered in `s2_trip_member` with the role `Creator`.
+- The trip record and the creator's membership record must be created in a single transaction.
+- Only the trip creator may modify the destination, start date and duration.
+- The trip status must follow the defined lifecycle transitions:
+  - `In planning` → `Planned`
+  - `Planned` → `In progress`
+  - `Planned` → `Ended`
+  - `In progress` → `Ended`
+- The end date is not stored separately because it can be derived from `start_date` and `duration_days`.
+
+**Sample data:**
+
+| trip_id | destination | start_date | duration_days | status |
+|---|---|---|---|---|
+| a1000000-0000-4000-8000-000000000001 | Kashan | 2027-03-15 | 3 | In planning |
+| a1000000-0000-4000-8000-000000000002 | Isfahan | 2027-04-10 | 4 | Planned |
+
+**Requirement Traceability**
+
+| Requirement | Related table / design decision |
+|---|---|
+| FR-01.1 – Create a group trip | `s2_trip`; stores destination, start date, duration and initial status. |
+| FR-01.2 – Register the creator as a member | Creator is registered in `s2_trip_member` with role `Creator`. |
+| FR-01.3 – Show trip information | Trip ID, destination, duration and status are retrieved from `s2_trip`; member count is derived from `s2_trip_member`. |
+| FR-01.4 – Reject invalid trip information | Application-level validation and duration CHECK constraint. |
+
+---
+
+### 3.2. s2_trip_member
+
+**Description:**
+
+Stores the members participating in each group trip. Each member is associated with one trip and has a role indicating whether they are the creator or a regular member (US-01, US-02).
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| trip_member_id | UUID | Primary Key, NOT NULL | Unique identifier of the membership record. |
+| trip_id | UUID | Foreign Key, NOT NULL | References the trip in `s2_trip.trip_id`. |
+| user_id | TEXT | NOT NULL | External identifier of the user account. It is not a foreign key to another service's database. |
+| role | VARCHAR(16) | NOT NULL, CHECK | Role of the user in the trip: `Creator` or `Member`. |
+
+**Additional constraints and validation:**
+
+- Each membership record belongs to exactly one trip.
+- A unique constraint must be defined on `(trip_id, user_id)` to prevent the same user from becoming a member of the same trip more than once.
+- Each trip must have exactly one creator.
+- A partial unique index must be defined on `trip_id` for rows where `role = 'Creator'`, preventing more than one creator per trip.
+- When a trip is created, its creator must be registered as the first member with the role `Creator`.
+- When an invitation is accepted successfully, the invited traveller must be registered with the role `Member`.
+- The acceptance of an invitation and the creation of the corresponding membership record must be performed in a single transaction.
+- A rejected or expired invitation must not create a membership record.
+- A user who is already a member of a trip cannot be registered again in that trip.
+- Only the trip creator may modify the destination, start date and duration of the trip.
+- The `user_id` is an external account identifier. Its exact type and canonical format must be aligned with the identity/account service or the team's agreed user identifier definition.
+
+**Sample data:**
+
+| trip_member_id | trip_id | user_id | role |
+|---|---|---|---|
+| b1000000-0000-4000-8000-000000000001 | a1000000-0000-4000-8000-000000000001 | user-101 | Creator |
+| b1000000-0000-4000-8000-000000000002 | a1000000-0000-4000-8000-000000000001 | user-102 | Member |
+| b1000000-0000-4000-8000-000000000003 | a1000000-0000-4000-8000-000000000001 | user-103 | Member |
+| b1000000-0000-4000-8000-000000000004 | a1000000-0000-4000-8000-000000000002 | user-104 | Creator |
+
+**Requirement Traceability**
+
+| Requirement | Related table / design decision |
+|---|---|
+| FR-01.2 – Register the creator as a member | `s2_trip_member`; creator is registered with role `Creator`. |
+| FR-02.3 – Register a traveller after invitation acceptance | `s2_trip_member`; accepted traveller is registered with role `Member`. |
+| FR-02.4 – Prevent duplicate invitations for existing members | Membership lookup and unique constraint on `(trip_id, user_id)`. |
+
+---
+
+### 3.3. s2_invitation
+
+**Description:**
+
+Stores invitations sent by a trip creator to travellers who may join a group trip. Each invitation is associated with one trip and one intended recipient. The invitation lifecycle is represented by its status (US-02).
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| invitation_id | UUID | Primary Key, NOT NULL | Unique identifier of the invitation. |
+| trip_id | UUID | Foreign Key, NOT NULL | References the trip in `s2_trip.trip_id`. |
+| invited_user_id | TEXT | NULL | External user account identifier of the invited traveller, if the invitation is sent using a user ID. |
+| invited_email | TEXT | NULL | Email address of the invited traveller, if the invitation is sent using an email address. |
+| status | VARCHAR(16) | NOT NULL, CHECK | Current invitation state: `Pending`, `Accepted`, `Rejected` or `Expired`. |
+| sent_at | TIMESTAMPTZ | NOT NULL | Date and time when the invitation was sent. |
+
+**Additional constraints and validation:**
+
+- Each invitation belongs to exactly one trip.
+- An invitation must identify its recipient using either `invited_user_id` or `invited_email`.
+- Exactly one of these two recipient fields must be populated:
+
+  ```sql
+  CHECK (
+      (invited_user_id IS NOT NULL AND invited_email IS NULL)
+      OR
+      (invited_user_id IS NULL AND invited_email IS NOT NULL)
+  )
+
+- The initial status of every newly created invitation must be Pending.
+- Only the trip creator may send invitations for that trip.
+- An invitation must not be created if the intended traveller is already a member of the trip.
+- An invitation must not be created if the intended traveller already has an active (Pending) invitation for the same trip.
+- A partial unique index must prevent multiple pending invitations for the same trip and invited_user_id.
+- A separate partial unique index must prevent multiple pending invitations for the same trip and normalized email address.
+- Email addresses must be normalized (for example, converted to lowercase and trimmed) before duplicate checks.
+- The invitation is valid for seven days from sent_at.
+- If seven days have passed since the invitation was sent and it is still Pending, its status must become Expired.
+- An invitation can only be accepted while its status is Pending and fewer than seven days have passed since sent_at.
+- When an invitation is accepted, its status changes to Accepted and the traveller is registered in s2_trip_member with the role Member.
+- Updating the invitation status and creating the membership record must be performed in a single transaction.
+- If the traveller rejects the invitation, its status changes to Rejected and no membership record is created.
+- An invitation with status Rejected or Expired cannot be accepted.
+- A new invitation may be sent after an earlier invitation has been rejected or expired, provided that the traveller is not already a member.
+- Matching an invitation sent by email to an existing user account is handled by application-level identity resolution.
+
+### Sample data
+
+| invitation_id | trip_id | invited_user_id | invited_email | status | sent_at |
+|---|---|---|---|---|---|
+| `c1000000-0000-4000-8000-000000000001` | `a1000000-0000-4000-8000-000000000001` | `user-102` | `NULL` | Pending | `2027-02-01 10:00:00+00` |
+| `c1000000-0000-4000-8000-000000000002` | `a1000000-0000-4000-8000-000000000001` | `user-103` | `NULL` | Accepted | `2027-01-20 09:30:00+00` |
+| `c1000000-0000-4000-8000-000000000003` | `a1000000-0000-4000-8000-000000000001` | `NULL` | `guest@example.com` | Rejected | `2027-01-25 14:00:00+00` |
+| `c1000000-0000-4000-8000-000000000004` | `a1000000-0000-4000-8000-000000000002` | `user_104` | `NULL` | Expired | `2027-01-10 08:00:00+00` |
+
+### Requirement Traceability
+
+| Requirement ID | Description | Related columns / constraints |
+|---|---|---|
+| FR-02.1 | Create an invitation for a traveller identified by user ID or email, initially with `Pending` status, and store its sending time. | `invitation_id`, `trip_id`, `invited_user_id`, `invited_email`, `status`, `sent_at`; exactly one of `invited_user_id` or `invited_email` must be provided. |
+| FR-02.2 | Send the invitation and provide an invitation link or notification. | `invitation_id`, `invited_user_id`, `invited_email`, `sent_at`; sending the notification or generating the link is handled by application logic. |
+| FR-02.3 | Allow a traveller to accept a pending invitation within seven days; mark it as `Accepted` and register the traveller as a trip member. | `status`, `sent_at`; acceptance must also create a corresponding record in `s2_trip_member`. |
+| FR-02.4 | Prevent duplicate invitations when the traveller is already a trip member or has an active pending invitation. | `trip_id`, `invited_user_id`, `invited_email`, `status`; application-level membership checks and partial unique indexes prevent duplicate pending invitations. |
+| FR-02.5 | Change a pending invitation to `Expired` after seven days. | `status`, `sent_at`; expiration is determined from the seven-day validity period. |
