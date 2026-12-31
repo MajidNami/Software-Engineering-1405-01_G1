@@ -2,8 +2,8 @@
 
 ## تصمیم‌های اصلی
 
-- **استفاده از PostGIS:** بله؛ از افزونه `PostGIS` در PostgreSQL استفاده می‌شود. برای نگهداری محدوده و حریم چندضلعی آثار تاریخی (`geometry(Polygon, 4326)`)، موقعیت تقریبی محوطه‌های حساس، محل و جهت دید عکس‌های قدیمی، و پاسخ به پرس‌وجوی مکانی «یافتن آثار تاریخی در فاصله مشخص از یک مسیر» (`US-05` / `FR-05.1` برای سرویس `S6`) استفاده از نوع داده‌های مکانی و شاخص `GiST` ضروری است.
-- **نحوه نگهداری داده سرویس‌های دیگر:** داده‌هایی که مالکیت آن‌ها با سرویس‌های دیگر است (مانند شناسه مکان از `C1`، نشانی مقاله روایی از `C2`، فایل‌های رسانه از `S5` و روایت‌های مرتبط از `S8`) در پایگاه داده `S7` کپی یا بازآفرینی نمی‌شوند. در جدول‌های `S7` فقط شناسه مرجع آن‌ها (`place_id`، `user_id`، `media_id`، `article_id`) بدون تعریف کلید خارجی ذخیره می‌شود و اطلاعات نمایشی آن‌ها در لحظه درخواست از سرویس مالک خوانده می‌شود. تنها داده‌ای که از `S5` برای چرخه بازبینی و ثبت تاریخچه وضعیت اثر دریافت می‌شود، شناسه گزارش آسیب (`external_damage_report_id`) است.
+- **استفاده از PostGIS:** بله؛ از افزونه `PostGIS` در PostgreSQL استفاده می‌شود. برای نگهداری محدوده و حریم آثار تاریخی و نام‌های تاریخی از `GEOMETRY(GEOMETRY, 4326)` استفاده می‌شود تا علاوه بر شکل اصلی یعنی چندضلعی (`Polygon`)، در صورت نبود مرز چندضلعی (مانند برخی رکوردهای اولیه یا موقعیت‌های تقریبی محوطه‌های حساس) نگهداری نقطه (`Point`) نیز ممکن باشد؛ برای عناصر میراث ناملموس این ستون تهی (`NULL`) می‌ماند. برای محل عکس‌های قدیمی از `GEOMETRY(POINT, 4326)` استفاده می‌شود و همه ستون‌های مکانی برای پاسخ به پرس‌وجوی «یافتن آثار تاریخی در فاصله مشخص از یک مسیر» (`US-05` / `FR-05.1` برای سرویس `S6`) با شاخص `GiST` نمایه‌سازی می‌شوند.
+- **نحوه نگهداری داده سرویس‌های دیگر:** داده‌هایی که مالکیت آن‌ها با سرویس‌های دیگر است (مانند شناسه مکان از `C1`، نشانی مقاله روایی از `C2`، فایل‌های رسانه از `S5` و روایت‌های مرتبط از `S8`) در پایگاه داده `S7` کپی یا بازآفرینی نمی‌شوند. در جدول‌های `S7` فقط شناسه مرجع آن‌ها (`place_id`، `user_id`، `media_id`، `encyclopedia_article_id`) بدون تعریف کلید خارجی ذخیره می‌شود و اطلاعات نمایشی آن‌ها در لحظه درخواست از سرویس مالک خوانده می‌شود. تنها داده‌ای که از `S5` برای چرخه بازبینی و ثبت تاریخچه وضعیت اثر دریافت می‌شود، شناسه گزارش آسیب (`external_damage_report_id`) است.
 - **نسخه‌بندی و کنترل دسترسی:** شناسنامه آثار دارای جدول تاریخچه نسخه (`s7_heritage_site_version`) است تا آخرین نسخه تأییدشده از اصلاحیه‌های موقت جدا بماند. همچنین فیلد `is_sensitive` در جدول اصلی اثر مشخص می‌کند که آیا مختصات دقیق (`geom`) فقط برای نقش پژوهشگر مجاز نمایش داده شود یا باید موقعیت تقریبی (`approximate_geom`) برگردانده شود.
 - **پشتیبان‌گیری:** پشتیبان‌گیری خودکار روزانه با `pg_dump` (همراه با خروجی `PostGIS` در قالب باینری/فشرده) در محیط عملیاتی انجام می‌شود و نسخه‌های پشتیبان به مدت ۳۰ روز در فضای ذخیره‌سازی جداگانه نگهداری می‌شوند. برای تغییرات حساس ساختار جدول‌ها از migrationهای نسخه‌بندی‌شده Django استفاده می‌شود.
 
@@ -212,18 +212,18 @@ erDiagram
 | `visiting_hours` | `TEXT` | تهی‌پذیر | ساعت و روزهای کاری اثر (برای `S2`) |
 | `visiting_conditions` | `TEXT` | تهی‌پذیر | شرایط بازدید اثر (برای `S2`) |
 | `is_sensitive` | `BOOLEAN` | غیرخالی، پیش‌فرض `false` | نشانگر محوطه باستانی آسیب‌پذیر |
-| `geom` | `GEOMETRY(GEOMETRY, 4326)` | تهی‌پذیر، شاخص `GiST` | محدوده و حریم دقیق اثر |
-| `approximate_geom` | `GEOMETRY(GEOMETRY, 4326)` | تهی‌پذیر، شاخص `GiST` | موقعیت تقریبی برای کاربران غیرمجاز |
+| `geom` | `GEOMETRY(GEOMETRY, 4326)` | تهی‌پذیر، شاخص `GiST` | محدوده و حریم دقیق اثر (`Polygon` یا `Point`) |
+| `approximate_geom` | `GEOMETRY(GEOMETRY, 4326)` | تهی‌پذیر، شاخص `GiST` | موقعیت تقریبی برای کاربران غیرمجاز (`Polygon` یا `Point`) |
 | `source_reference` | `TEXT` | غیرخالی | منبع اصلی اطلاعات شناسنامه |
 | `current_version` | `INTEGER` | غیرخالی، پیش‌فرض `1` | شماره آخرین نسخه تأییدشده |
 | `created_at` | `TIMESTAMPTZ` | غیرخالی | زمان ایجاد |
 | `updated_at` | `TIMESTAMPTZ` | غیرخالی | زمان آخرین به‌روزرسانی |
 
-| `id` | `slug` | `title` | `site_type` | `period_id` | `place_id` | `current_status` | `is_sensitive` | `current_version` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 10 | `tabatabaei-house-kashan` | خانه طباطبایی‌های کاشان | `building` | 2 | 3045 | `open` | `false` | 2 |
-| 11 | `kashan-golabgiri` | آیین گلاب‌گیری کاشان | `intangible` | 1 | 3040 | `open` | `false` | 1 |
-| 12 | `sensitive-mound-sample` | محوطه باستانی نمونه | `site` | NULL | NULL | `open` | `true` | 1 |
+| `id` | `slug` | `title` | `site_type` | `period_id` | `place_id` | `encyclopedia_article_id` | `current_status` | `is_sensitive` | `current_version` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | `tabatabaei-house-kashan` | خانه طباطبایی‌های کاشان | `building` | 2 | 3045 | `c2-art-104` | `open` | `false` | 2 |
+| 11 | `kashan-golabgiri` | آیین گلاب‌گیری کاشان | `intangible` | 1 | 3040 | `c2-art-218` | `open` | `false` | 1 |
+| 12 | `sensitive-mound-sample` | محوطه باستانی نمونه | `site` | NULL | NULL | NULL | `open` | `true` | 1 |
 
 ### `s7_heritage_site_version`
 تاریخچه نسخه‌های تأییدشده شناسنامه هر اثر برای ردیابی تغییرات.
@@ -280,7 +280,7 @@ erDiagram
 | `date_edtf` | `VARCHAR(32)` | تهی‌پذیر | تاریخ دقیق یا تقریبی (`EDTF`) |
 | `certainty` | `VARCHAR(16)` | غیرخالی، `CHECK` | یکی از: `certain`، `probable` |
 | `source_reference` | `TEXT` | غیرخالی | منبع تاریخی |
-| `area_geom` | `GEOMETRY(GEOMETRY, 4326)` | تهی‌پذیر، شاخص `GiST` | محدوده جغرافیایی مرتبط |
+| `area_geom` | `GEOMETRY(GEOMETRY, 4326)` | تهی‌پذیر، شاخص `GiST` | محدوده جغرافیایی مرتبط (`Polygon` یا `Point`) |
 | `created_at` | `TIMESTAMPTZ` | غیرخالی | زمان ثبت |
 
 | `id` | `name` | `language` | `period_id` | `place_id` | `certainty` | `date_edtf` |
@@ -312,6 +312,7 @@ erDiagram
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 50 | 10 | `s5-med-8841` | `photo` | حیاط خانه طباطبایی‌ها در دوره قاجار | `1895~` | `public-domain` | `published` |
 | 51 | NULL | `s5-med-9012` | `map` | نقشه دارالخلافه تهران | `1891` | `public-domain` | `published` |
+| 52 | 10 | `s5-med-9105` | `document` | سند وقف‌نامه خانه طباطبایی‌ها | `1888~` | `public-domain` | `published` |
 
 ### `s7_georeference` و `s7_georeference_gcp`
 نتیجه زمین‌مرجع‌سازی نقشه‌های قدیمی (`US-07` / `FR-07.1`) و نقاط کنترل مشترک (`GCP`) آن‌ها.
@@ -320,7 +321,7 @@ erDiagram
 | --- | --- | --- | --- |
 | `id` | `BIGINT` | کلید اصلی | شناسه رکورد زمین‌مرجع‌سازی |
 | `archive_item_id` | `BIGINT` | کلید خارجی به `s7_archive_item` | نقشه قدیمی مربوط |
-| `rmse_meters` | `DOUBLE PRECISION` | غیرخالی، `CHECK (rmse_meters <= 20)` | خطای انطباق بر حسب متر (`DE-02`) |
+| `rmse_meters` | `DOUBLE PRECISION` | غیرخالی، `CHECK (rmse_meters >= 0 AND rmse_meters <= 20)` | خطای انطباق بر حسب متر (`DE-02`) |
 | `transform_library` | `VARCHAR(64)` | غیرخالی | نام کتابخانه آماده تبدیل هندسی |
 | `transform_params` | `JSONB` | غیرخالی | پارامترهای تبدیل هندسی |
 | `status` | `VARCHAR(32)` | غیرخالی | یکی از: `pending_review`، `published`، `rejected` |
@@ -330,6 +331,11 @@ erDiagram
 | `created_at` | `TIMESTAMPTZ` | غیرخالی | زمان ثبت |
 | `reviewed_at` | `TIMESTAMPTZ` | تهی‌پذیر | زمان بازبینی |
 
+| `id` | `archive_item_id` | `rmse_meters` | `transform_library` | `transform_params` | `status` | `rejection_reason` | `submitted_by_user_id` | `reviewed_by_user_id` | `created_at` | `reviewed_at` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 51 | `8.4` | `gdal` | `{"method": "affine", "order": 1}` | `published` | NULL | 512 | 201 | `2026-12-22T11:00:00+03:30` | `2026-12-23T09:30:00+03:30` |
+| 2 | 51 | `14.2` | `gdal` | `{"method": "affine", "order": 1}` | `rejected` | پراکندگی نقاط کنترل متوازن نیست | 518 | 201 | `2026-12-24T15:10:00+03:30` | `2026-12-25T10:00:00+03:30` |
+
 | ستون (`s7_georeference_gcp`) | نوع | قید | توضیح |
 | --- | --- | --- | --- |
 | `id` | `BIGINT` | کلید اصلی | شناسه نقطه کنترل |
@@ -338,6 +344,14 @@ erDiagram
 | `image_y` | `DOUBLE PRECISION` | غیرخالی | مختصات Y روی تصویر نقشه قدیمی |
 | `world_lon` | `DOUBLE PRECISION` | غیرخالی | طول جغرافیایی روی نقشه امروز |
 | `world_lat` | `DOUBLE PRECISION` | غیرخالی | عرض جغرافیایی روی نقشه امروز |
+
+| `id` | `georeference_id` | `image_x` | `image_y` | `world_lon` | `world_lat` |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1 | `1240.0` | `2150.0` | `51.4205` | `35.6795` |
+| 2 | 1 | `3420.5` | `1980.0` | `51.4250` | `35.6860` |
+| 3 | 1 | `2105.0` | `4010.5` | `51.4112` | `35.6762` |
+
+*(۳ ردیف بالا نمونه نمایشی بخشی از حداقل ۴ نقطه کنترل رکورد `georeference_id = 1` هستند.)*
 
 ### `s7_document_transcription`
 متن بازخوانی‌شده اسناد قدیمی توسط کاربران در صف بازبینی.
@@ -354,6 +368,11 @@ erDiagram
 | `created_at` | `TIMESTAMPTZ` | غیرخالی | زمان ثبت |
 | `reviewed_at` | `TIMESTAMPTZ` | تهی‌پذیر | زمان بازبینی |
 
+| `id` | `archive_item_id` | `content` | `status` | `rejection_reason` | `submitted_by_user_id` | `reviewed_by_user_id` | `created_at` | `reviewed_at` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 52 | متن نمونه بازخوانی‌شده بند نخست وقف‌نامه خانه طباطبایی‌ها | `published` | NULL | 512 | 201 | `2026-12-23T14:00:00+03:30` | `2026-12-24T09:00:00+03:30` |
+| 2 | 52 | نسخه پیشنهادی اصلاح‌شده بند دوم وقف‌نامه | `pending_review` | NULL | 518 | NULL | `2026-12-27T11:20:00+03:30` | NULL |
+
 ### `s7_photo_location_vote`
 پیشنهادهای مکانی و جهت دید عکس‌های قدیمی که برای خوشه‌بندی و تعیین موقعیت نهایی استفاده می‌شوند.
 
@@ -366,6 +385,12 @@ erDiagram
 | `heading_degrees` | `DOUBLE PRECISION` | تهی‌پذیر | زاویه دید دوربین (۰ تا ۳۶۰) |
 | `status` | `VARCHAR(32)` | غیرخالی | یکی از: `pending_review`، `published`، `rejected` |
 | `created_at` | `TIMESTAMPTZ` | غیرخالی | زمان ثبت |
+
+| `id` | `archive_item_id` | `submitted_by_user_id` | `point_geom` | `heading_degrees` | `status` | `created_at` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 50 | 512 | `SRID=4326;POINT(51.4390 33.9750)` | `185.0` | `published` | `2026-12-21T10:30:00+03:30` |
+| 2 | 50 | 518 | `SRID=4326;POINT(51.4392 33.9749)` | `190.5` | `published` | `2026-12-21T15:45:00+03:30` |
+| 3 | 50 | 520 | `SRID=4326;POINT(51.4450 33.9810)` | `45.0` | `rejected` | `2026-12-22T08:15:00+03:30` |
 
 ### `s7_damage_report_ref`
 ارجاع به گزارش‌های آسیب دریافت‌شده از `S5` برای بازبینی وضعیت اثر و ارسال خبر تعطیلی به `S4` (`US-08` / `FR-08.1`).
@@ -386,6 +411,7 @@ erDiagram
 | `id` | `site_id` | `external_damage_report_id` | `new_site_status` | `status` | `sent_to_s4` | `received_at` |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 10 | `s5-dmg-440` | `closed_damage` | `published` | `true` | `2026-12-27T14:20:00+03:30` |
+| 2 | 12 | `s5-dmg-445` | `closed_restoration` | `pending_review` | `false` | `2026-12-28T09:15:00+03:30` |
 
 ---
 
