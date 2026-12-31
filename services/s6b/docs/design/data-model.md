@@ -236,7 +236,7 @@ erDiagram
 
 | `id` | `user_id` | `graph_version_id` | `name` | `activity_type` | `profile_version` | `status` | `is_public` | `geometry` | `distance_m` | `duration_s` | `ascent_m` | `descent_m` | `difficulty` | `daily_limit_m` | `created_at` | `updated_at` | `deleted_at` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 7b1e…01 | 42 | 1 | توچال از دربند | hiking | 1.0.0 | saved | false | LINESTRING(…) | 7400 | 11700 | 920 | 80 | hard | NULL | 2027-01-02T09:00+03:30 | 2027-01-02T09:05+03:30 | NULL |
+| 7b1e…01 | 42 | 1 | توچال از دربند | hiking | 1.0.0 | saved | true | LINESTRING(…) | 7400 | 11700 | 920 | 80 | hard | NULL | 2027-01-02T09:00+03:30 | 2027-01-02T09:05+03:30 | NULL |
 | 7b1e…02 | 43 | 1 | گشت درکه | hiking | 1.0.0 | invalid | false | LINESTRING(…) | 5100 | 6300 | 260 | 260 | easy | NULL | 2027-01-03T10:00+03:30 | 2027-01-05T07:00+03:30 | NULL |
 
 ### `s6b_route_waypoint`
