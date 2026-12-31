@@ -20,12 +20,12 @@ The section above is generated from the catalog. The sections below are maintain
 
 ## Team members
 
-| Name | GitHub username |
-| --- | --- |
-| Ava Mostanbet | [@avamoiii](https://github.com/avamoiii) |
-| Amirmahdi Golahmar | [@AmirmahdiGolahmar](https://github.com/AmirmahdiGolahmar) |
-| Ali Johari | [@AliJohari05](https://github.com/AliJohari05) |
-| Mohammadreza Razavian | [@mreza127](https://github.com/mreza127) |
+| GitHub username |
+| --- |
+| [@avamoiii](https://github.com/avamoiii) |
+| [@AmirmahdiGolahmar](https://github.com/AmirmahdiGolahmar) |
+| [@AliJohari05](https://github.com/AliJohari05) |
+| [@mreza127](https://github.com/mreza127) |
 
 ## Service boundary
 
