@@ -160,9 +160,11 @@ paths:
       operationId: publishContentEvent
       summary: Tell the search index that an item was created, updated or deleted (S8B:N-06)
       description: >-
-        Idempotent: an event whose version is not newer than the stored one is ignored.
-        Accepted items are searchable within 10 s. The caller uses its service token, and
-        source_service must match that token. On a failure the caller retries with the same body.
+        For the same (source_service, type, item_id), a version less than or equal to
+        the highest accepted version is ignored, including after deletion.
+        Accepted creations and updates become searchable within 10 s. A deletion
+        removes the item from search results. The caller uses its service token, and
+        source_service must match that token. Retry transient failures with the same body.
       tags: [search]
       security:
         - bearerAuth: []
@@ -520,8 +522,14 @@ components:
       type: object
       required: [source_service, type, item_id, version, action]
       description: title is required for created and updated.
+      if:
+        required: [action]
+        properties:
+          action: {enum: [created, updated]}
+      then:
+        required: [title]
       properties:
-        source_service: {type: string}
+        source_service: {type: string, minLength: 1, maxLength: 4}
         type: {$ref: "#/components/schemas/ItemType"}
         item_id: {type: string, maxLength: 80}
         version: {type: integer, minimum: 1}
