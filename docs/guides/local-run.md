@@ -18,7 +18,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r scripts/requirements.txt
 ```
 
-Activate it again in every new terminal. All commands in this guide use it.
+Activate it again in every new terminal. All commands in this guide use it. If PowerShell refuses to run the activation script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
 ## Start your service
 
