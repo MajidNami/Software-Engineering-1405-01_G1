@@ -1,0 +1,7 @@
+# Only teams whose need on S1 is already written in their documents.
+# Add S3, S4, S6, S7 and others when their requests arrive in the coordination forum.
+consumers:
+  - team: S2
+    needs: [S2:N-01]
+  - team: S8B
+    needs: [S8B:N-06]

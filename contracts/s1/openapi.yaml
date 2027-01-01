@@ -1,0 +1,621 @@
+openapi: 3.1.0
+info:
+  title: S1 Atlas & Discovery
+  version: 0.1.0
+  description: >-
+    Unified search, GeoJSON map data, the layer registry and recommended places of a region.
+    Places and boundaries are owned by C1, ratings by S5. S1 keeps no copy of them and reads
+    them from their owners on each request. There is no cache.
+    Draft version, not yet agreed by consumers.
+
+tags:
+  - name: places
+    description: Regions and recommended places
+  - name: search
+    description: Unified search and the events that feed it
+  - name: layers
+    description: Layer registry
+  - name: map
+    description: GeoJSON map data
+
+paths:
+  /regions:
+    get:
+      operationId: searchRegions
+      summary: Find a region by name
+      description: Turns a destination name (for example کاشان) into a region_id. Read from C1 on each request. An unknown name gives an empty list.
+      tags: [places]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: {type: string, minLength: 2}
+        - $ref: "../_shared/components.yaml#/components/parameters/Page"
+        - $ref: "../_shared/components.yaml#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: One page of regions
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "../_shared/components.yaml#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      results:
+                        type: array
+                        items: {$ref: "#/components/schemas/Region"}
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                  - {id: 1043, name: کاشان, level: city, parent_id: 10, center: {type: Point, coordinates: [51.41, 33.983]}}
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /regions/{region_id}/recommended-places:
+    get:
+      operationId: listRecommendedPlaces
+      summary: Recommended places of a region (S2:N-01)
+      description: >-
+        Candidates come from C1 and the layers, sorted by rating from S5, then approved review count.
+        If S5 does not answer within 700 ms, rated is false, rating and review_count are null and places
+        are sorted by the number of layers containing them. A layer that does not answer within 1 s is
+        skipped. If C1 does not answer within 1 s, the response is 503. The response arrives within 2 s.
+        The result is a short top list, so it is not paginated.
+      tags: [places]
+      parameters:
+        - name: region_id
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 50, default: 10}
+      responses:
+        "200":
+          description: The places; places is empty if the region has none.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RecommendedPlaces"}
+              examples:
+                rated:
+                  value:
+                    region_id: 1043
+                    rated: true
+                    places:
+                      - {place_id: 4907, name: باغ فین, location: {type: Point, coordinates: [51.3735, 33.9456]}, rating: 4.7, review_count: 312}
+                      - {place_id: 4821, name: خانه طباطبایی‌ها, location: {type: Point, coordinates: [51.4363, 33.985]}, rating: 4.6, review_count: 198}
+                unrated:
+                  value:
+                    region_id: 1043
+                    rated: false
+                    places:
+                      - {place_id: 4821, name: خانه طباطبایی‌ها, location: {type: Point, coordinates: [51.4363, 33.985]}, rating: null, review_count: null}
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+        "404":
+          $ref: "../_shared/components.yaml#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /search:
+    get:
+      operationId: search
+      summary: Unified Persian search
+      description: >-
+        The query is normalized (Arabic ي and ك, digits, ZWNJ, diacritics). A query shorter than
+        2 characters after normalization gives 400. Historical names are matched by S7 during the request;
+        if S7 does not answer within 400 ms, notices holds historical_names_unavailable.
+        95% of requests answer in under 1 s.
+      tags: [search]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: {type: string, minLength: 2}
+        - $ref: "../_shared/components.yaml#/components/parameters/Page"
+        - $ref: "../_shared/components.yaml#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: One page of results; results is empty if nothing matches.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "../_shared/components.yaml#/components/schemas/Page"
+                  - type: object
+                    required: [notices]
+                    properties:
+                      results:
+                        type: array
+                        items: {$ref: "#/components/schemas/SearchResult"}
+                      notices:
+                        type: array
+                        items:
+                          type: string
+                          enum: [historical_names_unavailable]
+              example:
+                count: 1
+                next: null
+                previous: null
+                notices: []
+                results:
+                  - item_id: h-12
+                    type: monument
+                    source_service: S7
+                    title: خانه طباطبایی‌ها
+                    detail_url: /heritage-sites/h-12
+                    place_id: 4821
+                    location: {type: Point, coordinates: [51.4363, 33.985]}
+                    historical_match: null
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+
+  /content-events:
+    post:
+      operationId: publishContentEvent
+      summary: Tell the search index that an item was created, updated or deleted (S8B:N-06)
+      description: >-
+        Idempotent: an event whose version is not newer than the stored one is ignored.
+        Accepted items are searchable within 10 s. The caller uses its service token, and
+        source_service must match that token. On a failure the caller retries with the same body.
+      tags: [search]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ContentEvent"}
+            example:
+              source_service: S8
+              type: story
+              item_id: st-5
+              version: 1
+              action: created
+              title: سفرنامه تهران تا کاشان
+              body: سه روز در کاشان
+              detail_url: /stories/st-5
+              place_id: 4821
+      responses:
+        "202":
+          description: The event was received.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [result]
+                properties:
+                  result: {type: string, enum: [accepted, ignored]}
+              example: {result: accepted}
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+        "401":
+          $ref: "../_shared/components.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "../_shared/components.yaml#/components/responses/Forbidden"
+
+  /layers:
+    get:
+      operationId: listLayers
+      summary: Active layers
+      description: Deleted, rejected and pending layers are not listed.
+      tags: [layers]
+      parameters:
+        - $ref: "../_shared/components.yaml#/components/parameters/Page"
+        - $ref: "../_shared/components.yaml#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: One page of layers
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "../_shared/components.yaml#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      results:
+                        type: array
+                        items: {$ref: "#/components/schemas/Layer"}
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                  - {id: 1, code: heritage-sites, owner_service: S7, title: آثار تاریخی, theme: history, version: "1.0", valid_from: "2027-01-01", valid_to: null, status: active, rejection_reason: null, invalid_fields: []}
+    post:
+      operationId: registerLayer
+      summary: Register a new layer
+      description: >-
+        The layer is validated and its data is fetched from data_url (3 attempts, 10 s apart).
+        A contract with a missing or invalid field is recorded as rejected, with invalid_fields;
+        400 is only for a body without code or one that is not JSON. Follow the status with getLayer.
+      tags: [layers]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LayerContract"}
+            example:
+              code: heritage-sites
+              title: آثار تاریخی
+              theme: history
+              version: "1.0"
+              data_url: https://s7.example/layers/sites
+              style: {color: "#8B4513", icon: monument}
+              valid_from: "2027-01-01"
+              valid_to: null
+              fields:
+                - {name: name, data_type: string, role: none}
+                - {name: built_year, data_type: integer, role: time_from}
+      responses:
+        "201":
+          description: The layer was recorded. status is pending_validation, or rejected with invalid_fields.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Layer"}
+              example: {id: 1, code: heritage-sites, owner_service: S7, title: آثار تاریخی, theme: history, version: "1.0", valid_from: "2027-01-01", valid_to: null, status: pending_validation, rejection_reason: null, invalid_fields: []}
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+        "401":
+          $ref: "../_shared/components.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "../_shared/components.yaml#/components/responses/Forbidden"
+
+  /layers/{layer_id}:
+    parameters:
+      - $ref: "#/components/parameters/LayerId"
+    get:
+      operationId: getLayer
+      summary: One layer and its state
+      description: Owners use it to follow validation; rejection_reason explains a rejected layer.
+      tags: [layers]
+      responses:
+        "200":
+          description: The layer
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Layer"}
+              example: {id: 2, code: trails, owner_service: S4, title: مسیرهای پیموده‌شده, theme: nature, version: "1.0", valid_from: "2027-01-01", valid_to: null, status: active, rejection_reason: null, invalid_fields: []}
+        "404":
+          $ref: "../_shared/components.yaml#/components/responses/NotFound"
+    delete:
+      operationId: deleteLayer
+      summary: Delete a layer (owner only)
+      description: The layer is no longer listed or drawn on the map.
+      tags: [layers]
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: The layer is deleted.
+        "401":
+          $ref: "../_shared/components.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "../_shared/components.yaml#/components/responses/Forbidden"
+        "404":
+          $ref: "../_shared/components.yaml#/components/responses/NotFound"
+
+  /layers/{layer_id}/versions:
+    parameters:
+      - $ref: "#/components/parameters/LayerId"
+    post:
+      operationId: updateLayerContract
+      summary: Publish a new version of a layer contract (owner only)
+      description: >-
+        A compatible version keeps MAJOR and removes or retypes no field. Also used to resubmit a rejected layer.
+      tags: [layers]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LayerContract"}
+            example:
+              code: heritage-sites
+              title: آثار تاریخی
+              theme: history
+              version: "1.1"
+              data_url: https://s7.example/layers/sites
+              style: {color: "#8B4513", icon: monument}
+              valid_from: "2027-01-01"
+              valid_to: null
+              fields:
+                - {name: name, data_type: string, role: none}
+                - {name: built_year, data_type: integer, role: time_from}
+                - {name: season, data_type: string, role: season}
+      responses:
+        "200":
+          description: The new version was recorded.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Layer"}
+              example: {id: 1, code: heritage-sites, owner_service: S7, title: آثار تاریخی, theme: history, version: "1.1", valid_from: "2027-01-01", valid_to: null, status: active, rejection_reason: null, invalid_fields: []}
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+        "401":
+          $ref: "../_shared/components.yaml#/components/responses/Unauthorized"
+        "403":
+          $ref: "../_shared/components.yaml#/components/responses/Forbidden"
+        "404":
+          $ref: "../_shared/components.yaml#/components/responses/NotFound"
+        "409":
+          description: Incompatible with the current version, which stays active.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [detail, incompatibilities]
+                properties:
+                  detail: {type: string}
+                  incompatibilities: {type: array, items: {type: string}}
+              example: {detail: Incompatible version., incompatibilities: ["field removed: type"]}
+
+  /map/features:
+    get:
+      operationId: getMapFeatures
+      summary: GeoJSON of boundaries and layers in a bounding box (S8B:N-06)
+      description: >-
+        Built from C1 and the layer owners on each request. Without layers, all active layers are
+        included. A layer whose owner does not answer within 3 s, or answers with invalid data, is left
+        out and listed in unavailable_layers. Features without a season or time field are never
+        filtered out. More than 50 points are returned as clusters.
+      tags: [map]
+      parameters:
+        - name: bbox
+          in: query
+          required: true
+          description: minLon,minLat,maxLon,maxLat (WGS 84)
+          style: form
+          explode: false
+          schema: {type: array, minItems: 4, maxItems: 4, items: {type: number}}
+        - {name: zoom, in: query, required: true, schema: {type: integer, minimum: 0, maximum: 14}}
+        - name: layers
+          in: query
+          description: Comma-separated layer IDs
+          style: form
+          explode: false
+          schema: {type: array, items: {type: integer}}
+        - {name: theme, in: query, schema: {type: string}}
+        - {name: season, in: query, schema: {type: string, enum: [spring, summer, autumn, winter]}}
+        - {name: year_from, in: query, description: Gregorian year, schema: {type: integer}}
+        - {name: year_to, in: query, description: Gregorian year, schema: {type: integer}}
+      responses:
+        "200":
+          description: A GeoJSON FeatureCollection; features is empty if nothing is inside bbox.
+          content:
+            application/geo+json:
+              schema: {$ref: "#/components/schemas/MapFeatures"}
+              example:
+                type: FeatureCollection
+                unavailable_layers: [2]
+                notices: []
+                features:
+                  - type: Feature
+                    geometry: {type: Point, coordinates: [51.4363, 33.985]}
+                    properties: {kind: item, layer_id: 1, item_id: h-12, title: خانه طباطبایی‌ها, place_id: 4821}
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
+
+webhooks:
+  fetchLayerData:
+    get:
+      operationId: fetchLayerData
+      summary: S1 reads a layer from its owner
+      description: >-
+        S1 sends GET to the data_url of the layer while it serves a map request, with the requested
+        bbox, and stores nothing. The owner returns GeoJSON and answers within 3 s, otherwise the
+        layer is left out of that response. The call for recommended places waits only 1 s.
+      tags: [layers]
+      parameters:
+        - name: bbox
+          in: query
+          required: false
+          style: form
+          explode: false
+          schema: {type: array, minItems: 4, maxItems: 4, items: {type: number}}
+      responses:
+        "200":
+          description: The current data of the layer inside bbox
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/LayerData"}
+              example:
+                type: FeatureCollection
+                features:
+                  - type: Feature
+                    id: h-12
+                    geometry: {type: Point, coordinates: [51.4363, 33.985]}
+                    properties: {title: خانه طباطبایی‌ها, place_id: 4821, built_year: 1834}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: "../_shared/components.yaml#/components/securitySchemes/bearerAuth"
+
+  responses:
+    Unavailable:
+      description: A service that S1 must read from did not answer. Retry later.
+      content:
+        application/json:
+          schema:
+            $ref: "../_shared/components.yaml#/components/schemas/Error"
+          example: {detail: The place service is unavailable.}
+
+  parameters:
+    LayerId:
+      name: layer_id
+      in: path
+      required: true
+      schema: {type: integer}
+
+  schemas:
+    Region:
+      type: object
+      required: [id, name, level, parent_id, center]
+      properties:
+        id: {type: integer, description: Region ID in C1}
+        name: {type: string}
+        level: {type: string, enum: [country, province, county, city, village]}
+        parent_id: {type: [integer, "null"]}
+        center: {$ref: "../_shared/components.yaml#/components/schemas/GeoPoint"}
+
+    RecommendedPlaces:
+      type: object
+      required: [region_id, rated, places]
+      properties:
+        region_id: {type: integer}
+        rated: {type: boolean}
+        places:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [place_id, name, location, rating, review_count]
+            properties:
+              place_id: {type: integer, description: Place ID in C1}
+              name: {type: string}
+              location: {$ref: "../_shared/components.yaml#/components/schemas/GeoPoint"}
+              rating: {type: [number, "null"], minimum: 0, maximum: 5}
+              review_count: {type: [integer, "null"], minimum: 0}
+
+    SearchResult:
+      type: object
+      required: [item_id, type, source_service, title, detail_url, place_id, location, historical_match]
+      properties:
+        item_id: {type: string}
+        type: {$ref: "#/components/schemas/ItemType"}
+        source_service: {type: string}
+        title: {type: string}
+        detail_url: {type: [string, "null"], description: Page of the item in its owner service}
+        place_id: {type: [integer, "null"]}
+        location:
+          description: null when the item has no location
+          oneOf:
+            - $ref: "../_shared/components.yaml#/components/schemas/GeoPoint"
+            - type: "null"
+        historical_match:
+          type: [object, "null"]
+          required: [name, period, certainty]
+          properties:
+            name: {type: string}
+            period: {type: [string, "null"]}
+            certainty: {type: string, enum: [certain, probable]}
+
+    ItemType:
+      type: string
+      enum: [place, monument, document, route, event, story]
+
+    ContentEvent:
+      type: object
+      required: [source_service, type, item_id, version, action]
+      description: title is required for created and updated.
+      properties:
+        source_service: {type: string}
+        type: {$ref: "#/components/schemas/ItemType"}
+        item_id: {type: string, maxLength: 80}
+        version: {type: integer, minimum: 1}
+        action: {type: string, enum: [created, updated, deleted]}
+        title: {type: string, maxLength: 300}
+        body: {type: string}
+        detail_url: {type: string}
+        place_id: {type: integer}
+        location: {$ref: "../_shared/components.yaml#/components/schemas/GeoPoint"}
+
+    LayerContract:
+      type: object
+      required: [code, title, theme, version, data_url, style, valid_from, fields]
+      properties:
+        code: {type: string, maxLength: 60}
+        title: {type: string, maxLength: 150}
+        theme: {type: string}
+        version: {type: string, pattern: "^[0-9]+\\.[0-9]+$"}
+        data_url: {type: string, format: uri}
+        style: {type: object}
+        valid_from: {type: string, format: date}
+        valid_to: {type: [string, "null"], format: date}
+        fields:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [name, data_type, role]
+            properties:
+              name: {type: string}
+              data_type: {type: string, enum: [string, integer, number, boolean, date]}
+              role: {type: string, enum: [none, season, time_from, time_to]}
+
+    Layer:
+      type: object
+      required: [id, code, owner_service, title, theme, version, valid_from, valid_to, status, rejection_reason, invalid_fields]
+      properties:
+        id: {type: integer}
+        code: {type: string}
+        owner_service: {type: string}
+        title: {type: [string, "null"]}
+        theme: {type: [string, "null"]}
+        version: {type: [string, "null"]}
+        valid_from: {type: [string, "null"], format: date, description: "title, theme, version and valid_from are null only on a rejected layer"}
+        valid_to: {type: [string, "null"], format: date}
+        status: {type: string, enum: [pending_validation, active, rejected, deleted]}
+        rejection_reason: {type: [string, "null"]}
+        invalid_fields: {type: array, items: {type: string}}
+
+    MapFeatures:
+      type: object
+      required: [type, features, unavailable_layers, notices]
+      properties:
+        type: {const: FeatureCollection}
+        unavailable_layers:
+          type: array
+          items: {type: integer}
+        notices:
+          type: array
+          items: {type: string, enum: [boundaries_unavailable]}
+        features:
+          type: array
+          items:
+            type: object
+            required: [type, geometry, properties]
+            properties:
+              type: {const: Feature}
+              geometry: {type: object}
+              properties:
+                type: object
+                required: [kind]
+                properties:
+                  kind: {type: string, enum: [boundary, item, cluster]}
+                  layer_id: {type: integer}
+                  item_id: {type: string}
+                  title: {type: string}
+                  place_id: {type: integer}
+                  count: {type: integer, description: Size of a cluster}
+
+    LayerData:
+      description: GeoJSON FeatureCollection that a layer owner returns from data_url.
+      type: object
+      required: [type, features]
+      properties:
+        type: {const: FeatureCollection}
+        features:
+          type: array
+          items:
+            type: object
+            required: [type, id, geometry, properties]
+            properties:
+              type: {const: Feature}
+              id: {type: string}
+              geometry: {type: object}
+              properties:
+                type: object
+                required: [title]
+                properties:
+                  title: {type: string}
+                  place_id: {type: integer}
