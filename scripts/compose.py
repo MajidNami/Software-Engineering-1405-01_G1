@@ -120,11 +120,13 @@ def validate(team):
 
 
 @contextmanager
-def project(teams, name):
+def project(teams, name, free_ports=False):
     with tempfile.TemporaryDirectory() as tmp:
         includes = []
         for team in teams:
             root, model = validate(team)
+            if free_ports:  # so that a test can run while `up` uses the port of the team
+                model["services"][team.folder + "-web"]["ports"] = ["127.0.0.1::8000"]
             # Give Compose the exact checked model. Keep relative paths anchored in the team folder.
             path = Path(tmp) / f"{team.folder}.json"
             path.write_text(json.dumps(model), encoding="utf-8")
@@ -136,10 +138,13 @@ def project(teams, name):
         yield cmd
 
 
-def health(team):
+def health(cmd, team):
+    address = subprocess.run([*cmd, "port", team.folder + "-web", "8000"],
+                             check=True, capture_output=True, text=True).stdout
+    port = int(address.rpartition(":")[2])
     deadline = time.monotonic() + 45
     while True:
-        conn = http.client.HTTPConnection("127.0.0.1", team.port, timeout=3)
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
             conn.request("GET", "/health/")
             status = conn.getresponse().status
@@ -164,7 +169,7 @@ def down():
 def execute(teams, action, export=None):
     ephemeral = action in {"test", "integration"}
     name = f"se1-check-{uuid.uuid4().hex[:12]}" if ephemeral else "se1"
-    with project(teams, name) as cmd:
+    with project(teams, name, free_ports=ephemeral) as cmd:
         def run(*args):
             subprocess.run([*cmd, *args], check=True)
 
@@ -185,7 +190,7 @@ def execute(teams, action, export=None):
                         run("run", "--rm", team.folder + "-test")
                 run("up", "-d", "--no-build", "--wait", "--wait-timeout", "180")
                 for team in teams:
-                    health(team)
+                    health(cmd, team)
                 if action == "integration":
                     for team in teams:
                         subprocess.run(["docker", "run", "--rm", "--network", name + "_default",

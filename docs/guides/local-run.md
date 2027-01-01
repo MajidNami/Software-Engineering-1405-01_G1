@@ -10,11 +10,15 @@ All commands run from the repository root with `scripts/se.py`, which works the 
 | Git | Working with the repository |
 | Docker with Compose v2.24+ (for example Docker Desktop) | Running services, their databases and contract mocks |
 
-Install the tool's dependencies once:
+Create one virtual environment at the root of the repository and install the tool's packages:
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r scripts/requirements.txt
 ```
+
+Activate it again in every new terminal. All commands in this guide use it.
 
 ## Start your service
 
@@ -30,24 +34,34 @@ pip install -r scripts/requirements.txt
    python scripts/se.py up s4
    ```
 
-3. Install the packages on your machine as well, for Django's own commands, and create your first app:
+3. Install the service's packages and create your first app:
 
    ```bash
-   cd services/s4
-   python -m venv .venv
-   source .venv/bin/activate        # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt -r requirements-dev.txt
-   cd src
+   pip install -r services/s4/requirements.txt -r services/s4/requirements-dev.txt
+   cd services/s4/src
    python manage.py startapp trails
    ```
 
-   Add the app to `INSTALLED_APPS` in `src/config/settings.py` and its addresses to `src/config/urls.py`. After you change the models, run `python manage.py makemigrations`.
+   Add the app to `INSTALLED_APPS` in `config/settings.py` and its addresses to `config/urls.py`. After each change to the models, run `python manage.py makemigrations` in the same folder and commit the new files.
 
-   Build on your Phase 4 work: the models follow `docs/design/data-model.md`, and the addresses, parameters and responses follow your contract in `contracts/s4/openapi.yaml`.
+4. Go back to the root of the repository and run `up s4` again. It builds the service with your changes and applies the migrations.
 
-4. Run `up s4` again to see your changes; it also applies the migrations. Before opening a PR, run `python scripts/se.py test s4`.
+5. Put your tests in `services/s4/tests/`. Before opening a PR, run the same test as CI:
 
-Put your tests in `services/s4/tests/`. To change local settings, such as the address of a service you call, copy `.env.example` to `.env`. Never commit `.env`.
+   ```bash
+   python scripts/se.py test s4
+   ```
+
+Build on your Phase 4 work: the models follow `docs/design/data-model.md`, and the addresses, parameters and responses follow your contract in `contracts/s4/openapi.yaml`.
+
+## While you work
+
+| Need | What to do |
+| --- | --- |
+| See the errors of the service | `docker logs se1-s4-web-1` |
+| See error details in the browser, or set the address of another service | Copy `services/s4/.env.example` to `services/s4/.env`, then run `up s4` again. Never commit `.env`. |
+| Run a Django command on the service's database, such as loading sample data | `docker exec se1-s4-web-1 python manage.py loaddata trails` |
+| Start with an empty database | `python scripts/se.py down`, then `docker volume rm se1_s4-db` |
 
 ## Commands
 
@@ -56,7 +70,7 @@ Put your tests in `services/s4/tests/`. To change local settings, such as the ad
 | `python scripts/se.py check` | The checks CI runs on every PR: catalog, generated files, `srs.md` structure, document links and forbidden files |
 | `python scripts/se.py validate s4` | Check the [Docker contract](docker.md) and Compose configuration |
 | `python scripts/se.py build s4` | Build runtime and test images |
-| `python scripts/se.py test s4` | Run tests and probe HTTP readiness in an isolated project |
+| `python scripts/se.py test s4` | Run the tests and check `/health/` in a separate copy; a service started with `up` keeps running |
 | `python scripts/se.py integration` | Probe all services that have code together |
 | `python scripts/se.py up s1 s4` | Run only the selected teams together |
 | `python scripts/se.py up` | Build and run every service that has code |
@@ -67,7 +81,7 @@ Put your tests in `services/s4/tests/`. To change local settings, such as the ad
 
 ## Running a Django service without Docker
 
-For quick changes, you can run a service without Docker, using a local SQLite database. With the virtual environment of step 3 active, in `services/s4`:
+For quick changes, you can run a service without Docker, using a local SQLite database. In `services/s4`:
 
 ```bash
 python src/manage.py migrate

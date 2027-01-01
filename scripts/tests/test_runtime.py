@@ -35,7 +35,8 @@ class Runtime(unittest.TestCase):
         model["services"]["s1-worker"] = {"build": ".", "networks": ["s1-private"]}
         (service / "compose.yaml").write_text(yaml.safe_dump(model))
         self.export = self.root / "verified"
-        self.http = self.enterContext(patch.object(compose.http.client, "HTTPConnection")).return_value
+        self.connection = self.enterContext(patch.object(compose.http.client, "HTTPConnection"))
+        self.http = self.connection.return_value
         self.http.getresponse.return_value.status = 200
         self.real_run = subprocess.run
         self.calls = []
@@ -54,6 +55,8 @@ class Runtime(unittest.TestCase):
             stdout = args[-1]
         if "inspect" in args:
             stdout = "sha256:" + ("a" if args[-1] == "s1-web" else "b") * 64
+        if "port" in args:
+            stdout = "127.0.0.1:49153"
         if "push" in args:
             stdout = "digest: sha256:" + "c" * 64
         return subprocess.CompletedProcess(args, 0, stdout)
@@ -63,6 +66,7 @@ class Runtime(unittest.TestCase):
 
     def test_release_traces_only_custom_runtime_images(self):
         self.assertEqual(self.verify(), 0)
+        self.assertEqual(self.connection.call_args.args, ("127.0.0.1", 49153))
         self.http.request.assert_called_once_with("GET", "/health/")
         self.assertIn("down", self.calls[-1])
         self.assertIn("--rmi", self.calls[-1])

@@ -47,6 +47,8 @@ This table is generated from [`catalog/services.yaml`](catalog/services.yaml). S
    git clone https://github.com/MajidNami/Software-Engineering-1405-01_G1.git
    cd Software-Engineering-1405-01_G1
    git remote add fork https://github.com/<username>/Software-Engineering-1405-01_G1.git
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
    pip install -r scripts/requirements.txt
    python scripts/se.py check
    ```
