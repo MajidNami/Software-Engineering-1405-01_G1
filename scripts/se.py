@@ -415,10 +415,13 @@ def cmd_mock(args: argparse.Namespace) -> int:
             f"{team.port}:4010",
             "-v",
             f"{ROOT.resolve()}:/repo:ro",
-            "stoplight/prism:5",
+            "stoplight/prism:5.15.10",
             "mock",
             "-h",
             "0.0.0.0",
+            # In its default multiprocess mode, this version stops with an error at startup.
+            "--multiprocess",
+            "false",
             f"/repo/{inside}",
         ]
     )
