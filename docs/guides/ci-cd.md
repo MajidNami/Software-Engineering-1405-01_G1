@@ -22,4 +22,4 @@ The integration workflow runs nightly at 01:17 UTC, on demand and on relevant ca
 
 Run `python -m unittest discover -s scripts/tests -v` with the Compose CLI installed. The template job additionally builds, tests, probes and exports a disposable S1 reference project on a hosted runner. Verify the first real package and digest in the release job.
 
-The milestone ends at image publication. Server access, production configuration and rollback are deferred. See the [approved specification](../specs/docker-delivery.md).
+The milestone ends at image publication. Server access, production configuration and rollback are deferred.

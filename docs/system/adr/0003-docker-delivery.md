@@ -9,7 +9,7 @@ Teams use different technologies and contribute through forks under ADR-001. The
 
 ## Decision
 
-Keep the catalog and organization team sync. Give student teams read access upstream and assign required code owner reviews to staff. Use a CI check to enforce the author's team boundary. Teammate reviews and coach approvals remain course requirements. This revises the access and ownership provisions of ADR-002.
+Keep the catalog. Student teams have no write access upstream; assign required code owner reviews to staff. Use a CI check to enforce the author's team boundary. Teammate reviews and coach approvals remain course requirements.
 
 Generate local Compose includes at run time. Docker checks and continuous delivery of a team start when it adds its `compose.yaml`. Each team supplies its test command and a web health endpoint. Publish verified runtime images independently after successful merges.
 

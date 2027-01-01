@@ -4,10 +4,6 @@
 python scripts/ci.py changes BASE HEAD   paths changed by a PR or push, as job outputs
 python scripts/ci.py pr-check            PR title and description (reads the event file)
 python scripts/ci.py lint-md             markdownlint on changed Markdown, as warnings
-python scripts/ci.py issue-labels        provider:/consumer: labels from an issue form
-python scripts/ci.py sync-labels         create or update labels from .github/labels.yml
-python scripts/ci.py sync-teams          organization teams, members and access from the catalog
-                                         (add --dry-run to print the plan without changing anything)
 """
 
 from __future__ import annotations
@@ -17,9 +13,6 @@ import os
 import re
 import subprocess
 import sys
-import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -210,192 +203,6 @@ def cmd_lint_md() -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
-# GitHub API
-# ---------------------------------------------------------------------------
-
-
-def api(method: str, path: str, body: object | None = None, token: str | None = None) -> object:
-    req = urllib.request.Request(
-        "https://api.github.com" + path,
-        method=method,
-        data=json.dumps(body).encode("utf-8") if body is not None else None,
-        headers={
-            "Authorization": f"Bearer {token or os.environ['GITHUB_TOKEN']}",
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-        },
-    )
-    with urllib.request.urlopen(req) as resp:
-        data = resp.read()
-    return json.loads(data) if data else None
-
-
-def api_pages(path: str, token: str | None = None) -> list:
-    """GET every page of a list endpoint."""
-    items: list = []
-    sep = "&" if "?" in path else "?"
-    page = 1
-    while True:
-        batch = api("GET", f"{path}{sep}per_page=100&page={page}", token=token)
-        if not batch:
-            return items
-        items.extend(batch)
-        page += 1
-
-
-def quote(name: str) -> str:
-    return urllib.parse.quote(name, safe="")
-
-
-PROVIDER_FIELDS = ("Provider", "Contract", "Other service")
-FIELD = re.compile(r"^###\s+(?P<label>.+?)\s*\n+(?P<value>.*?)(?=^###\s|\Z)", re.M | re.S)
-CODE = re.compile(r"^\s*([SC]\d{1,2}[A-Z]?)\b")
-
-
-def cmd_issue_labels() -> int:
-    ev = event()
-    issue, repo = ev["issue"], os.environ["GITHUB_REPOSITORY"]
-    cat = cat_mod.load()
-    fields = {m.group("label").strip(): m.group("value").strip() for m in FIELD.finditer(issue.get("body") or "")}
-    value = next((fields[f] for f in PROVIDER_FIELDS if f in fields), "")
-    m = CODE.match(value)
-    provider = cat.team(m.group(1)) if m else None
-    if provider is None:
-        print("issue-labels: no provider field in this issue; nothing to do")
-        return 0
-
-    author = issue["user"]["login"].lower()
-    author_team = next((t for t in cat.folder_teams if author in (u.lower() for u in t.members)), None)
-    wanted = {f"provider:{provider.folder}"}
-    if author_team and author_team is not provider:
-        wanted.add(f"consumer:{author_team.folder}")
-
-    current = {label["name"] for label in issue.get("labels", [])}
-    path = f"/repos/{repo}/issues/{issue['number']}/labels"
-    for name in sorted(current - wanted):
-        if name.startswith(("provider:", "consumer:")):
-            api("DELETE", f"{path}/{quote(name)}")
-            print(f"  removed {name}")
-    missing = sorted(wanted - current)
-    if missing:
-        api("POST", path, {"labels": missing})
-        print(f"  added {', '.join(missing)}")
-    return 0
-
-
-def cmd_sync_labels() -> int:
-    repo = os.environ["GITHUB_REPOSITORY"]
-    wanted = yaml.safe_load((ROOT / ".github" / "labels.yml").read_text(encoding="utf-8"))
-    existing: dict[str, dict] = {}
-    page = 1
-    while True:
-        batch = api("GET", f"/repos/{repo}/labels?per_page=100&page={page}")
-        if not batch:
-            break
-        existing.update({label["name"]: label for label in batch})
-        page += 1
-    for label in wanted:
-        name, color, desc = label["name"], label["color"], label.get("description", "")
-        have = existing.get(name)
-        if have is None:
-            api("POST", f"/repos/{repo}/labels", {"name": name, "color": color, "description": desc})
-            print(f"  created {name}")
-        elif have["color"].lower() != color.lower() or (have.get("description") or "") != desc:
-            api("PATCH", f"/repos/{repo}/labels/{quote(name)}", {"color": color, "description": desc})
-            print(f"  updated {name}")
-    print(f"sync-labels: {len(wanted)} labels checked")
-    return 0
-
-
-# ---------------------------------------------------------------------------
-# sync-teams
-# ---------------------------------------------------------------------------
-
-TEAMS_GUIDE = "docs/guides/repo-settings.md#6-teams-and-members"
-
-
-def cmd_sync_teams(args: list[str]) -> int:
-    """Create the catalog's GitHub teams, keep their members in line with it and set their access."""
-    dry_run = "--dry-run" in args
-    cat = cat_mod.load()
-    if not cat.org:
-        print("sync-teams: the catalog has no org (the repository belongs to a personal account); nothing to do")
-        return 0
-    repo = os.environ["GITHUB_REPOSITORY"]
-    owner = repo.split("/")[0]
-    if owner.lower() != cat.org.lower():
-        print(f"::error::catalog org is {cat.org}, but this repository belongs to {owner}")
-        return 1
-    token = os.environ.get("ORG_ADMIN_TOKEN", "")
-    if not token:
-        print(f"::warning::ORG_ADMIN_TOKEN is not set, so teams were not synced. See {TEAMS_GUIDE}")
-        return 0
-
-    org, errors = cat.org, 0
-    prefix = "would " if dry_run else ""
-    rows = ["| Team | Access | Members | Pending | Changes |", "| --- | --- | --- | --- | --- |"]
-
-    def call(method: str, path: str, body: object | None = None) -> bool:
-        nonlocal errors
-        if dry_run:
-            return True
-        try:
-            api(method, path, body, token=token)
-            return True
-        except urllib.error.HTTPError as e:
-            errors += 1
-            detail = e.read().decode("utf-8", "replace")[:300]
-            print(f"::error::{method} {path} failed with HTTP {e.code}: {detail}")
-            return False
-
-    existing = {t["slug"]: t for t in api_pages(f"/orgs/{org}/teams", token)}
-    for team in cat_mod.github_teams(cat):
-        changes: list[str] = []
-        base = f"/orgs/{org}/teams/{team.slug}"
-        have = existing.get(team.slug)
-        if have is None:
-            body = {"name": team.name, "description": team.description, "privacy": "closed"}
-            if not call("POST", f"/orgs/{org}/teams", body):
-                continue
-            changes.append(f"{prefix}create team")
-        elif (have.get("description") or "") != team.description or have.get("privacy") != "closed":
-            call("PATCH", base, {"description": team.description, "privacy": "closed"})
-            changes.append(f"{prefix}update description")
-
-        current: set[str] = set()
-        pending: set[str] = set()
-        if not (dry_run and have is None):
-            members = api_pages(f"{base}/members", token)
-            current = {m["login"].lower() for m in members if not m.get("inherited")}
-            invitations = api_pages(f"{base}/invitations", token)
-            pending = {i["login"].lower() for i in invitations if i.get("login")}
-        wanted = {u.lower(): u for u in team.members}
-
-        for key in sorted(wanted.keys() - current - pending):
-            if call("PUT", f"{base}/memberships/{wanted[key]}", {"role": "member"}):
-                changes.append(f"{prefix}invite @{wanted[key]}")
-        for login in sorted(current - wanted.keys()):
-            if call("DELETE", f"{base}/memberships/{login}"):
-                changes.append(f"{prefix}remove @{login}")
-        for login in sorted(pending - wanted.keys()):
-            print(
-                f"::warning::@{login} has a pending invitation to {team.slug} but is not in the catalog; "
-                "cancel it under the organization's People > Invitations"
-            )
-        call("PUT", f"{base}/repos/{repo}", {"permission": team.permission})
-
-        print(f"  {team.slug}: {', '.join(changes) or 'up to date'}")
-        rows.append(
-            f"| `@{org}/{team.slug}` | {team.permission} | {len(current & wanted.keys())} "
-            f"| {len(pending & wanted.keys())} | {'; '.join(changes) or 'none'} |"
-        )
-
-    summary("## Sync teams" + (" (dry run)" if dry_run else "") + "\n\n" + "\n".join(rows))
-    print(f"sync-teams: {len(rows) - 2} teams checked, {errors} errors")
-    return 1 if errors else 0
-
-
 def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
@@ -403,13 +210,9 @@ def main() -> int:
     command, args = sys.argv[1], sys.argv[2:]
     if command == "changes":
         return cmd_changes(*(args + ["", ""])[:2])
-    if command == "sync-teams":
-        return cmd_sync_teams(args)
     handlers = {
         "pr-check": cmd_pr_check,
         "lint-md": cmd_lint_md,
-        "issue-labels": cmd_issue_labels,
-        "sync-labels": cmd_sync_labels,
     }
     if command not in handlers:
         print(__doc__)
