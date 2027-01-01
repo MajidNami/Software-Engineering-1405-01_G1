@@ -129,6 +129,7 @@ class Project(unittest.TestCase):
             ("environment", {"API_TOKEN": "example"}), ("privileged", True), ("network_mode", "host"), ("volumes", ["/tmp:/host"]),
             ("build", "../s2"), ("build", {"context": ".", "dockerfile": "../Dockerfile"}),
             ("cap_add", ["SYS_ADMIN"]), ("ports", ["9000:8000"]), ("env_file", "../.env"),
+            ("extra_hosts", ["example.org:127.0.0.1"]),
             ("extends", {"file": "../compose.yaml", "service": "app"}),
         ]:
             with self.subTest(key=key):

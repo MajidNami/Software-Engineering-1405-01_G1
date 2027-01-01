@@ -16,8 +16,9 @@ import catalog
 
 SERVICE_FIELDS = set("""
 build image command entrypoint environment env_file depends_on healthcheck networks ports
-profiles volumes working_dir user restart init stop_grace_period expose read_only
+profiles volumes extra_hosts working_dir user restart init stop_grace_period expose read_only
 """.split())
+HOST_GATEWAY = "host.docker.internal:host-gateway"  # lets a container reach mocks on the host
 
 
 def require(condition, message):
@@ -97,6 +98,8 @@ def validate(team):
         if "build" in config:
             validate_build(config["build"], root, name)
         validate_environment(config, name)
+        require(config.get("extra_hosts", [HOST_GATEWAY]) == [HOST_GATEWAY],
+                f"{name}: extra_hosts may contain only {HOST_GATEWAY}")
         expected = ["test"] if name == test else []
         require(config.get("profiles", []) == expected, f"{name}: expected profiles {expected}")
         networks = config.get("networks", ["default"])

@@ -75,6 +75,15 @@ pytest                            # the service's tests
 
 A model that uses PostgreSQL features works only in Docker.
 
+## Calling another service
+
+Read the address of every other service from the environment, as `.env.example` and `src/config/settings.py` show for `S5A_URL`. While that service is not ready, use a mock built from its contract:
+
+1. Start the mock in a second terminal and leave it running: `python scripts/se.py mock s5a`.
+2. In your service's `.env`, set `S5A_URL=http://host.docker.internal:9105`, then run `python scripts/se.py up s4`.
+
+When the service itself is ready, set `S5A_URL=http://s5a-web:8000` and run both with `python scripts/se.py up s4 s5a`.
+
 ## Map data with PostGIS
 
 A service that stores points, routes or areas as geometry can use PostGIS, the map extension of PostgreSQL. In the service's folder:

@@ -5,6 +5,7 @@ services:
   {{folder}}-web:
     build: .
     networks: [default, "{{folder}}-private"]
+    extra_hosts: ["host.docker.internal:host-gateway"]  # reach mocks on this machine, on Linux too
     env_file:
       - path: .env
         required: false
