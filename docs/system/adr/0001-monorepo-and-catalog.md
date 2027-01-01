@@ -5,7 +5,7 @@
 
 ## Context
 
-Eleven teams build eight services, and every service depends on data and capabilities of others. Teams need to read and comment on each other's documents and contracts, and every change must be reviewed before it reaches the main branch. The list of services, teams and folder owners is needed in several places: CODEOWNERS, labels, issue forms, the local run of the whole system and the repository front page.
+Eleven teams build eight services, and every service depends on data and capabilities of others. Teams need to read and comment on each other's documents and contracts, and every change must be reviewed before it reaches the main branch. The list of services, teams and folder owners is needed in several places: CODEOWNERS, the local run of the whole system and the repository front page.
 
 ## Decision
 

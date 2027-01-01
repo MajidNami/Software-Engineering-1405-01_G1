@@ -4,17 +4,12 @@
   "description": "Schema for catalog/services.yaml. Checked by `python scripts/se.py check`.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["term", "org", "staff", "services", "registration"],
+  "required": ["term", "staff", "services", "registration"],
   "properties": {
     "registration": { "enum": ["warn", "strict"] },
     "term": {
       "type": "string",
       "pattern": "^[0-9]{4}-[12]$"
-    },
-    "org": {
-      "description": "GitHub organization that owns the repository; empty for a personal account.",
-      "type": ["string", "null"],
-      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
     },
     "staff": {
       "type": "array",

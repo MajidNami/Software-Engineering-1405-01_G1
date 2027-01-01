@@ -16,6 +16,5 @@ Terms with the same meaning across all services. Service-specific terms belong i
 | Baseline | A version of a document or contract that can change only through a change request |
 | Impact analysis | An assessment of which requirements, contracts and services a change affects |
 | Architecture decision record (ADR) | A short document recording an important design decision, its options and consequences |
-| Integration Day (ID) | A checkpoint where services run and are tested together (ID-1 to ID-4) |
 | Pull request (PR) | A request to merge a branch into `main`, reviewed before merging |
 | Code owner | The account GitHub asks to review changes to a folder (`.github/CODEOWNERS`) |

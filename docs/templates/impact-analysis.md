@@ -2,7 +2,7 @@
 
 <!-- Copy this file to your service's docs/changes/ folder as YYYY-MM-DD-short-title.md. -->
 
-- **Change request:** issue `#`
+- **Discussion:** link to the forum, if other teams are affected
 - **Date:**
 
 ## Change

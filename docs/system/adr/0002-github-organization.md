@@ -1,6 +1,6 @@
 # ADR-002: A GitHub organization, with teams managed from the catalog
 
-- **Status:** Accepted
+- **Status:** Withdrawn on 2027-01-01. The organization was not created: students contribute through forks ([ADR-001](0001-monorepo-and-catalog.md)) and need no access to manage.
 - **Date:** 2026-12-13
 
 ## Context

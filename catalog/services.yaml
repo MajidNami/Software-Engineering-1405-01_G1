@@ -1,8 +1,7 @@
 # Service catalog: the single source for services, teams, members and ports.
 #
-# CODEOWNERS, labels, the service table in README.md, the team section of
-# each service README and issue-form choices are all
-# generated from this file. After editing it, run:
+# CODEOWNERS, the service table in README.md and the team section of each
+# service README are generated from this file. After editing it, run:
 #
 #     python scripts/se.py generate
 #
@@ -22,12 +21,6 @@
 
 term: "1405-1"
 registration: warn  # change to strict after onboarding
-
-# GitHub organization that owns this repository. When it is set, CODEOWNERS
-# names the organization's staff team (@<org>/staff),
-# and the Sync teams workflow keeps those teams in line with this file.
-# Leave it empty while the repository belongs to a personal account.
-org:
 
 # GitHub usernames of course staff. They own catalog/, docs/, platform/, .github/
 # and the staff services, and review any folder whose team has no members yet.

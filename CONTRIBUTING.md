@@ -21,7 +21,9 @@ When the PR is opened, CI runs the checks and a teammate reviews the change. If 
 | Item | Format | Example |
 | --- | --- | --- |
 | Branch | `<service-folder>/<type>/<short-description>` | `s4/feat/trail-alerts`, `s4/docs/srs-p3`, `s5a/contract/v0.2` |
-| PR title | `<type>(<service-folder>): <description>` | `feat(s4): notify users when a trail is closed` |
+| PR title | `<type>(<service-folder>): <task key> <description>` | `feat(s4): S4-12 notify users when a trail is closed` |
+
+The task key is the ID of the card on the team board.
 
 Types: `feat` new feature, `fix` bug fix, `docs` documentation, `contract` API contract, `test` tests, `refactor` code change without behavior change, `chore` maintenance such as configuration.
 
@@ -34,7 +36,7 @@ The PR template asks five short questions. Questions 1, 2 and 4 are required and
 | # | Question |
 | --- | --- |
 | 1 | What changed and why |
-| 2 | Related work: task key on the team board or issue number (`Closes #12`) |
+| 2 | Related work: task key on the team board, for example `S4-12` |
 | 3 | Tests added or run |
 | 4 | Use of AI: whether it was used, for what, and how its output was checked |
 | 5 | For UI changes, screenshots before and after |
@@ -71,21 +73,8 @@ Content checks (build, tests, contracts and secrets) always block a merge. Form 
 
 ## Working with other teams
 
-Every conversation between two teams is an issue created from a form, and only what is recorded in the issue counts. There are four forms: contract request, contract change request, integration bug and boundary question. Blank issues are disabled; general course questions belong on the course forum.
-
-Labels are applied automatically: `svc:` from the paths a PR changes, and `provider:` and `consumer:` from the issue form. A `status:` label tracks each request:
-
-| Label | Meaning |
-| --- | --- |
-| `status:registered` | Recorded in the team's documents, not yet sent to the provider |
-| `status:negotiating` | The two teams are discussing the request |
-| `status:accepted` | Accepted by the provider, not yet published in the contract |
-| `status:published` | Published in a contract version |
-| `status:changed-or-rejected` | Changed or rejected, with a reason |
-| `status:escalated` | Escalated to the course staff |
-
-How contracts are published and versioned is described in [`contracts/README.md`](contracts/README.md).
+Requests and discussions between teams take place in the service coordination forum on Courses. Their results are recorded in this repository, in the provider's contract. [`contracts/README.md`](contracts/README.md) describes the steps and the contract versions. Course questions also belong on Courses.
 
 ## Documents
 
-Team documents are Markdown files in the service's `docs/` folder. Diagrams are written in Mermaid inside the document so they are reviewed like code. Requirement IDs from the Phase 3 document (`US-01`, `FR-01.2`) never change inside the team's document and are prefixed with the team code when referenced from elsewhere, for example `S4:FR-01.2`. See the [writing guide](docs/guides/writing.md).
+Team documents are Markdown files in the service's `docs/` folder. Diagrams are written in Mermaid inside the document so they are reviewed like code; the UML diagrams of Phase 5 are drawn in Enterprise Architect and submitted on Courses instead. Requirement IDs from the Phase 3 document (`US-01`, `FR-01.2`) never change inside the team's document and are prefixed with the team code when referenced from elsewhere, for example `S4:FR-01.2`. See the [writing guide](docs/guides/writing.md).

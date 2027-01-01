@@ -10,14 +10,13 @@ Documents in this repository are written in Markdown so they are reviewed like c
 
 ## IDs and references
 
-| Item | ID in the team's document | Reference from another document or issue |
+| Item | ID in the team's document | Reference from another document |
 | --- | --- | --- |
 | User story | `US-01` | `S4:US-01` |
 | Functional and non-functional requirement | `FR-01.2`, `NFR-01.1` | `S4:FR-01.2` |
 | Assumption, decision, open question | `AS-01`, `DE-01`, `OQ-01` | `S4:OQ-01` |
 | Cross-service need | `N-01` | `S2:N-01` |
 | Architecture decision | `ADR-001` | `S4:ADR-001` |
-| Contract change request | Issue number | `#45` |
 
 IDs from the Phase 3 document never change. An ID is never reused; a removed requirement stays in the document marked as removed. In a service with two teams, the prefix is the team code, for example `S5A:FR-02.1`.
 
@@ -37,7 +36,7 @@ After the baseline, every requirement change increases the version and adds a ro
 
 ## Diagrams
 
-Diagrams are written in [Mermaid](https://mermaid.js.org/) inside the document, and GitHub renders them. Diagram images are not accepted because they cannot be reviewed like text. Example state model:
+Diagrams are written in [Mermaid](https://mermaid.js.org/) inside the document, and GitHub renders them. Diagram images are not accepted because they cannot be reviewed like text. The UML diagrams of Phase 5 are the exception: they are drawn in Enterprise Architect and submitted on Courses, not here. Example state model:
 
 ````markdown
 ```mermaid

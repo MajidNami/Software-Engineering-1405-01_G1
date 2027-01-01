@@ -1,6 +1,6 @@
 # Docker delivery for independent course services
 
-Issue label requested on GitHub: `ready-for-agent`
+Amended on 2027-01-01 by [ADR-003](../system/adr/0003-docker-delivery.md): the checks and the publishing of a team start with its `compose.yaml`, without staff activation, and the organization support of ADR-002 is withdrawn.
 
 ## Problem Statement
 

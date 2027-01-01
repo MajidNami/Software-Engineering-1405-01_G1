@@ -53,8 +53,10 @@ This table is generated from [`catalog/services.yaml`](catalog/services.yaml). S
    python scripts/se.py check
    ```
 
-3. To start the code of your service, follow [Start your service](docs/guides/local-run.md#start-your-service).
-4. Before your first change, read the [contribution guide](CONTRIBUTING.md) and the [Git guide](docs/guides/git.md).
+   On Linux and macOS, if `python` is not found, create the environment with `python3 -m venv .venv`. If PowerShell refuses to run the activation script, see [Running locally](docs/guides/local-run.md#prerequisites).
+
+3. Before your first change, read the [contribution guide](CONTRIBUTING.md) and the [Git guide](docs/guides/git.md). The [services guide](services/README.md) shows where each document and the code go in your team's folder.
+4. To start the code of your service, install Docker and follow [Start your service](docs/guides/local-run.md#start-your-service).
 
 Phase descriptions, deadlines and official submissions are on Courses. This repository is where the engineering work and the collaboration between teams happen.
 
