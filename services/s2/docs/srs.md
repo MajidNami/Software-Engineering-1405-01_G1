@@ -1,7 +1,7 @@
 ---
 team: S2      # filled in by the course staff
 doc: srs
-version: "1.0"      # 1.0 is the Phase 3 document; every later change raises it (section 11)
+version: "1.1"      # 1.0 is the Phase 3 document; every later change raises it (section 11)
 ---
 
 
@@ -481,8 +481,8 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | --- | --- | --- | --- |
 | Start | The closed stop is marked and a valid replacement is built | Awaiting group approval | FR-08.3, FR-08.4, FR-08.5 |
 | Start | No replacement can be built | Not built | FR-08.10 |
-| Awaiting group approval | A majority approves | Approved (applied) | FR-08.6, FR-08.7 |
-| Awaiting group approval | A majority rejects | Rejected | FR-08.9 |
+| Awaiting group approval | At the deadline, a majority of voters approves | Approved (applied) | FR-08.6, FR-08.7 |
+| Awaiting group approval | At the deadline, a majority of voters rejects, or nobody has voted | Rejected | FR-08.9 |
 | Awaiting group approval | Approve and reject votes are tied and the creator decides | Approved or rejected, per the creator | FR-08.12 |
 
 ## 5. Functional requirements
@@ -1331,11 +1331,11 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 
 | Field | Value |
 | --- | --- |
-| Description | WHEN the creator requests plan generation and the shared list contains a place with a walking or cycling route, the service SHALL get that route's information from S6. |
+| Description | WHEN the creator requests plan generation and has selected a walking or cycling route for the trip, the service SHALL get that route's information from S6. |
 | Trigger | Plan generation request |
-| Preconditions | The user is the creator and at least one route-based stop is in the shared list. |
+| Preconditions | The user is the creator and at least one route is selected. |
 | Postconditions | Route information is available to the algorithm. |
-| Inputs | Route-based place IDs |
+| Inputs | Selected route IDs |
 | Outputs | Route name, type and duration |
 | Priority | Could |
 | Verification | Test: request with one walking route; data received from a test S6. |
@@ -1367,6 +1367,34 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Outputs | Message that route information is missing |
 | Priority | Could |
 | Verification | Test: switch S6 off; plan is built and the message shown. |
+| Related story | US-06 |
+
+### FR-06.19: Set a visit duration
+
+| Field | Value |
+| --- | --- |
+| Description | WHEN a member sets a visit duration for a place in the shared list, the service SHALL save it for plan generation; a place without one SHALL get 90 minutes. |
+| Trigger | Duration submitted |
+| Preconditions | The user is a member of the trip. |
+| Postconditions | The value is saved for the trip. |
+| Inputs | Place, duration in minutes |
+| Outputs | Saved value |
+| Priority | Must |
+| Verification | Test: a place set to 60 minutes gets a 60-minute stop; a place without a value gets 90 minutes. |
+| Related story | US-06 |
+
+### FR-06.20: Select a route
+
+| Field | Value |
+| --- | --- |
+| Description | WHEN the creator selects an S6 route for the trip, the service SHALL save the selection for plan generation. |
+| Trigger | Route selected |
+| Preconditions | The user is the creator. |
+| Postconditions | The value is saved for the trip. |
+| Inputs | Route ID |
+| Outputs | Saved value |
+| Priority | Could |
+| Verification | Test: the selected route is used in plan generation. |
 | Related story | US-06 |
 
 ### FR-07.1: Show the latest version
@@ -1569,28 +1597,28 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 
 | Field | Value |
 | --- | --- |
-| Description | WHEN a member approves or rejects the replacement, the service SHALL record the vote. |
+| Description | WHEN a member approves or rejects the replacement, the service SHALL record the vote. The member MAY change the vote until the deadline; the latest vote replaces the previous one and the service SHALL update the vote counts after every change. |
 | Trigger | Member vote |
 | Preconditions | The user is signed in and is a trip member. The proposal is "Awaiting approval". |
 | Postconditions | The vote is stored. |
 | Inputs | Approve or reject |
 | Outputs | — |
 | Priority | Should |
-| Verification | Test: one member's approval is recorded. |
+| Verification | Test: one member's approval is recorded. A changed vote updates the counts and the member is counted once. |
 | Related story | US-08 |
 
 ### FR-08.7: Replace the plan after approval
 
 | Field | Value |
 | --- | --- |
-| Description | WHEN a majority of members (more than half, AS-F5) approves the replacement, the service SHALL record it as the active plan version. |
-| Trigger | Approval majority reached |
+| Description | WHEN the vote deadline passes and more than half of the members who voted approve the replacement (AS-F5), the service SHALL record it as the active plan version. |
+| Trigger | Vote deadline passed |
 | Preconditions | The proposal is "Awaiting approval". |
 | Postconditions | The replacement is the new active version. |
 | Inputs | Votes |
 | Outputs | New version number |
 | Priority | Should |
-| Verification | Test: 3 approvals of 5; replacement becomes active. |
+| Verification | Test: 5 members, 2 approve, 1 rejects, 2 do not vote; after the deadline the replacement becomes active. |
 | Related story | US-08 |
 
 ### FR-08.8: Deactivate the previous version
@@ -1611,14 +1639,14 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 
 | Field | Value |
 | --- | --- |
-| Description | WHEN a majority of members rejects the replacement, the service SHALL keep the previous plan (with the closure mark) unchanged. |
-| Trigger | Rejection majority reached |
+| Description | WHEN the vote deadline passes and more than half of the members who voted reject the replacement, or no member has voted, the service SHALL keep the previous plan (with the closure mark) unchanged. |
+| Trigger | Vote deadline passed |
 | Preconditions | The proposal is "Awaiting approval". |
 | Postconditions | The proposal is "Rejected". |
 | Inputs | Votes |
 | Outputs | — |
 | Priority | Should |
-| Verification | Test: 3 rejections of 5; plan unchanged. |
+| Verification | Test: 3 rejections of 5, and a separate case with no votes; the plan is unchanged. |
 | Related story | US-08 |
 
 ### FR-08.10: Report a missing replacement
@@ -1653,7 +1681,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 
 | Field | Value |
 | --- | --- |
-| Description | WHEN approve and reject votes on the replacement are equal, the service SHALL apply the creator's final decision (approve or reject). |
+| Description | WHEN the vote deadline has passed and the approve and reject votes on the replacement are equal and at least one of each exists, the service SHALL apply the creator's final decision (approve or reject). |
 | Trigger | Creator's choice after a tie |
 | Preconditions | The proposal is "Awaiting approval", votes are tied and the user is the creator. |
 | Postconditions | The replacement is applied or rejected as decided. |
@@ -2113,13 +2141,14 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | ID | Provider | Data or capability | When needed | Related to | Behavior when unavailable | In Phase 2 description |
 | --- | --- | --- | --- | --- | --- | --- |
 | N-01 | S1 | List of suggested places of the area matching the trip destination | When viewing area suggestions | US-03; FR-03.1, FR-03.2; NFR-03.1 | Graceful degradation: on slowness or unavailability S2 shows a suitable message. | Yes |
+| N-02 | C1 | Place information and IDs, opening hours and travel times between places | When recording a place and when generating or validating the daily plan | US-03, US-06, US-10; FR-03.4, FR-03.8, FR-06.1, FR-06.3, FR-06.4, FR-06.9; NFR-03.2, NFR-06.2, NFR-06.5 | Fail-closed: without valid place information the place is not recorded; without valid travel time plan generation stops and no new version is recorded. | Yes |
 | N-03 | S3 | Event session information and times | When generating and validating the daily plan | US-06; FR-06.5, FR-06.10, FR-06.11, FR-06.13; NFR-06.3, NFR-06.5 | Graceful degradation: the plan is generated without events and the limitation is reported to the user. | Yes |
 | N-04 | S4 | Closure notices and alerts (S4 in turn reads planned trip information from S2) | When a notice is received and when trip information is provided for alert matching | US-08; FR-08.1 to FR-08.11; NFR-08.2, NFR-09.2, NFR-06.5 | S2 states that the freshness of alerts is uncertain. A replacement plan is activated only after group approval. | Yes |
 | N-05 | S7 | Visiting hours and conditions of historical sites | When generating and validating the daily plan | US-06; FR-06.10, FR-06.11, FR-06.14; NFR-06.3, NFR-06.5 | Graceful degradation: the plan is generated with the affected stops marked. | Yes |
 | N-06 | S5 | Place ratings, only for display to users (not used in aggregation); S2 provides single-use review permits and confirms them | When showing a place; after attendance is recorded; when S5 checks a permit | US-09; FR-09.4, FR-09.5, FR-09.9, FR-09.10 | Without ratings only the rating display is removed. If unavailable when providing a permit, attendance is saved and delivery stays in the retry queue. | Yes |
 | N-07 | S8 | Stops of published Stories (S2 provides the executed itinerary and confirmed stops) | When adding Story stops and after the trip ends | US-09, US-10; FR-09.8, FR-10.1 to FR-10.6; NFR-06.5, NFR-09.2, NFR-10.1 | No partial stops are added and the trip is unchanged. | Yes |
-| N-09 | S6 | Designed walking and cycling routes | When generating the plan, if there is a route-based stop | US-06; FR-06.16, FR-06.17, FR-06.18 | Graceful degradation: the plan is built without route information and a message says it is missing. | Yes |
-| N-02 | C1 | Place information and IDs, opening hours and travel times between places | When recording a place and when generating or validating the daily plan | US-03, US-06, US-10; FR-03.4, FR-03.8, FR-06.1, FR-06.3, FR-06.4, FR-06.9; NFR-03.2, NFR-06.2, NFR-06.5 | Fail-closed: without valid place information the place is not recorded; without valid travel time plan generation stops and no new version is recorded. | Yes |
+| N-09 | S6 | Designed walking and cycling routes the trip creator can choose from (preferably near the trip places): ID, name, activity type, estimated time, start and end points, and status | When the creator selects a route and when generating the plan | US-06; FR-06.16, FR-06.17, FR-06.18 | Graceful degradation: the plan is built without the route stop and the user is informed. | Yes |
+
 ## 8. Traceability matrix
 
 | Story | Source | Functional requirements | Non-functional requirements | Cross-service needs |
@@ -2129,7 +2158,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | US-03 | User 1; CS-01; Phase 2 description | FR-03.1 to FR-03.9 | NFR-01.1, NFR-02.1, NFR-02.2, NFR-03.1, NFR-03.2, NFR-06.5 | N-01, N-02 |
 | US-04 | User 1; Phase 2 description | FR-04.1 to FR-04.13 | NFR-01.1, NFR-02.1, NFR-02.2 | — |
 | US-05 | User 2; Phase 2 description (R&D question) | FR-05.1 to FR-05.7 | NFR-05.2, NFR-06.5, NFR-06.6 | — |
-| US-06 | User 1; User 2; CS-01; Phase 2 description | FR-06.1 to FR-06.18 | NFR-06.1, NFR-06.2, NFR-06.3, NFR-06.4, NFR-06.5, NFR-06.6 | N-02, N-03, N-05, N-09 |
+| US-06 | User 1; User 2; CS-01; Phase 2 description | FR-06.1 to FR-06.20 | NFR-06.1, NFR-06.2, NFR-06.3, NFR-06.4, NFR-06.5, NFR-06.6 | N-02, N-03, N-05, N-09 |
 | US-07 | User 2; CS-02 | FR-07.1 to FR-07.9 | NFR-01.1, NFR-02.1, NFR-06.4, NFR-07.1 | — |
 | US-08 | User 1; User 2; Phase 2 description | FR-08.1 to FR-08.12 | NFR-02.1, NFR-02.2, NFR-06.4, NFR-06.5, NFR-08.1, NFR-08.2, NFR-09.2 | N-04 |
 | US-09 | User 2; Phase 2 description | FR-09.1 to FR-09.10 | NFR-02.1, NFR-02.2, NFR-06.5, NFR-09.1, NFR-09.2 | N-06, N-07 |
@@ -2162,7 +2191,7 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | AS-F2 | Assumption | Earlier votes are kept when a vote is extended. | FR-04.9 | Confirm in a team meeting and match with the extension test. |
 | AS-F3 | Assumption | When not all places fit, those with lower group score are removed first. | FR-06.12 | Define the tie rule and get team approval. |
 | AS-F4 | Assumption | An edit conflict is resolved by the member whose change was rejected. | FR-07.6, FR-07.7 | Confirm the user experience and the behaviour if no choice is made. |
-| AS-F5 | Assumption | Majority means more than half of the members. | FR-08.7, FR-08.9 | Define the denominator of the majority. |
+| AS-F5 | Assumption | Majority means more than half of the members who voted by the deadline. | FR-08.7, FR-08.9 | Decided. |
 | AS-F6 | Assumption | Attendance is self-declared by the member; no GPS locating. | FR-09.1 | Confirm scope and coordinate with S5. |
 | AS-F7 | Assumption | The creator declares the trip end manually; although US-01 now has a start date (DE-F1), automatic ending is undecided. | FR-09.7 | Confirm the permitted role and add a clear acceptance criterion. |
 | OQ-F1 | Open question | Is finalizing the plan done by the creator alone or does it need group approval? Should a separate story be added? | FR-07.9 | S2 team, second coach meeting. Answered: the creator's approval is enough. |
@@ -2171,12 +2200,12 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | OQ-F4 | Open question | Until when may interests and votes be recorded or edited? Must the last edit time be recorded? | FR-03.7, FR-04.9 | S2 team. Answered: interest editing until the trip start (DE-F5). |
 | OQ-F5 | Open question | Exact formula of member satisfaction and number of top places for comparing the two methods? | FR-05.3, NFR-06.6 | S2 team, approve with OQ-N6. Answer: the average of the member's interest in the places selected for the plan. |
 | OQ-F6 | Open question | How, and with what weight, is the S5 rating combined with member preferences? | FR-05.9 | S2 and S5 teams. Answered: no combination; S5 ratings are only shown to users; requirements 8, 9 and 10 related to this were removed. |
-| OQ-F7 | Open question | On a conflict, does the validator only report or is the plan regenerated? Where does each place's visit duration come from? | FR-06.2, FR-06.8, FR-06.15 | S2 team and the owner of visit duration data. Answered: report only; members set the visit duration. |
+| OQ-F7 | Open question | On a conflict, does the validator only report or is the plan regenerated? Where does each place's visit duration come from? | FR-06.2, FR-06.8, FR-06.15 | S2 team and the owner of visit duration data. Answered: report only; members set the visit duration. Visit duration is set before generation (FR-06.19). |
 | OQ-F8 | Open question | Are trip cancellation and members removing a place from the list in scope this term? | State model; US-02, US-03 | S2 team; if out, record under Won't. Answer: trip cancellation is better to have; place removal is done by editing interests. |
-| OQ-F9 | Open question | What happens if a member does not respond in the replacement approval vote, and what is the deadline? (Ties: DE-F6) | FR-08.6 to FR-08.9 | S2 team, align with OQ-N7. Answered: a member who has not responded by the deadline is not counted as a voter; the creator sets the deadline. |
+| OQ-F9 | Open question | What happens if a member does not respond in the replacement approval vote, and what is the deadline? (Ties: DE-F6) | FR-08.6 to FR-08.9 | S2 team, align with OQ-N7. Answered: a member who has not responded by the deadline is not counted as a voter; the creator sets the deadline. Majority is counted over the members who voted. |
 | OQ-F10 | Open question | Is manual place search in US-03's exception flow owned by S1 or Facilities & Transportation? | FR-03.3 | S1 and Facilities & Transportation teams via the coach. Answered: manual place search is not needed and was removed. |
 | OQ-F12 | Open question | What information does S8 need? | FR-09.8 | S2 and S8 teams. Answered: trip information and, per confirmed stop, place, plan, attendance time and number of attendees without identity. |
-| OQ-F13 | Open question | How is a route-based place recognized, and does its duration come from S6 or from the creator? | FR-06.16, FR-06.17 | S2 and S6 teams. Answered: the creator decides. |
+| OQ-F13 | Open question | How is a route-based place recognized, and does its duration come from S6 or from the creator? | FR-06.16, FR-06.17 | S2 and S6 teams. Answered: the creator decides. To be confirmed: FR-06.17 currently uses the S6 duration. |
 | OQ-F14 | Open question | How does the review permit reach S5: does S5 ask S2 when a review is written (proposed) or does S2 send it? How long is it valid? | FR-09.4, FR-09.9 | S2 and S5 teams. Unanswered in the table (DE-F8 records that S5 asks S2). |
 | OQ-N1 | Open question | Performance and load thresholds: 10 users, 1 s, 5 s; test environment and real capacity to be set. | NFR-01.1, NFR-06.1 | Open. Reason: two five-person groups and the 8-place sample of US-06; number of runs for a small test. |
 | OQ-N2 | Open question | Review the 2 s dependency timeout, 3 s error response, 6/5 s for the model and 60 s resend. | NFR-03.1, NFR-03.2, NFR-06.2, NFR-06.3, NFR-09.1, NFR-10.1, NFR-11.1 | Open. Initial values to avoid unbounded waiting; no contract or real test yet. |
@@ -2200,3 +2229,4 @@ Four supporting entities (invitation, vote, itinerary, replacement proposal) als
 | Version | Change | Reason |
 | --- | --- | --- |
 | 1.0 | Baseline from the Phase 3 document | — |
+| 1.1 | Replacement majority counted over voters at the deadline (FR-08.7, FR-08.9, FR-08.12, AS-F5); visit duration and route selection defined (FR-06.16, FR-06.19, FR-06.20) | Remove inconsistencies in US-06 and US-08 |
