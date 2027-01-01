@@ -1,0 +1,62 @@
+name: Windows check (temporary)
+on:
+  push:
+    branches: [claude/project-thread-coe2to]
+permissions:
+  contents: read
+jobs:
+  student:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Environment and repository check
+        run: |
+          python -m venv .venv
+          .venv\Scripts\activate
+          pip install -q -r scripts/requirements.txt
+          python scripts/se.py check
+          if ($LASTEXITCODE) { exit 1 }
+          python scripts/se.py new-service s4
+          if ($LASTEXITCODE) { exit 1 }
+          git status --short
+          docker compose version
+          python scripts/se.py validate s4
+          if ($LASTEXITCODE) { exit 1 }
+      - name: First app, migrations, tests and a page with Persian text
+        run: |
+          .venv\Scripts\activate
+          pip install -q -r services/s4/requirements.txt -r services/s4/requirements-dev.txt
+          if ($LASTEXITCODE) { exit 1 }
+          cd services/s4/src
+          python manage.py startapp trails
+          (Get-Content config/settings.py -Raw).Replace('    # Your apps go here, for example "trails".', '    "trails",') | Set-Content config/settings.py
+          Set-Content trails/models.py "from django.db import models`n`n`nclass Trail(models.Model):`n    title = models.CharField(max_length=100)`n`n    def __str__(self):`n        return self.title"
+          python manage.py makemigrations
+          if ($LASTEXITCODE) { exit 1 }
+          python manage.py migrate
+          if ($LASTEXITCODE) { exit 1 }
+          cd ..
+          pytest
+          if ($LASTEXITCODE) { exit 1 }
+          cd ../..
+          $server = Start-Process python -ArgumentList "services/s4/src/manage.py","runserver","9104","--noreload" -PassThru -NoNewWindow
+          Start-Sleep 6
+          Invoke-RestMethod http://127.0.0.1:9104/health/
+          Stop-Process $server.Id -Force
+          python scripts/se.py fix s4
+          python scripts/se.py check
+          if ($LASTEXITCODE) { exit 1 }
+          python scripts/se.py validate s4
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Tests of the repository tool
+        if: always()
+        run: |
+          .venv\Scripts\activate
+          python -m unittest discover -s scripts/tests
