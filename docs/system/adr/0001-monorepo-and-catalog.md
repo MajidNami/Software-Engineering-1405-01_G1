@@ -10,7 +10,7 @@ Eleven teams build eight services, and every service depends on data and capabil
 ## Decision
 
 - All teams work in one repository. Each team has a folder in `services/` and one in `contracts/`, named after the team code rather than the team or service name.
-- Team members have write access and work on branches in this repository; forks are not used. Every change is merged through a PR approved by a teammate and by the folder's owners.
+- Teams work on branches in forks of this repository. Every change is merged through a PR reviewed by a teammate and approved by the team's coach. (Changed on 2026-12-27; the original decision was write access for every team member, without forks.)
 - `catalog/services.yaml` is the only place where services, teams, members and ports are defined. Dependent files are generated from it with `python scripts/se.py generate`, and CI blocks a merge when they are out of date.
 
 ## Consequences

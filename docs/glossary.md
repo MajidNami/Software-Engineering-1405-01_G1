@@ -18,4 +18,4 @@ Terms with the same meaning across all services. Service-specific terms belong i
 | Architecture decision record (ADR) | A short document recording an important design decision, its options and consequences |
 | Integration Day (ID) | A checkpoint where services run and are tested together (ID-1 to ID-4) |
 | Pull request (PR) | A request to merge a branch into `main`, reviewed before merging |
-| Code owner | The team whose approval is required for changes to its folder (`.github/CODEOWNERS`) |
+| Code owner | The account GitHub asks to review changes to a folder (`.github/CODEOWNERS`) |

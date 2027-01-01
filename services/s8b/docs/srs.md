@@ -1,203 +1,576 @@
 ---
-team: S8B      # filled in by the course staff
+team: s8b
 doc: srs
-version: "1.0"      # 1.0 is the Phase 3 document; every later change raises it (section 11)
+version: "1.0"
 ---
 
 # Software Requirements Specification — S8B Stories & Virtual Tours
-
-<!--
-How to fill in this file
-- Each section names the part of the Phase 3 document that moves into it. Move that content together with the fixes your coach asked for.
-- Keep every Phase 3 ID unchanged: US-01, FR-01.2, NFR-01.1, AS-01, DE-01, OQ-01. To point to another team's item, put its team code first: S4:FR-01.2, S2:N-03.
-- Keep the numbered section headings (##) and the table header rows exactly as they are; `python scripts/se.py check` and CI check them. The content can be in Persian or English.
-- The Phase 3 member list, meeting reports, contribution table and AI statement do not go into this file.
-- Writing rules for IDs, tables and diagrams: docs/guides/writing.md.
-- Comments like this one are not shown on GitHub. You can keep them or delete them.
--->
 
 ## 1. Introduction
 
 ### 1.1 Purpose
 
-<!-- Two or three sentences: which service this document specifies and who relies on it (your team, the teams that depend on your service, your coach). -->
+این سند تحلیل نیازمندی‌های سرویس S8 (روایت‌ها و گشت‌های مجازی / Stories & Virtual Tours) برای تیم S8B (تیم 314) است. این مشخصات مرز مسئولیت‌ها، داستان‌های کاربر، نیازمندی‌های عملکردی و غیرعملکردی و نیازهای بین‌سرویسی سرویس S8 را برای اعضای تیم، تیم‌های سرویس‌های وابسته (S1، S2، S4، S5، S6، S7 و سرویس‌های پایه) و مربی درس مشخص می‌کند.
 
 ### 1.2 Service boundary
 
-<!-- From Phase 3: the service boundary table. Every "We do not own" item names the owning service. Every "We provide to others" item appears in at least one user story or functional requirement. The service README has the same table; keep the two identical. -->
-
 | Part | Items |
 | --- | --- |
-| We own | |
-| We do not own (with the owning service) | |
-| We provide to others | |
+| We own | • ساختار سند صحنه‌محور روایت‌ها و سفرنامه‌ها (شامل عنوان، مبدا، مقصد و ترتیب صحنه‌ها)<br>• گراف گشت‌های ۳۶۰ درجه، پیوندهای جهت‌دار بین صحنه‌ها و نشانه‌های توضیحی<br>• کاشی‌های چندسطحی پانورامای پردازش‌شده و جانمایی پانوراماهای ناقص در فضای ذخیره اختصاصی S8<br>• خاطرات متنی و پیوند خاطرات صوتی متصل به صحنه‌ها و گشت‌ها<br>• چرخه وضعیت انتشار روایت (پیش‌نویس، در حال بازبینی، منتشر شده) و تغییرناپذیری نسخه منتشرشده<br>• خلاصه پایدار ارجاع‌ها (Reference Snapshot) ذخیره‌شده در لحظه انتشار |
+| We do not own (with the owning service) | • شناسه یکتا، نشانی و اطلاعات مکان‌ها و اقامتگاه‌ها (سرویس پایه: امکانات و حمل و نقل)<br>• مقالات روایی مکان‌ها و آثار تاریخی (سرویس پایه: دانشنامه)<br>• نقشه پایه، لایه‌های نقشه و موتور جست‌وجوی یکپارچه سامانه (سرویس S1)<br>• برنامه‌های سفر گروهی، رای‌گیری و وضعیت اجرای سفر (سرویس S2)<br>• تقویم رویدادها و برنامه‌های محلی (سرویس S3)<br>• مسیرهای پیموده‌شده واقعی، وضعیت راه و اطلاعیه هشدارها (سرویس S4)<br>• میزبانی، پردازش اولیه و پالایش عکس‌ها، پانوراماها و فایل‌های صوتی کاربران و مجوزهای نظر (سرویس S5)<br>• مسیرهای طراحی‌شده پیش از سفر و داده ارتفاعی DEM (سرویس S6)<br>• شناسنامه آثار تاریخی، حریم‌ها، نام‌های تاریخی، فهرست دوره‌ها و گنجینه اسناد/عکس‌های قدیمی (سرویس S7) |
+| We provide to others | • دریافت برنامه سفر اجراشده از S2 برای تبدیل به پیش‌نویس سفرنامه و ارسال توقف‌های انتخابی روایت به S2 برای ساخت/تکمیل برنامه سفر<br>• دریافت فایل‌های پانوراما و فایل‌های صوتی کاربران از طریق S5<br>• انتشار رخداد روایت‌های منتشرشده برای نمایه شدن در جست‌وجوی یکپارچه S1<br>• ارائه فهرست روایت‌ها، گشت‌ها و خاطرات مرتبط با هر اثر یا سند به S7 جهت نمایش در شناسنامه اثر |
 
 ### 1.3 Out of scope
 
-<!-- From Phase 3: the out-of-scope (Won't) list. What your team deliberately does not build this term, one item per line, with the reason. -->
-
-- …
+- **میزبانی و پالایش رسانه‌های خام:** دریافت مستقیم عکس، صوت یا پانورامای خام از کاربر و حذف فراداده EXIF بر عهده S5 است و در این سرویس پیاده‌سازی نمی‌شود.
+- **نگهداری داده مرجع مکان و آثار تاریخی:** ایجاد یا ویرایش اطلاعات مکان‌ها (امکانات و حمل و نقل) و شناسنامه آثار یا زمین‌مرجع کردن نقشه قدیمی (S7) خارج از دامنه S8 است.
+- **قابلیت‌های اختیاری فاز ۲ (Could):** تولید متن جایگزین (Alt-text) برای نابینایان و حالت گشت گروهی زنده با هدایت هم‌زمان راهنما در نسخه مبنای این نیمسال پیاده‌سازی نمی‌شوند.
 
 ### 1.4 Glossary
 
-<!-- From Phase 3: the glossary. Each term has one meaning throughout the document. A term that belongs to another service's data uses that service's definition and names it in "Defined by". -->
-
 | Term | Definition | Defined by |
 | --- | --- | --- |
+| روایت (Story) | سندی صحنه‌محور (شامل سفرنامه مبدأ-مقصددار یا روایت موضوعی) که دنباله‌ای از صحنه‌ها و ارجاع‌های مستند را در بر می‌گیرد. | S8 |
+| صحنه (Scene) | واحد سازنده روایت که کانون و لایه‌های نقشه، دوره تاریخی، متن/خاطره و ارجاع‌های محتوایی یک مقطع را مشخص می‌کند. | S8 |
+| گشت مجازی ۳۶۰ درجه | گرافی جهت‌دار از صحنه‌های پانورامایی کاشی‌بندی‌شده که با پیوندهای حرکتی و نشانه‌های توضیحی به هم متصل‌اند. | S8 |
+| خلاصه ارجاع (Snapshot) | داده خلاصه‌شده و پایدار از محتوای سرویس‌های مرجع که هنگام انتشار روایت ذخیره می‌شود تا در نبود منبع اصلی نمایش داده شود. | S8 |
+| مکان | نقطه یا محدوده جغرافیایی دارای شناسه یکتا و نشانی مرجع در کل سامانه. | امکانات و حمل و نقل |
+| اثر تاریخی و سند | شناسنامه اثر، دوره تاریخی یا قلم گنجینه دارای شناسه، موقعیت و وضعیت حق استفاده در سامانه میراث و تاریخ. | S7 |
+| بازبین سامانه (reviewer) | شخصی که سفرنامه‌های منتشر شده توسط کاربران را بررسی و تایید یا رد می‌کند. | S8 |
 
 ### 1.5 References
 
-<!-- The documents this specification relies on: the Phase 2 service description, the specifications of the services you depend on, and any other source you cite. -->
-
-- …
+- شرح پروژه فاز ۲ — سرویس S8 (روایت‌ها و گشت‌های مجازی)
+- سند تحلیل نیازمندی‌های سرویس (فاز ۳، تیم 314، نسخه V1.1)
+- مطالعه موردی سامانه‌های مشابه: ArcGIS StoryMaps و Kuula / Matterport
+- خلاصه گفت‌وگو با کاربران (کاربر ۱ و کاربر ۲)
 
 ## 2. Overall description
 
 ### 2.1 Background and need
 
-<!-- From Phase 3: scenario, "background and need". The place of the service in the whole system, the problem it solves and who benefits from it. -->
+این سامانه داده‌های غنی از مکان‌ها، مسیرهای طبیعت‌گردی، آثار تاریخی و اسناد قدیمی را در سرویس‌های مستقل نگهداری می‌کند؛ اما بدون ابزاری برای پیوند دادن این اجزا در قالب روایت‌های منسجم یا گشت‌های مجازی، تجربه کاربر به مشاهده داده‌های پراکنده محدود می‌ماند. سرویس S8 این نیاز را برطرف می‌کند و محتوای مرجع را به سفرنامه‌های قابل اجرا و گشت‌های ۳۶۰ درجه تبدیل می‌نماید.
+
+بر اساس شرح فاز ۲، سرویس S8 لایه روایت‌گری و گشت مجازی سامانه است که بر روی محتوای تولیدشده در سرویس‌های دیگر سوار می‌شود. مرز روشن آن با S5 در طول و ساختار روایت چندمرجعی (در برابر نظر چندخطی) و با S7 در ترکیب خلاقانه منابع مستند (در برابر نگهداری مرجع اسناد و شناسنامه‌ها) تعریف شده است. چالش اصلی این سرویس وابستگی بالا به داده‌های سایر سرویس‌هاست که با ذخیره خلاصه ارجاع‌ها در لحظه انتشار و استفاده از قراردادهای شبیه‌سازی‌شده در هفته‌های آغازین مهار می‌شود.
 
 ### 2.2 Problem domain
 
-<!-- From Phase 3: scenario, "problem domain". The roles that use the service, including other services that call it, followed by the main data, processes and limits. User stories use only the roles listed here. -->
-
 | Role | Description |
 | --- | --- |
+| نویسنده روایت | مسافری که سفرش را در S2 به پایان رسانده یا پژوهشگر/راهنمای محلی که روایت و سفرنامه می‌نویسد و برای بازبینی می‌فرستد. |
+| سازنده گشت مجازی | کاربری که با گوشی یا دوربین پانوراما گرفته و گشت مجازی ۳۶۰ درجه با پیوندهای جهت‌دار و نشانه‌های توضیحی می‌سازد. |
+| ثبت‌کننده خاطره | ساکن محلی یا مسافر که خاطره متنی یا صوتی خود را به یک صحنه یا گشت مجازی اضافه می‌کند. |
+| خواننده روایت / بازدیدکننده گشت مجازی | کاربری که روایت‌ها و گشت‌های منتشرشده را مشاهده، سفرنامه‌ها را بر اساس مبدأ و مقصد فیلتر و توقف‌ها را به برنامه سفر اضافه می‌کند. |
+| بازبین محتوا (reviewer) | شخصی که روایت‌ها و سفرنامه‌های ارسال‌شده برای بازبینی را بررسی و تایید یا رد می‌کند. |
+| سرویس‌های بیرونی تعامل‌گر | سرویس‌های S1، S2، S4، S5، S6، S7 و سرویس‌های پایه (امکانات و حمل و نقل، دانشنامه) که داده‌ها یا رخدادهای مرجع را تامین یا دریافت می‌کنند. |
+
+- **داده‌ها و فرآیندهای اصلی:** تولید پیش‌نویس روایت (دستی یا از برنامه سفر S2)، تنظیم صحنه‌های نقشه‌محور و «دیروز و امروز»، پردازش پس‌زمینه پانوراما به کاشی‌های چندسطحی، ثبت خاطره متنی/صوتی، بازبینی و انتشار تغییرناپذیر همراه با ذخیره خلاصه ارجاع‌ها.
+- **محدودیت‌ها:** عدم نگهداری مستقیم فایل خام رسانه کاربران (عبور الزامی از S5)، عدم ویرایش نسخه منتشرشده و رعایت بودجه کارایی باز شدن صحنه نخست زیر ۳ ثانیه روی اینترنت همراه.
 
 ### 2.3 Operational scenario
 
-<!-- From Phase 3: scenario, "operational scenario". One real situation told as a short narrative: who the user is, what they want, what they do and what the result is. It shows at least one moment where the service gets data from, or gives data to, another service. Every important step appears in at least one user story. -->
+مسافری که سفر سه‌روزه خود از تهران به کاشان را به پایان رسانده است، وارد سرویس S8 می‌شود و یک سفرنامه جدید با مبدأ «تهران» و مقصد «کاشان» ایجاد می‌کند. او با انتخاب گزینه وارد کردن برنامه سفر، توقف‌های تاییدشده سفرش را از سرویس S2 دریافت می‌کند تا به عنوان صحنه‌های اولیه پیش‌نویس سفرنامه ساخته شوند. در صحنه مربوط به خانه طباطبایی‌ها، نقشه را روی لایه آثار S1 و دوره قاجار در S7 تنظیم می‌کند، یک صحنه «دیروز و امروز» با عکس قدیمی زمین‌مرجع‌شده در S7 می‌سازد و فایل پانورامای گرفته‌شده با گوشی را از طریق S5 به گشت ۳۶۰ درجه متصل می‌کند تا در صف پس‌زمینه به کاشی‌های چندسطحی تبدیل شود. پس از تکمیل خاطره صوتی و ارسال برای بازبینی، بازبین روایت را تایید می‌کند؛ S8 خلاصه تمامی ارجاع‌ها را ذخیره کرده، روایت را در حالت «منتشر شده» و تغییرناپذیر قرار می‌دهد و رخداد انتشار را به S1 و S7 می‌فرستد. چند روز بعد، کاربری دیگر سفرنامه‌های «تهران به کاشان» را جست‌وجو می‌کند، روایت را حتی در زمان کندی موقت S7 بدون خطا می‌بیند و با یک کلیک توقف‌های آن را به برنامه سفر جدید خود در S2 اضافه می‌کند.
 
 ### 2.4 Requirement sources
 
-<!-- From Phase 3: information gathering. One row for the Phase 2 description, each case study and each interview. Name interviewees only as "User 1", "User 2". The Source field of each user story refers to a row of this table. -->
-
 | Source | Type | Summary | Needs found |
 | --- | --- | --- | --- |
+| شرح فاز ۲ | Phase 2 description | تعریف لایه روایت‌گری و گشت مجازی S8، مرز با S5 و S7، بودجه کارایی صحنه اول و چرخه انتشار تغییرناپذیر | تبدیل برنامه سفر به پیش‌نویس، انتشار با خلاصه ارجاع، عبور رسانه از S5، اعلان تغییر مرجع |
+| ArcGIS StoryMaps | Case study | تغییر خودکار کانون و لایه‌های نقشه هم‌گام با پیمایش متن و ارجاع ساختاریافته به داده‌های مکانی؛ پرهیز از وابستگی کامل نمایش به زنده بودن لحظه‌ای منبع بیرونی | نمایش روایت با خلاصه ذخیره‌شده در نبود سرویس بیرونی و همگام‌سازی نقشه با صحنه |
+| Kuula / Matterport | Case study | کاشی‌بندی چندسطحی تصاویر پانوراما و اتصال صحنه‌ها با پیوندهای جهت‌دار و نقاط توضیحی؛ پرهیز از نادیده گرفتن پانوراماهای ناقص گوشی | کاشی‌بندی چندسطحی، پیوندهای جهت‌دار و پشتیبانی از پانورامای ناقص با فراداده زاویه |
+| کاربر ۱ | Interview | مسافر سفرهای بین شهری؛ نیاز به تبدیل مستقیم برنامه سفر اجراشده به پیش‌نویس سفرنامه و انتقال یک‌باره توقف‌های یک سفرنامه به برنامه سفر جدید | ساخت پیش‌نویس از برنامه سفر S2، فیلتر مبدأ/مقصد و ارسال توقف‌ها به S2 |
+| کاربر ۲ | Interview | کاربر عادی سامانه‌های مشابه؛ کندی باز شدن پانوراما در اینترنت همراه و نیاز به مقایسه «دیروز و امروز» با نقشه دوره تاریخی | بارگذاری سریع صحنه اول روی اینترنت همراه، مقایسه دیروز و امروز با عکس قدیمی زمین‌مرجع |
 
 ## 3. User stories
 
-<!--
-From Phase 3: user stories. At least 8 stories that cover the three main work areas of the Phase 2 description and at least two roles. Copy the block below for each story.
-- Goal: "As a <role>, I want <action> so that <benefit>". Split a story that joins two actions with "and".
-- Flows: number the main steps. Number each exception flow after the step it leaves, such as 2a.
-- Acceptance criteria: at least two, in Given-When-Then form. At least one covers an abnormal case, and every exception flow has one.
-- Priority: Must, Should or Could. Source: a row of section 2.4.
--->
-
-### US-01: Title
+### US-01: ساخت پیش‌نویس سفرنامه از برنامه سفر اجراشده
 
 | Field | Value |
 | --- | --- |
-| Actor | |
-| Goal | As a …, I want … so that … |
-| Priority | |
-| Dependencies | |
-| Source | |
+| Actor | نویسنده روایت (مسافری که سفرش را در S2 به پایان رسانده است) |
+| Goal | به عنوان نویسنده روایت، می‌خواهم برنامه سفر اجراشده خود را از S2 به پیش‌نویس سفرنامه تبدیل کنم تا بدون وارد کردن دستی تمام توقف‌ها، روایت سفرم را بنویسم. |
+| Priority | Must |
+| Dependencies | سرویس S2 |
+| Source | شرح فاز ۲، کاربر ۱ |
 
 **Main flow**
 
-1. …
+1. کاربر ساخت سفرنامه جدید با مبدأ و مقصد را آغاز می‌کند.
+2. کاربر گزینه «دریافت از برنامه سفر اجراشده» را انتخاب می‌کند.
+3. سرویس S8 فهرست توقف‌های تاییدشده را از S2 دریافت و به ترتیب به صحنه‌های پیش‌نویس تبدیل می‌کند.
 
 **Exception flows**
 
-- 2a. …
+- 3a. اگر سرویس S2 پاسخ ندهد یا برنامه اجراشده‌ای یافت نشود، سرویس پیام خطای "خطا در دریافت برنامه سفر: سرویس برنامه‌ریز سفر موقتاً در دسترس نیست" نمایش می‌دهد و پیش‌نویس خالی را برای افزودن دستی صحنه در اختیار کاربر می‌گذارد.
 
 **Acceptance criteria**
 
-1. Given …, when …, then …
+1. با فرض وجود یک برنامه سفر اجراشده معتبر در S2، وقتی کاربر گزینه وارد کردن برنامه را انتخاب می‌کند، آنگاه صحنه‌های پیش‌نویس سفرنامه به ترتیب توقف‌ها ایجاد و ذخیره می‌شوند.
+2. با فرض در دسترس نبودن سرویس S2، وقتی کاربر درخواست وارد کردن برنامه را ثبت می‌کند، آنگاه پیام عدم دسترسی موقت به S2 نمایش داده می‌شود و کاربر می‌تواند بدون توقف صحنه‌ها را دستی اضافه کند (مسیر 3a).
+
+### US-02: تنظیم صحنه نقشه‌محور و صحنه «دیروز و امروز»
+
+| Field | Value |
+| --- | --- |
+| Actor | نویسنده روایت (پژوهشگر یا راهنمای محلی) |
+| Goal | به عنوان نویسنده روایت، می‌خواهم برای هر صحنه مقایسه «دیروز و امروز» را ثبت کنم تا خواننده تحول مکان را در متن و نقشه ببیند. |
+| Priority | Could |
+| Dependencies | سرویس S1، سرویس S7 |
+| Source | شرح فاز ۲، کاربر ۲ |
+
+**Main flow**
+
+1. کاربر یک صحنه از پیش‌نویس را برای ویرایش باز می‌کند.
+2. کاربر مختصات کانون نقشه، لایه‌های فعال (از S1) و دوره تاریخی (از S7) را انتخاب می‌کند.
+3. در صورت انتخاب قالب «دیروز و امروز»، کاربر عکس قدیمی ثبت‌شده در S7 را با نمای امروز جفت می‌کند.
+
+**Exception flows**
+
+- 3a. اگر عکس قدیمی انتخاب‌شده در S7 فاقد مختصات یا زاویه دید تاییدشده باشد، سرویس از ثبت صحنه «دیروز و امروز» جلوگیری کرده و هشدار می‌دهد.
+
+**Acceptance criteria**
+
+1. با فرض معتبر بودن لایه S1 و دوره تاریخی S7، وقتی کاربر تنظیمات صحنه را ذخیره می‌کند، آنگاه کانون نقشه، لایه‌ها و دوره تاریخی در صحنه ثبت می‌شوند.
+2. با فرض اینکه عکس قدیمی انتخاب‌شده در S7 فاقد داده مکان و زاویه تاییدشده باشد، وقتی کاربر ثبت صحنه «دیروز و امروز» را می‌زند، آنگاه خطای اعتبارسنجی نمایش داده می‌شود و صحنه ناقص ذخیره نمی‌شود (مسیر 3a).
+
+### US-03: ساخت گشت مجازی ۳۶۰ درجه و پردازش کاشی‌های پانوراما
+
+| Field | Value |
+| --- | --- |
+| Actor | سازنده گشت مجازی (کاربری که با گوشی یا دوربین پانوراما گرفته است) |
+| Goal | به عنوان سازنده گشت، می‌خواهم پانوراماها را به کاشی‌های چندسطحی تبدیل کنم و با پیوندهای جهت‌دار و نشانه‌های توضیحی به هم وصل کنم تا بازدیدکننده در محیط ۳۶۰ درجه حرکت کند. |
+| Priority | Must |
+| Dependencies | سرویس S5، سرویس S7 |
+| Source | Kuula / Matterport، شرح فاز ۲، کاربر ۲ |
+
+**Main flow**
+
+1. کاربر فایل پانورامای بارگذاری‌شده در S5 را به صحنه گشت متصل می‌کند.
+2. سرویس در صف پس‌زمینه تصویر را به کاشی‌های چندسطحی تبدیل و برای پانوراماهای ناقص بازه زاویه را از فراداده استخراج می‌کند.
+3. کاربر پیوندهای جهت‌دار بین صحنه‌ها و نشانه‌های توضیحی متصل به شناسنامه‌ها/اسناد S7 را ثبت می‌کند.
+
+**Exception flows**
+
+- 2a. اگر پردازش تصویر به دلیل خرابی فایل با شکست مواجه شود، کار به صف خطا منتقل شده و وضعیت ناموفق به کاربر نمایش داده می‌شود.
+
+**Acceptance criteria**
+
+1. با فرض معتبر بودن فایل پانورامای دریافتی از S5، وقتی پردازش پس‌زمینه تکمیل می‌شود، آنگاه کاشی‌های چندسطحی در فضای ذخیره S8 تولید شده و صحنه آماده نمایش می‌شود.
+2. با فرض خراب بودن فایل پانوراما، وقتی صف پردازش آن را بررسی می‌کند، آنگاه وضعیت پردازش به «ناموفق» تغییر کرده و پیام خطا به کاربر اعلام می‌شود (مسیر 2a).
+
+### US-04: ثبت خاطره متنی یا صوتی متصل به صحنه یا گشت
+
+| Field | Value |
+| --- | --- |
+| Actor | ثبت‌کننده خاطره (ساکن محلی یا مسافر) |
+| Goal | به عنوان کاربر، می‌خواهم خاطره متنی یا صوتی خود را به یک صحنه یا گشت مجازی اضافه کنم تا روایت‌های شفاهی و تجربه محلی در کنار مکان حفظ شود. |
+| Priority | Must |
+| Dependencies | سرویس S5 |
+| Source | شرح فاز ۲ |
+
+**Main flow**
+
+1. کاربر صحنه یا گشت مورد نظر را انتخاب می‌کند.
+2. کاربر متن خاطره را وارد می‌کند یا شناسه فایل صوتی بارگذاری‌شده در S5 را پیوست می‌نماید.
+3. سرویس خاطره را اعتبارسنجی و به صحنه/گشت متصل می‌کند.
+
+**Exception flows**
+
+- 2a. اگر فایل صوتی در S5 تایید نشده یا نامعتبر باشد، ثبت خاطره صوتی رد می‌شود.
+
+**Acceptance criteria**
+
+1. با فرض وجود صحنه معتبر و متن غیرخالی یا فایل صوتی تاییدشده در S5، وقتی کاربر خاطره را ثبت می‌کند، آنگاه خاطره با شناسه یکتا به صحنه متصل می‌شود.
+2. با فرض نامعتبر بودن شناسه فایل صوتی در S5، وقتی کاربر درخواست ثبت خاطره می‌دهد، آنگاه درخواست رد شده و پیام خطای اعتبارسنجی فایل صوتی نمایش داده می‌شود (مسیر 2a).
+
+### US-05: بازبینی و انتشار تغییرناپذیر روایت همراه با ذخیره خلاصه ارجاع‌ها
+
+| Field | Value |
+| --- | --- |
+| Actor | نویسنده روایت و بازبین محتوا |
+| Goal | به عنوان نویسنده، می‌خواهم روایت خود را پس از تایید بازبین منتشر کنم تا برای عموم قابل مشاهده باشد و در برابر تغییر یا خرابی منابع بیرونی مصون بماند. |
+| Priority | Should |
+| Dependencies | سرویس S1، سرویس S7 |
+| Source | شرح فاز ۲ |
+
+**Main flow**
+
+1. نویسنده پیش‌نویس تکمیل‌شده را به وضعیت «در حال بازبینی» می‌فرستد.
+2. بازبین محتوا را بررسی و تایید می‌کند.
+3. سرویس خلاصه تمامی ارجاع‌های خارجی را ذخیره می‌کند، روایت را در وضعیت «منتشر شده» و تغییرناپذیر قفل می‌کند و رخداد انتشار را به S1 و S7 می‌فرستد.
+
+**Exception flows**
+
+- 2a. اگر بازبین روایت را رد کند، روایت با ذکر دلیل به وضعیت «پیش‌نویس» بازمی‌گردد و منتشر نمی‌شود.
+
+**Acceptance criteria**
+
+1. با فرض تایید روایت توسط بازبین، وقتی عملیات انتشار اجرا می‌شود، آنگاه وضعیت روایت «منتشر شده» می‌شود، خلاصه ارجاع‌ها ذخیره می‌گردد و هرگونه درخواست ویرایش مستقیم روی آن نسخه رد می‌شود.
+2. با فرض رد روایت توسط بازبین همراه با دلیل، وقتی نتیجه بازبینی ثبت می‌شود، آنگاه وضعیت روایت به «پیش‌نویس» برمی‌گردد و دلیل رد برای نویسنده قابل مشاهده است (مسیر 2a).
+
+### US-06: مشاهده سریع روایت منتشرشده حتی در زمان قطعی سرویس‌های دیگر
+
+| Field | Value |
+| --- | --- |
+| Actor | خواننده روایت / بازدیدکننده گشت مجازی |
+| Goal | به عنوان خواننده، می‌خواهم صحنه نخست و ادامه روایت را روی اینترنت همراه سریع ببینم و حتی در صورت قطعی سرویس‌های ارجاع‌دهنده، محتوای روایت بدون خرابی نمایش داده شود. |
+| Priority | Must |
+| Dependencies | سرویس‌های S1، S4، S6، S7 |
+| Source | ArcGIS StoryMaps، شرح فاز ۲، کاربر ۲ |
+
+**Main flow**
+
+1. خواننده یک روایت یا گشت منتشرشده را باز می‌کند.
+2. سرویس صحنه اول را با راهبرد بارگذاری بهینه و کاشی‌های چندسطحی ارائه می‌دهد.
+3. اگر سرویسی مانند S7 یا S4 پاسخ ندهد، سرویس از خلاصه ذخیره‌شده زمان انتشار استفاده می‌کند.
+
+**Exception flows**
+
+- 1a. اگر روایت هنوز منتشر نشده یا شناسه آن نامعتبر باشد، دسترسی مسدود و پیام عدم وجود نمایش داده می‌شود.
+
+**Acceptance criteria**
+
+1. با فرض منتشر بودن روایت و عدم پاسخ‌گویی سرویس S7، وقتی خواننده روایت را باز می‌کند، آنگاه اطلاعات ارجاع‌شده از خلاصه ذخیره‌شده نمایش داده می‌شود و صفحه بدون خطا بارگذاری می‌گردد.
+2. با فرض اینکه وضعیت روایت «پیش‌نویس» باشد و کاربر غیرمالک درخواست مشاهده بدهد، آنگاه خطای عدم دسترسی برگردانده می‌شود (مسیر 1a).
+
+### US-07: اطلاع‌رسانی به نویسنده هنگام تغییر یا حذف محتوای ارجاع‌شده
+
+| Field | Value |
+| --- | --- |
+| Actor | نویسنده روایت منتشرشده |
+| Goal | به عنوان نویسنده، می‌خواهم در صورت تغییر یا حذف شدن اثر، مسیر یا سندی که در روایتم ارجاع داده‌ام باخبر شوم تا در صورت نیاز نسخه جدیدی از روایت بسازم. |
+| Priority | Should |
+| Dependencies | سرویس‌های S1، S4، S6، S7 |
+| Source | شرح فاز ۲ |
+
+**Main flow**
+
+1. سرویس S8 رخداد تغییر یا حذف یک شناسه محتوا را از سرویس‌های S1، S4، S6 یا S7 دریافت می‌کند.
+2. سرویس روایت‌های منتشرشده‌ای را که به آن شناسه ارجاع داده‌اند شناسایی می‌کند.
+3. سرویس اعلان تغییر/حذف را برای نویسندگان مرتبط ثبت می‌کند بدون آنکه نسخه منتشرشده فعلی را تغییر دهد.
+
+**Exception flows**
+
+- 1a. اگر رخداد تکراری با شناسه رویداد یکسان دریافت شود، پردازش نادیده گرفته می‌شود تا اعلان تکراری ایجاد نشود.
+
+**Acceptance criteria**
+
+1. با فرض وجود روایت منتشرشده دارای ارجاع به یک اثر در S7، وقتی رخداد تغییر وضعیت آن اثر دریافت می‌شود، آنگاه یک اعلان برای نویسنده روایت ثبت می‌گردد.
+2. با فرض ارسال مجدد همان رخداد با شناسه یکتا، وقتی سرویس پیام را پردازش می‌کند، آنگاه اعلان تکراری جدیدی برای نویسنده ثبت نمی‌شود (مسیر 1a).
+
+### US-08: فیلتر سفرنامه بر اساس مبدأ و مقصد و تبدیل توقف‌ها به برنامه سفر
+
+| Field | Value |
+| --- | --- |
+| Actor | خواننده روایت (مسافری که قصد طراحی سفر دارد) |
+| Goal | به عنوان خواننده، می‌خواهم سفرنامه‌ها را بر اساس مبدأ و مقصد فیلتر کنم و توقف‌های روایت را با یک کلیک به برنامه سفرم در S2 بفرستم تا همان مسیر را سفر کنم. |
+| Priority | Should |
+| Dependencies | سرویس S2 |
+| Source | شرح فاز ۲، کاربر ۱ |
+
+**Main flow**
+
+1. کاربر مبدأ و مقصد مورد نظر را در فهرست سفرنامه‌های منتشرشده وارد می‌کند.
+2. سرویس سفرنامه‌های منطبق را نمایش می‌دهد و کاربر پس از مطالعه، دکمه «افزودن توقف‌ها به برنامه سفر» را می‌زند.
+3. سرویس فهرست توقف‌های مکان‌دار روایت را به سرویس S2 ارسال می‌کند.
+
+**Exception flows**
+
+- 3a. اگر S2 پاسخ ندهد، خطای موقت اعلام می‌شود و انتخاب‌های کاربر حفظ می‌گردد.
+
+**Acceptance criteria**
+
+1. با فرض وجود دو سفرنامه منتشرشده با مبدأ «تهران» و مقصد «کاشان»، وقتی کاربر این فیلتر را اعمال می‌کند، آنگاه هر دو سفرنامه در نتیجه نمایش داده می‌شوند.
+2. با فرض عدم پاسخ‌گویی S2 هنگام ارسال توقف‌ها، وقتی کاربر دکمه تبدیل به برنامه سفر را می‌زند، آنگاه پیام خطای ارتباط با S2 نمایش داده می‌شود و لیست توقف‌های انتخابی کاربر از بین نمی‌رود (مسیر 3a).
 
 ## 4. State model
 
-<!-- From Phase 3: the state model. Name the main entity of the service, then list every transition. The list of states is closed: every outcome, including failure and cancellation, has a name, and every state can be reached. Every row is covered by at least one functional requirement. A Mermaid state diagram may follow the table (docs/guides/writing.md). -->
-
-Main entity: …
+Main entity: روایت / گشت مجازی
 
 | Current state | Trigger | Next state | Requirement |
 | --- | --- | --- | --- |
+| آغاز | کاربر روایت، سفرنامه یا گشت مجازی جدیدی ایجاد می‌کند | پیش‌نویس | FR-08.1.1 |
+| پیش‌نویس | کاربر صحنه‌ها، پیوندها یا خاطرات را ویرایش یا ذخیره می‌کند | پیش‌نویس | FR-08.1.2 |
+| پیش‌نویس | کاربر درخواست ارسال برای بازبینی ثبت می‌کند | در حال بازبینی | FR-08.1.3 |
+| در حال بازبینی | بازبین روایت یا گشت را تایید می‌کند | منتشر شده | FR-08.1.4 |
+| در حال بازبینی | بازبین روایت یا گشت را با ذکر دلیل رد می‌کند | پیش‌نویس | FR-08.1.5 |
+| منتشر شده | نویسنده نسخه جدیدی برای به‌روزرسانی ایجاد می‌کند | پیش‌نویس (نسخه جدید) | FR-08.1.6 |
 
 ## 5. Functional requirements
 
-<!--
-From Phase 3: functional requirements. Copy the block below for each requirement and number it after the story it comes from: FR-01.1 and FR-01.2 come from US-01.
-- Description: one sentence with SHALL or SHALL NOT, in one of the four EARS patterns: "The service SHALL …", "WHEN …, the service SHALL …", "WHILE …, the service SHALL …", "IF …, THEN the service SHALL …".
-- One behavior per requirement. Words such as fast, appropriate or user-friendly cannot be tested; do not use them.
-- Verification: Test, Demonstration, Inspection or Analysis.
--->
-
-### FR-01.1: Title
+### FR-08.1.1: ایجاد پیش‌نویس روایت یا گشت
 
 | Field | Value |
 | --- | --- |
-| Description | |
-| Trigger | |
-| Preconditions | |
-| Postconditions | |
-| Inputs | |
-| Outputs | |
-| Priority | |
-| Verification | |
-| Related story | |
+| Description | وقتی کاربر درخواست ایجاد یک روایت، سفرنامه یا گشت مجازی با عنوان معتبر ثبت می‌کند، سرویس باید سندی جدید در وضعیت «پیش‌نویس» با شناسه یکتا ایجاد کند. |
+| Trigger | ثبت درخواست ایجاد |
+| Preconditions | احراز هویت کاربر |
+| Postconditions | سند در وضعیت پیش‌نویس ذخیره می‌شود |
+| Inputs | عنوان، نوع، مبدأ/مقصد اختیاری |
+| Outputs | شناسه سند |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-01, US-03 |
+
+### FR-08.1.2: مدیریت صحنه‌ها در وضعیت پیش‌نویس
+
+| Field | Value |
+| --- | --- |
+| Description | تا زمانی که سند در وضعیت «پیش‌نویس» قرار دارد، سرویس باید افزودن، ویرایش و حذف صحنه‌ها و پیوندهای جهت‌دار را مجاز بداند. |
+| Trigger | درخواست ویرایش صحنه |
+| Preconditions | مالکیت کاربر و وضعیت پیش‌نویس |
+| Postconditions | تغییرات صحنه ذخیره می‌شود |
+| Inputs | شناسه سند و داده‌های صحنه |
+| Outputs | سند به‌روزشده |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-02, US-03 |
+
+### FR-08.1.3: ارسال روایت به صف بازبینی
+
+| Field | Value |
+| --- | --- |
+| Description | وقتی نویسنده درخواست انتشار یک پیش‌نویس دارای حداقل یک صحنه معتبر را ثبت می‌کند، سرویس باید وضعیت سند را به «در حال بازبینی» تغییر دهد. |
+| Trigger | درخواست انتشار |
+| Preconditions | وجود حداقل یک صحنه معتبر |
+| Postconditions | قرارگیری در صف بازبینی |
+| Inputs | شناسه سند |
+| Outputs | وضعیت جدید |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-05 |
+
+### FR-08.1.4: انتشار و ذخیره خلاصه ارجاع‌ها
+
+| Field | Value |
+| --- | --- |
+| Description | وقتی بازبین یک روایت در حال بازبینی را تایید می‌کند، سرویس باید خلاصه ارجاع‌های خارجی را ذخیره کند، وضعیت را به «منتشر شده» تغییر دهد و رخداد انتشار را به S1 و S7 ارسال کند. |
+| Trigger | تایید بازبین |
+| Preconditions | وضعیت «در حال بازبینی» |
+| Postconditions | انتشار نسخه و ارسال رخداد |
+| Inputs | شناسه سند |
+| Outputs | تایید انتشار |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-05 |
+
+### FR-08.1.5: رد بازبینی و بازگشت به پیش‌نویس
+
+| Field | Value |
+| --- | --- |
+| Description | وقتی بازبین درخواست انتشار را رد می‌کند، سرویس باید وضعیت سند را همراه با دلیل رد به «پیش‌نویس» بازگرداند. |
+| Trigger | رد توسط بازبین |
+| Preconditions | وضعیت «در حال بازبینی» |
+| Postconditions | بازگشت به پیش‌نویس |
+| Inputs | شناسه سند و دلیل رد |
+| Outputs | وضعیت پیش‌نویس |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-05 |
+
+### FR-08.1.6: تغییرناپذیری نسخه منتشرشده
+
+| Field | Value |
+| --- | --- |
+| Description | تا زمانی که نسخه‌ای در وضعیت «منتشر شده» قرار دارد، سرویس نباید اجازه ویرایش یا حذف محتوای آن را به هیچ کاربری بدهد. |
+| Trigger | درخواست ویرایش نسخه منتشرشده |
+| Preconditions | وضعیت «منتشر شده» |
+| Postconditions | عدم تغییر داده |
+| Inputs | شناسه نسخه |
+| Outputs | خطای عدم مجاز بودن |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-05 |
+
+### FR-08.2.1: وارد کردن برنامه سفر اجراشده از S2
+
+| Field | Value |
+| --- | --- |
+| Description | وقتی کاربر درخواست ساخت سفرنامه از برنامه سفر اجراشده در S2 را می‌دهد، سرویس باید توقف‌های تاییدشده را دریافت و به صحنه‌های پیش‌نویس تبدیل کند. |
+| Trigger | انتخاب وارد کردن از S2 |
+| Preconditions | وجود برنامه اجراشده در S2 |
+| Postconditions | ایجاد صحنه‌های مرتب |
+| Inputs | شناسه برنامه سفر |
+| Outputs | پیش‌نویس سفرنامه |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-01 |
+
+### FR-08.3.1: تولید کاشی‌های چندسطحی پانوراما
+
+| Field | Value |
+| --- | --- |
+| Description | وقتی یک فایل پانوراما برای گشت مجازی ثبت می‌شود، سرویس باید در صف پس‌زمینه آن را به کاشی‌های چندسطحی تبدیل و در فضای ذخیره S8 نگهداری کند. |
+| Trigger | اتصال فایل پانوراما |
+| Preconditions | فایل معتبر دریافتی از S5 |
+| Postconditions | آماده‌سازی کاشی‌ها |
+| Inputs | شناسه فایل S5 |
+| Outputs | نشانی کاشی‌ها |
+| Priority | ضروری (Must) |
+| Verification | آزمون (Test) |
+| Related story | US-03 |
+
+### FR-08.3.2: جانمایی پانورامای ناقص بر پایه فراداده
+
+| Field | Value |
+| --- | --- |
+| Description | وقتی فایل پانورامای غیر ۳۶۰ درجه دارای فراداده زاویه ثبت می‌شود، سرویس باید محدوده گردش نمایشگر را بر پایه فراداده فایل تنظیم کند. |
+| Trigger | پردازش پانورامای ناقص |
+| Preconditions | وجود فراداده زاویه |
+| Postconditions | ثبت بازه زاویه معتبر |
+| Inputs | فراداده فایل |
+| Outputs | پیکربندی صحنه ۳۶۰ |
+| Priority | مهم (Should) |
+| Verification | آزمون (Test) |
+| Related story | US-03 |
+
+### FR-08.3.3: ثبت خاطره متنی یا صوتی
+
+| Field | Value |
+| --- | --- |
+| Description | وقتی کاربر خاطره متنی یا شناسه فایل صوتی تاییدشده در S5 را برای یک صحنه ثبت می‌کند، سرویس باید آن را به صحنه پیوند دهد. |
+| Trigger | ثبت خاطره |
+| Preconditions | اعتبار متن یا شناسه S5 |
+| Postconditions | ذخیره خاطره در صحنه |
+| Inputs | شناسه صحنه، متن/شناسه صوت |
+| Outputs | شناسه خاطره |
+| Priority | مهم (Should) |
+| Verification | آزمون (Test) |
+| Related story | US-04 |
+
+### FR-08.4.1: اعلان تغییر یا حذف محتوای ارجاع‌شده
+
+| Field | Value |
+| --- | --- |
+| Description | اگر رخداد تغییر یا حذف محتوایی از سرویس‌های مرجع دریافت شود که در روایتی منتشرشده ارجاع دارد، آنگاه سرویس باید اعلانی برای نویسنده آن روایت ثبت کند. |
+| Trigger | دریافت رخداد تغییر/حذف |
+| Preconditions | وجود ارجاع در روایت منتشرشده |
+| Postconditions | ثبت اعلان نویسنده |
+| Inputs | شناسه منبع و نوع تغییر |
+| Outputs | اعلان جدید |
+| Priority | مهم (Should) |
+| Verification | آزمون (Test) |
+| Related story | US-07 |
+
+### FR-08.5.1: ارزیابی راهبردهای بارگذاری صحنه اول (R&D)
+
+| Field | Value |
+| --- | --- |
+| Description | سرویس باید دو راهبرد بارگذاری صحنه اول (پیش‌بارگذاری کاشی‌های پایه در برابر بارگذاری برحسب تقاضا) را روی ۳۰ روایت نمونه مقایسه و میانگین و صدک ۹۵ زمان بارگذاری را ثبت کند. |
+| Trigger | اجرای سناریوی آزمون R&D |
+| Preconditions | آماده بودن ۳۰ روایت نمونه |
+| Postconditions | ثبت گزارش مقایسه |
+| Inputs | دو راهبرد بارگذاری |
+| Outputs | شاخص‌های زمانی |
+| Priority | ضروری (Must) |
+| Verification | آزمایش و تحلیل (Analysis) |
+| Related story | US-06 |
 
 ## 6. Non-functional requirements
 
-<!--
-From Phase 3: non-functional requirements, including constraints. Copy the block below for each requirement.
-- Type: a quality characteristic such as Performance, Reliability, Security or Usability, or Constraint.
-- Fit criterion: the condition that shows the requirement is met. For a quality it is usually a number, chosen for the real size of this course's system.
-- The set includes at least: the behavior when a service you depend on is slow or unavailable, who may access which data and actions, how long personal data is kept (if the service keeps any), and the R&D question of the service as a measurable requirement.
--->
-
-### NFR-01.1: Title
+### NFR-08.1: کارایی (Performance)
 
 | Field | Value |
 | --- | --- |
-| Type | |
-| Description | |
-| Fit criterion | |
-| Verification | |
-| Rationale | |
-| Priority | |
-| Related story or source | |
+| Type | کارایی (Performance) |
+| Description | در شرایط شبیه‌سازی اینترنت همراه (پهنای باند 4G محدود) و همزمانی ۲۰ کاربر، صحنه نخست هر روایت یا گشت باید در کمتر از ۳ ثانیه برای دست‌کم ۹۵ درصد درخواست‌ها بارگذاری شود. |
+| Fit criterion | P95 < 3s در آزمون بار |
+| Verification | آزمون (Test) |
+| Rationale | تحقق بودجه کارایی فاز ۲ (DE-08.1) |
+| Priority | ضروری (Must) |
+| Related story or source | US-06 |
+
+### NFR-08.2: تاب‌آوری (Resilience)
+
+| Field | Value |
+| --- | --- |
+| Type | تاب‌آوری (Resilience) |
+| Description | اگر هر یک از سرویس‌های S1، S2، S4، S5، S6 یا S7 در کمتر از ۲ ثانیه پاسخ ندهد یا خطا برگرداند، آنگاه سرویس باید روایت منتشرشده را با خلاصه ارجاع ذخیره‌شده نمایش دهد. |
+| Fit criterion | عدم بروز خطای ۵۰۰ در آزمون قطع سرویس وابسته |
+| Verification | آزمون (Test) |
+| Rationale | پایداری نمایش روایت‌ها |
+| Priority | ضروری (Must) |
+| Related story or source | US-06 |
+
+### NFR-08.3: قابلیت اطمینان (Reliability)
+
+| Field | Value |
+| --- | --- |
+| Type | قابلیت اطمینان (Reliability) |
+| Description | سرویس باید پردازش رخدادهای تغییر و حذف دریافتی از سایر سرویس‌ها را به ازای شناسه یکتای رخداد به صورت تکراری‌ناپذیر (Idempotent) انجام دهد. |
+| Fit criterion | ارسال ۱۰ باره یک رخداد تنها یک اعلان تولید کند |
+| Verification | آزمون (Test) |
+| Rationale | جلوگیری از فساد داده در رخداد تکراری |
+| Priority | ضروری (Must) |
+| Related story or source | US-07 |
+
+### NFR-08.4: امنیت و کنترل دسترسی
+
+| Field | Value |
+| --- | --- |
+| Type | امنیت و کنترل دسترسی (Security) |
+| Description | سرویس باید دسترسی ویرایش و ارسال برای بازبینی هر پیش‌نویس را تنها به کاربر سازنده آن محدود کند و دسترسی بازبینی را فقط به نقش بازبین بدهد. |
+| Fit criterion | رد ۱۰۰٪ درخواست‌های غیرمجاز با کد 403 |
+| Verification | آزمون و بازرسی (Test / Inspection) |
+| Rationale | حفاظت از محتوای کاربران |
+| Priority | ضروری (Must) |
+| Related story or source | US-01, US-05 |
+
+### NFR-08.5: محدودیت معماری (Constraint)
+
+| Field | Value |
+| --- | --- |
+| Type | محدودیت معماری (Constraint) |
+| Description | سرویس نباید هیچ فایل خام تصویری یا صوتی را مستقیماً از کاربر دریافت کند و باید تمامی رسانه‌های ورودی را صرفاً از طریق شناسه تاییدشده S5 بپذیرد. |
+| Fit criterion | نبود endpoint آپلود خام در کد سرویس |
+| Verification | بازرسی کد (Inspection) |
+| Rationale | رعایت مرز مالکیت رسانه با S5 |
+| Priority | ضروری (Must) |
+| Related story or source | شرح فاز ۲ |
 
 ## 7. Cross-service needs
 
-<!--
-From Phase 3: the cross-service needs table, with one new first column for the need ID (N-01, N-02, …). An ID is unique in this file and is never reused.
-- Provider: the service or team code from catalog/services.yaml, such as S5 or C1.
-- When needed: at request time, or on every change in the provider.
-- Behavior when unavailable: stop and inform the user (fail-closed), or continue with less data (graceful degradation), and how.
-- In Phase 2 description: Yes, or New need.
-Other teams refer to a row as <your code>:N-01. In Phase 4, each row becomes one Contract request issue.
--->
-
 | ID | Provider | Data or capability | When needed | Related to | Behavior when unavailable | In Phase 2 description |
 | --- | --- | --- | --- | --- | --- | --- |
+| N-01 | C1 | شناسه یکتا، نشانی و اطلاعات مکان‌ها و اقامتگاه‌ها برای صحنه‌ها، توقف‌ها و مبدأ/مقصد | در زمان ساخت صحنه، ثبت توقف یا انتشار روایت | US-01, US-02, US-08 (FR-08.1.4, NFR-08.2) | graceful degradation با خلاصه ذخیره‌شده در روایت منتشرشده و پیام مناسب در پیش‌نویس | Yes |
+| N-02 | C2 | مقاله‌های روایی درباره مکان‌ها و آثار تاریخی برای ارجاع در صحنه‌ها و روایت‌ها | در زمان ساخت صحنه و انتشار روایت | US-02, US-06 (FR-08.1.4, NFR-08.2) | graceful degradation با خلاصه ذخیره‌شده در روایت منتشرشده | Yes |
+| N-03 | S2 | دریافت برنامه سفر اجراشده و ثبت توقف‌های روایت در برنامه سفر | در لحظه درخواست کاربر | US-01, US-08, FR-08.2.1/2 | fail-closed با پیام خطای واضح و حفظ انتخاب‌های کاربر | Yes |
+| N-04 | S7 | شناسنامه آثار، دوره‌های تاریخی، عکس‌های قدیمی زمین‌مرجع و دریافت فهرست روایت‌های مرتبط | در زمان ویرایش، انتشار و دریافت رخداد | US-02, US-05, FR-08.1.4 | graceful degradation با نمایش خلاصه ذخیره‌شده در روایت منتشرشده | Yes |
+| N-05 | S5 | دریافت فایل‌های پانوراما و صوتی بارگذاری‌شده با شناسه تاییدشده | در زمان افزودن رسانه به پیش‌نویس | US-03, US-04, FR-08.3.1/3 | fail-closed برای افزودن رسانه جدید در پیش‌نویس | Yes |
+| N-06 | S1 | لایه نقشه و انتشار رخداد روایت منتشرشده جهت نمایه شدن در جست‌وجو | در زمان ساخت صحنه و انتشار روایت | US-02, US-05, FR-08.1.4 | graceful degradation و ارسال رخداد نمایه از طریق صف تلاش مجدد | Yes |
+| N-07 | S4 | اطلاعات مسیرهای پیموده‌شده واقعی و رخداد تغییر/حذف آن‌ها | در زمان ارجاع و دریافت رخداد | US-06, US-07, FR-08.4.1 | graceful degradation با خلاصه ارجاع ذخیره‌شده | Yes |
+| N-08 | S6 | اطلاعات مسیرهای طراحی‌شده پیش از سفر و رخداد تغییر/حذف آن‌ها | در زمان ارجاع و دریافت رخداد | US-06, US-07, FR-08.4.1 | graceful degradation با خلاصه ارجاع ذخیره‌شده | Yes |
 
 ## 8. Traceability matrix
 
-<!-- From Phase 3: the traceability matrix, one row per user story. A requirement that reaches no story or source, a story with no requirement and a story with no source must be reviewed or removed. The last column lists IDs from section 7. -->
-
 | Story | Source | Functional requirements | Non-functional requirements | Cross-service needs |
 | --- | --- | --- | --- | --- |
+| US-01 | کاربر ۱، شرح فاز ۲ | FR-08.1.1, FR-08.2.1 | NFR-08.4 | N-01, N-03 (S2) |
+| US-02 | کاربر ۲، شرح فاز ۲ | FR-08.1.2 | NFR-08.5 | N-01, N-02, N-04, N-06 (S1, S7) |
+| US-03 | مطالعه موردی Kuula، فاز ۲ | FR-08.1.1, FR-08.1.2, FR-08.3.1, FR-08.3.2 | NFR-08.1, NFR-08.5 | N-04, N-05 (S5, S7) |
+| US-04 | شرح فاز ۲ | FR-08.1.2, FR-08.3.3 | NFR-08.5 | N-05 (S5) |
+| US-05 | شرح فاز ۲ | FR-08.1.3, FR-08.1.4, FR-08.1.5, FR-08.1.6 | NFR-08.4 | N-04, N-06 (S1, S7) |
+| US-06 | کاربر ۲، ArcGIS، فاز ۲ | FR-08.5.1 | NFR-08.1, NFR-08.2 | N-02, N-04, N-06, N-07, N-08 (S1, S4, S6, S7) |
+| US-07 | شرح فاز ۲ | FR-08.4.1 | NFR-08.3 | N-04, N-06, N-07, N-08 (S1, S4, S6, S7) |
+| US-08 | کاربر ۱، شرح فاز ۲ | FR-08.2.2 | NFR-08.2 | N-01, N-03 (S2) |
 
 ## 9. Validation
 
-<!-- From Phase 3: validation results, one row for each problem found. Check is one of: validity, consistency, completeness, realism, verifiability, belongs to this service, single behavior. -->
-
 | Check | Item | Problem found | Fix |
 | --- | --- | --- | --- |
+| verifiability | NFR-08.1 | عبارت «صحنه اول باید سریع بارگذاری شود» قابل اندازه‌گیری نبود. | آستانه دقیق P95 < 3 ثانیه در شرایط شبکه همراه شبیه‌سازی‌شده جایگزین شد. |
+| belongs to this service | NFR-08.5 | در پیش‌نویس اولیه، دریافت مستقیم فایل پانوراما از کاربر در S8 نوشته شده بود. | مسئولیت دریافت و پردازش خام به S5 ارجاع داده شد و S8 صرفاً شناسه فایل تاییدشده S5 را می‌پذیرد. |
+| completeness | NFR-08.3 | رفتار سرویس هنگام ارسال تکراری رخداد تغییر محتوا از سرویس‌های دیگر مشخص نبود. | نیازمندی تکراری‌ناپذیری (Idempotency) بر پایه شناسه رخداد اضافه شد. |
 
 ## 10. Assumptions, decisions and open questions
 
-<!-- From Phase 3: the AS, DE and OQ table. Follow-up holds how an assumption will be confirmed, the reason for a decision, or who answers an open question and its status. A requirement that relies on one of these rows names its ID. -->
-
 | ID | Type | Description | Related to | Follow-up |
 | --- | --- | --- | --- | --- |
+| AS-08.1 | AS | سرویس S7 برای عکس‌های قدیمی تاییدشده، مختصات و زاویه دید زمین‌مرجع‌شده را در پاسخ API برمی‌گرداند. | US-02 | تایید قرارداد API با تیم S7 در فاز بعدی |
+| DE-08.1 | DE | زمان انتظار (Timeout) فراخوانی سرویس‌های ارجاع‌دهنده هنگام نمایش روایت ۲ ثانیه تعیین شد تا کل زمان پاسخ زیر ۳ ثانیه بماند. | NFR-08.1, NFR-08.2 | تصمیم تیم بر اساس بودجه کارایی فاز ۲ |
+| OQ-08.1 | OQ | آیا snapshot ها باید در سمت کاربر ذخیره شوند یا در دیتابیس اختصاصی سرویس 8 | FR-08.4.1, NFR-08.3 | پاسخ‌دهنده: تیم S8 \| وضعیت: باز |
 
 ## 11. Change history
-
-<!-- One row per version. After 1.0, every change raises the version in the front matter and names the IDs it changed, so dependent teams can see it. A removed requirement keeps its ID and block and is marked as removed. -->
 
 | Version | Change | Reason |
 | --- | --- | --- |

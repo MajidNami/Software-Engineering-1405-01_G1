@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
     import catalog as cat_mod
+    import compose
 except ModuleNotFoundError as exc:  # yaml missing
     sys.exit(f"Missing package: {exc.name}. Run: pip install -r scripts/requirements.txt")
 
@@ -362,20 +363,21 @@ def cmd_new_service(args: argparse.Namespace) -> int:
     template_files = [p for p in repo_files() if cat_mod.TEMPLATE_DIR in p.parents]
     for src in sorted(template_files):
         relative = src.relative_to(cat_mod.TEMPLATE_DIR)
-        if relative.parts[0] == "README.md":
-            continue
         dst = target / relative
         if dst.exists():
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         if src.suffix in TEXT_SUFFIXES or src.name in {"Dockerfile", ".env.example"}:
-            dst.write_text(cat_mod.fill(src.read_text(encoding="utf-8"), team), encoding="utf-8", newline="\n")
+            content = cat_mod.fill(src.read_text(encoding="utf-8"), team)
+            if relative == Path("README.md"):
+                content, _ = cat_mod.replace_blocks(content, {"catalog:team": cat_mod.team_header(team)})
+            dst.write_text(content, encoding="utf-8", newline="\n")
         else:
             shutil.copy2(src, dst)
         print(f"  created {rel(dst)}")
         created += 1
     print(f"se.py new-service {team.folder}: {created} files created")
-    return cmd_generate(args)
+    return 0
 
 
 def folders_or_all(cat: cat_mod.Catalog, names: list[str]) -> list[cat_mod.Team] | None:
@@ -389,30 +391,6 @@ def folders_or_all(cat: cat_mod.Catalog, names: list[str]) -> list[cat_mod.Team]
             return None
         teams.append(team)
     return teams
-
-
-def compose_cmd() -> list[str]:
-    return ["docker", "compose", "-f", str(ROOT / "deploy" / "compose.yaml")]
-
-
-def cmd_up(args: argparse.Namespace) -> int:
-    cat = cat_mod.load()
-    teams = folders_or_all(cat, args.services)
-    if teams is None:
-        return 1
-    if not teams:
-        print("Nothing to run yet: no service folder has a compose.yaml.")
-        return 1
-    missing = [t.folder for t in teams if not (cat_mod.SERVICES_DIR / t.folder / "compose.yaml").is_file()]
-    if missing:
-        print(f"Nothing to run yet: {', '.join(missing)} has no compose.yaml.")
-        return 1
-    targets = [f"{t.folder}-web" for t in teams] if args.services else []
-    return run(compose_cmd() + ["up", "-d", "--build", *targets])
-
-
-def cmd_down(_: argparse.Namespace) -> int:
-    return run(compose_cmd() + ["down"])
 
 
 def cmd_mock(args: argparse.Namespace) -> int:
@@ -470,8 +448,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check", help="check catalog, generated files, srs.md, links and forbidden files")
     p = sub.add_parser("fix", help="format Python code (ruff) of all or some service folders")
     p.add_argument("services", nargs="*", help="service folders, e.g. s4 s5a")
-    p = sub.add_parser("up", help="build and run all or some services with Docker")
-    p.add_argument("services", nargs="*", help="service folders, e.g. s4")
+    for action in ("validate", "build", "test", "up"):
+        p = sub.add_parser(action, help=f"{action} all or selected Compose projects")
+        p.add_argument("services", nargs="*", help="service folders, e.g. s4")
+        if action == "test":
+            p.add_argument("--export", type=Path, help="save verified runtime images for delivery")
+    sub.add_parser("integration", help="check all teams in development together")
     sub.add_parser("down", help="stop everything started by up")
     p = sub.add_parser("mock", help="run a mock server from a published contract")
     p.add_argument("service", help="service folder, e.g. s5a or c1")
@@ -483,8 +465,7 @@ def main(argv: list[str] | None = None) -> int:
     handlers = {
         "check": cmd_check,
         "fix": cmd_fix,
-        "up": cmd_up,
-        "down": cmd_down,
+        **dict.fromkeys(("up", "down", "validate", "build", "test", "integration"), compose.command),
         "mock": cmd_mock,
         "generate": cmd_generate,
         "new-service": cmd_new_service,

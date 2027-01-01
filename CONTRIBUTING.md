@@ -1,18 +1,20 @@
 # Contributing
 
-Every team member has write access and works on a branch in this repository; forks are not needed. Changes reach `main` only through a pull request (PR) approved by a teammate, and `main` must always run.
+Work on a branch in a fork of this repository and send it here as a pull request (PR); no invitation or write access is needed. Changes reach `main` only through a PR that a teammate has reviewed and the team's coach has approved, and `main` must always run.
 
 ## Workflow at a glance
+
+Fork the repository and add the fork as a remote named `fork` once, as described in the [Git guide](docs/guides/git.md#one-time-setup). Then, for each piece of work:
 
 ```bash
 git switch main && git pull                 # 1. start from the latest main
 git switch -c s4/feat/trail-alerts          # 2. one branch per small piece of work
 # … edit, commit, edit, commit …
 python scripts/se.py check                  # 3. the same checks CI runs
-git push -u origin s4/feat/trail-alerts     # 4. push and open a PR on GitHub
+git push -u fork s4/feat/trail-alerts       # 4. push to the fork and open a PR on GitHub
 ```
 
-When the PR is opened, CI runs the checks and a teammate reviews the change. If a check fails or the reviewer requests changes, keep working on the same branch; the PR updates automatically.
+When the PR is opened, CI runs the checks and a teammate reviews the change. If a check fails or the reviewer requests changes, keep working on the same branch; the PR updates automatically. On your first PR, the checks may start only after the course staff approve the run.
 
 ## Branch names and PR titles
 
@@ -39,7 +41,8 @@ The PR template asks five short questions. Questions 1, 2 and 4 are required and
 
 ## Review and merge
 
-- Every PR needs at least one approval from someone other than the author. Each team folder has owners (`.github/CODEOWNERS`); a PR that touches another team's folder also needs that team's approval.
+- Every PR is reviewed by a teammate, then approved and merged by the team's coach.
+- A PR changes only its own team's folders, `services/<team>/` and `contracts/<team>/`.
 - New commits dismiss earlier approvals.
 - All review conversations must be resolved before merging.
 - PRs are merged with squash only, so the history of `main` stays linear. Force pushes and deleting `main` are blocked.
@@ -51,14 +54,16 @@ Content checks (build, tests, contracts and secrets) always block a merge. Form 
 
 | Rule | Level | How to fix |
 | --- | --- | --- |
-| Approval by a teammate and by the folder's owning team | Required | Request a review from a teammate |
+| Review by a teammate and approval by the team's coach | Required | Send the PR link to a teammate |
 | `ci-ok` check is green | Required | Open the failed check and read its message |
 | No secrets, forbidden files (such as `.env`, `.idea`, `*.sqlite3`, `node_modules`, `__pycache__`) or files over 2 MB | Required | Remove the file and add it to `.gitignore`; for secrets, see [SECURITY.md](SECURITY.md) |
 | No PDF or Office files in documentation folders | Required | Convert to Markdown |
 | PR title format | Required | Edit the PR title |
 | PR description questions 1, 2 and 4 | Required | Edit the PR description |
 | Review conversations resolved | Required | Reply and resolve |
-| Python code formatting | Required | `python scripts/se.py fix s4` |
+| Team folder ownership | Required | See [registration](docs/guides/ci-cd.md) |
+| Docker build, team tests and health in development | Required | `python scripts/se.py test s4` |
+| Python code formatting | Recommended for Django | `python scripts/se.py fix s4` |
 | `srs.md` structure, internal links and consistency with the catalog | Required | `python scripts/se.py check` |
 | Branch name | Warning | — |
 | PR larger than about 400 lines | Warning | Split the work into smaller PRs when possible |
