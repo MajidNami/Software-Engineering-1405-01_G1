@@ -144,8 +144,9 @@ erDiagram
 
 | `id` | `code` | `owner_service` | `status` | `rejection_reason` | `created_at` |
 | --- | --- | --- | --- | --- | --- |
-| 1 | heritage-sites | S7 | active | NULL | 2027-01-02T09:00+03:30 |
-| 2 | trails | S4 | active | NULL | 2027-01-02T09:30+03:30 |
+| 1 | heritage-sites | S7 | active | NULL | 2027-01-02T09:00:00+03:30 |
+| 2 | trails | S4 | active | NULL | 2027-01-02T09:30:00+03:30 |
+| 3 | draft-events | S3 | rejected | فیلدهای style و theme نامعتبرند | 2027-01-03T10:15:00+03:30 |
 
 ### `s1_layer_contract_version`
 
@@ -170,8 +171,9 @@ erDiagram
 
 | `id` | `layer_id` | `major` | `minor` | `title_fa` | `theme_id` | `data_url` | `style` | `valid_from` | `valid_to` | `is_current` | `accepted_at` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | 1 | 1 | 0 | آثار تاریخی | 1 | `https://s7.example/layers/sites` | {"color":"#8B4513"} | 2027-01-01 | NULL | false | 2027-01-02T09:00+03:30 |
-| 12 | 1 | 1 | 1 | آثار تاریخی | 1 | `https://s7.example/layers/sites` | {"color":"#8B4513"} | 2027-01-01 | NULL | true | 2027-01-03T11:00+03:30 |
+| 11 | 1 | 1 | 0 | آثار تاریخی | 1 | `https://s7.example/layers/sites` | {"color":"#8B4513"} | 2027-01-01 | NULL | false | 2027-01-02T09:00:00+03:30 |
+| 12 | 1 | 1 | 1 | آثار تاریخی | 1 | `https://s7.example/layers/sites` | {"color":"#8B4513"} | 2027-01-01 | NULL | true | 2027-01-03T11:00:00+03:30 |
+| 13 | 3 | NULL | NULL | رویدادها | NULL | `https://s3.example/layers/events` | NULL | 2027-01-01 | NULL | false | NULL |
 
 ### `s1_layer_invalid_field`
 
@@ -233,8 +235,8 @@ erDiagram
 
 | `id` | `source_service` | `item_type` | `source_item_id` | `item_version` | `action` | `title` | `body` | `detail_url` | `place_id` | `lon` | `lat` | `received_at` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | S7 | monument | h-12 | 1 | created | خانه طباطبایی‌ها | خانه‌ای قاجاری در کاشان | /heritage-sites/h-12 | 4821 | 51.4363 | 33.9850 | 2027-01-04T10:00+03:30 |
-| 2 | S8 | story | st-5 | 3 | deleted | NULL | NULL | NULL | NULL | NULL | NULL | 2027-01-04T11:00+03:30 |
+| 1 | S7 | monument | h-12 | 1 | created | خانه طباطبایی‌ها | خانه‌ای قاجاری در کاشان | /heritage-sites/h-12 | 4821 | 51.4363 | 33.9850 | 2027-01-04T10:00:00+03:30 |
+| 2 | S8 | story | st-5 | 3 | deleted | NULL | NULL | NULL | NULL | NULL | NULL | 2027-01-04T11:00:00+03:30 |
 
 ### `s1_rejected_event`
 
@@ -252,8 +254,8 @@ erDiagram
 
 | `id` | `source_service` | `reason` | `payload` | `received_at` |
 | --- | --- | --- | --- | --- |
-| 1 | S3 | source_item_id is missing | {"action":"created"} | 2027-01-04T10:05+03:30 |
-| 2 | S7 | item_version is missing | {"source_item_id":"h-1"} | 2027-01-04T10:06+03:30 |
+| 1 | S3 | source_item_id is missing | {"action":"created"} | 2027-01-04T10:05:00+03:30 |
+| 2 | S7 | item_version is missing | {"source_item_id":"h-1"} | 2027-01-04T10:06:00+03:30 |
 
 ### `s1_index_generation`
 
@@ -271,8 +273,8 @@ erDiagram
 
 | `id` | `status` | `started_at` | `finished_at` | `error` |
 | --- | --- | --- | --- | --- |
-| 1 | retired | 2027-01-02T08:00+03:30 | 2027-01-02T08:01+03:30 | NULL |
-| 2 | active | 2027-01-03T08:00+03:30 | 2027-01-03T08:01+03:30 | NULL |
+| 1 | retired | 2027-01-02T08:00:00+03:30 | 2027-01-02T08:01:00+03:30 | NULL |
+| 2 | active | 2027-01-03T08:00:00+03:30 | 2027-01-03T08:01:00+03:30 | NULL |
 
 ### `s1_search_item`
 
@@ -326,7 +328,7 @@ erDiagram
 | listLayers / getLayer | id, code, owner_service, status, rejection_reason | s1_layer |
 | listLayers / getLayer | title, theme, valid_from, valid_to, version | s1_layer_contract_version (is_current) + s1_theme |
 | listLayers / getLayer | invalid_fields | s1_layer_invalid_field |
-| registerLayer / updateLayerContract | data_url, style, fields | s1_layer_contract_version, s1_layer_field |
-| getMapFeatures | عناصر GeoJSON | از C1 و data_url لایه‌ها در لحظه درخواست؛ رنگ و نماد از style |
+| registerLayer / updateLayerContract | data_url, style, fields (ورودی)؛ incompatibilities (پاسخ 409) | s1_layer_contract_version, s1_layer_field؛ incompatibilities محاسبه‌شده |
+| getMapFeatures | عناصر GeoJSON؛ properties.count (خوشه) | از C1 و data_url لایه‌ها در لحظه درخواست؛ رنگ و نماد از style؛ count محاسبه‌شده |
 | getMapFeatures | unavailable_layers, notices | محاسبه‌شده |
 | publishContentEvent | result (accepted, ignored) | مقایسه item_version با s1_content_event |
