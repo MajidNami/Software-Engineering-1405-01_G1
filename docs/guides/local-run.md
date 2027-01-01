@@ -8,7 +8,7 @@ All commands run from the repository root with `scripts/se.py`, which works the 
 | --- | --- |
 | Python 3.12 or later | The repository tool and Django services |
 | Git | Working with the repository |
-| Docker with Compose v2 (for example Docker Desktop) | Running services, their databases and contract mocks |
+| Docker with Compose v2.24+ (for example Docker Desktop) | Running services, their databases and contract mocks |
 
 Install the tool's dependencies once:
 
@@ -21,6 +21,11 @@ pip install -r scripts/requirements.txt
 | Command | What it does |
 | --- | --- |
 | `python scripts/se.py check` | The checks CI runs on every PR: catalog, generated files, `srs.md` structure, document links and forbidden files |
+| `python scripts/se.py validate s4` | Check the [Docker contract](docker.md) and Compose configuration |
+| `python scripts/se.py build s4` | Build runtime and test images |
+| `python scripts/se.py test s4` | Run tests and probe HTTP readiness in an isolated project |
+| `python scripts/se.py integration` | Probe all development teams together |
+| `python scripts/se.py up s1 s4` | Run only the selected teams together |
 | `python scripts/se.py up` | Build and run every service that has code |
 | `python scripts/se.py up s4` | Build and run one service and its database |
 | `python scripts/se.py down` | Stop everything started by `up` |

@@ -64,23 +64,43 @@ def git_lines(*args: str) -> list[str]:
 
 
 def cmd_changes(base: str, head: str) -> int:
-    try:
-        if not base or set(base) == {"0"}:
-            raise subprocess.CalledProcessError(1, "no base")
-        changed = git_lines("-c", "core.quotepath=off", "diff", "--name-only", base, head)
-    except subprocess.CalledProcessError:
-        changed = git_lines("-c", "core.quotepath=off", "ls-files")
+    """Classify the whole push, including removals and both sides of moves."""
+    old = {}
+    full = not base or set(base) == {"0"}
+    if not full:
+        try:
+            data = subprocess.check_output(
+                ["git", "diff", "--no-renames", "--name-only", "-z", base, head], cwd=ROOT
+            )
+            changed = set(data.decode().split("\0")) - {""}
+            previous = yaml.safe_load(subprocess.check_output(["git", "show", f"{base}:catalog/services.yaml"], cwd=ROOT))
+            old = {t["code"].lower(): t for s in previous["services"] for t in s["teams"]}
+        except subprocess.CalledProcessError:
+            full = True
+    if full:
+        changed = set(git_lines("-c", "core.quotepath=off", "ls-files"))
 
     cat = cat_mod.load()
-    services, contracts = [], set()
-    service_folders = sorted({p.split("/")[1] for p in changed if p.startswith("services/") and p.count("/") >= 2})
-    for folder in service_folders:
-        if not (cat_mod.SERVICES_DIR / folder / "requirements.txt").is_file():
-            continue
-        team = cat.team(folder)
-        if folder == "_template" or (team and team.stack == "django"):
-            services.append(folder)
-
+    services, releases, contracts = [], [], set()
+    shared = full or any(p.startswith(("platform/", "scripts/", "deploy/", ".github/workflows/"))
+                         and not p.endswith(".md") for p in changed)
+    integration = shared or "catalog/services.yaml" in changed
+    for team in cat.folder_teams:
+        prefix = f"services/{team.folder}/"
+        files = {p.removeprefix(prefix) for p in changed if p.startswith(prefix)}
+        code = {f for f in files if not f.startswith("docs/") and not f.endswith(".md")}
+        runtime = {f for f in code if not f.startswith("tests/")}
+        prev = old.get(team.folder, {})
+        activated = prev.get("implementation") != "development"
+        if team.implementation == "development":
+            if shared or code or activated or prev.get("port") != team.port:
+                services.append(team.folder)
+            if runtime or activated:
+                releases.append(team.folder)
+    output("services", services)
+    output("releases", releases)
+    output("integration", integration)
+    output("template", shared or any(p.startswith("services/_template/") and not p.endswith(".md") for p in changed))
     with_spec = {p.parent.name for p in cat_mod.CONTRACTS_DIR.glob("*/openapi.yaml") if p.parent.name != "_shared"}
     shared_changed = any(p.startswith(("contracts/_shared/", "contracts/.spectral")) for p in changed)
     for p in changed:
@@ -92,9 +112,8 @@ def cmd_changes(base: str, head: str) -> int:
         contracts |= with_spec | {"_shared"}
 
     markdown = [p for p in changed if p.endswith(".md") and (ROOT / p).is_file()]
-    output("services", services)
     output("contracts", sorted(contracts))
-    output("markdown", markdown)
+    output("markdown", sorted(markdown))
     return 0
 
 

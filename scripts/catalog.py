@@ -28,9 +28,6 @@ FOLDER_STATUSES = {"proposed", "active", "frozen", "retired"}
 # GitHub team of the course staff when the repository belongs to an organization.
 STAFF_TEAM = "staff"
 
-# Access of a team's GitHub team to the repository, by service status.
-TEAM_PERMISSION = {"proposed": "push", "active": "push", "frozen": "pull", "retired": "pull"}
-
 
 @dataclass
 class Team:
@@ -39,6 +36,7 @@ class Team:
     members: list[str]
     port: int
     stack: str
+    implementation: str | None
     service: Service = field(repr=False)
 
     @property
@@ -47,14 +45,8 @@ class Team:
 
     @property
     def owners(self) -> list[str]:
-        """CODEOWNERS entries for this team's folders: a GitHub team in an organization, else users.
-
-        Staff services and teams without registered members are reviewed by the staff.
-        """
-        cat = self.service.catalog
-        if self.service.kind == "staff" or not self.members:
-            return cat.staff_owners
-        return [f"@{cat.org}/{self.folder}"] if cat.org else [f"@{u}" for u in self.members]
+        """Fork contributors lack upstream write access. Staff own required reviews."""
+        return self.service.catalog.staff_owners
 
     @property
     def label(self) -> str:
@@ -136,6 +128,7 @@ def load() -> Catalog:
                     members=list(t.get("members") or []),
                     port=int(t["port"]),
                     stack=t["stack"],
+                    implementation=t.get("implementation"),
                     service=service,
                 )
             )
@@ -187,9 +180,11 @@ def validate(raw: dict) -> list[str]:
             if port in seen_ports:
                 problems.append(f"catalog: port {port} is used by both {seen_ports[port]} and {tcode}")
             seen_ports[port] = tcode
-            if s["kind"] == "staff" and t["stack"] != "mock":
+            if s["kind"] == "team" and (t["stack"] != "docker" or "implementation" not in t):
+                problems.append(f"catalog: {tcode} requires stack: docker and implementation: pending or development")
+            if s["kind"] == "staff" and (t["stack"] != "mock" or "implementation" in t):
                 problems.append(f"catalog: staff service {tcode} must use stack: mock")
-    all_users = [u for s in raw["services"] for t in (s.get("teams") or []) for u in t["members"]]
+    all_users = [u.lower() for s in raw["services"] for t in (s.get("teams") or []) for u in t["members"]]
     dupes = sorted({u for u in all_users if all_users.count(u) > 1})
     for u in dupes:
         problems.append(f"catalog: GitHub user {u} is a member of more than one team")
@@ -327,7 +322,7 @@ def github_teams(cat: Catalog) -> list[GitHubTeam]:
                 slug=t.folder,
                 name=t.code,
                 description=f"{t.code} · {t.service.name_en} · {t.name}",
-                permission=TEAM_PERMISSION[t.service.status],
+                permission="pull",
                 members=list(t.members),
             )
         )
@@ -344,10 +339,10 @@ def codeowners(cat: Catalog) -> str:
     lines = [f"# {GENERATED_NOTE}"]
     if cat.org:
         lines.append(
-            "# Owners are teams of the organization, kept in line with the catalog by the Sync teams workflow."
+            "# The staff team reviews upstream changes. Student teams use forks."
         )
     lines += [
-        "# The last matching rule wins. A team folder without members is reviewed by staff.",
+        "# Staff review upstream changes. The team-ownership status checks PR authors.",
         "",
     ]
     lines += [f"{p.ljust(width)}{o}" for p, o in rules]
@@ -364,6 +359,7 @@ STATUS_LABELS = [
 ]
 
 TYPE_LABELS = [
+    ("ready-for-agent", "0e8a16", "Approved specification ready for implementation"),
     ("type:contract-request", "c2e0c6", "Request for data or a capability from a provider"),
     ("type:change-request", "c2e0c6", "Change to a published contract"),
     ("type:integration-bug", "c2e0c6", "Response that does not match the published contract"),
@@ -408,23 +404,6 @@ def labeler_yaml(cat: Catalog) -> str:
     return "\n".join(lines) + "\n"
 
 
-def deploy_compose(cat: Catalog) -> str:
-    runnable = [t for t in cat.folder_teams if (SERVICES_DIR / t.folder / "compose.yaml").is_file()]
-    lines = [
-        f"# {GENERATED_NOTE}",
-        "# The whole system for local runs: every service folder that has a compose.yaml.",
-        "# Start it with: python scripts/se.py up",
-        "",
-        "name: se1",
-    ]
-    if runnable:
-        lines.append("include:")
-        lines += [f"  - path: ../services/{t.folder}/compose.yaml" for t in runnable]
-    else:
-        lines.append("include: []")
-    return "\n".join(lines) + "\n"
-
-
 def issue_form_options(cat: Catalog) -> list[str]:
     return [f'- "{t.label}"' for t in cat.open_teams]
 
@@ -450,7 +429,6 @@ def outputs(cat: Catalog) -> list[Output]:
         Output(ROOT / ".github" / "CODEOWNERS", codeowners(cat), "full"),
         Output(ROOT / ".github" / "labels.yml", labels_yaml(cat), "full"),
         Output(ROOT / ".github" / "labeler.yml", labeler_yaml(cat), "full"),
-        Output(ROOT / "deploy" / "compose.yaml", deploy_compose(cat), "full"),
     ]
 
     readme = ROOT / "README.md"

@@ -16,15 +16,61 @@ The section above is generated from the catalog. The rest of this page belongs t
 
 ## Purpose
 
-<!-- One or two sentences: which problem this service solves, and for whom. -->
+This service is responsible for storing multimedia, storing ratings and reviews, viewing ratings and reviews, receiving damage reports from end-users,
+notifying the corresponding services when damage reports arrive, reporting average ratings to some services, displaying reviews and ratings, and verifying reviews.
 
 ## Service boundary
 
 | Part | Items |
 | --- | --- |
-| We own | |
-| We do not own (with the owning service) | |
-| We provide to others | |
+| We own | [View details](#we-own) |
+| We do not own (with the owning service) | [View details](#we-do-not-own) |
+| We provide to others | [View details](#we-provide-to-others) |
+
+### We own
+
+| Row | Data | Description |
+| --- | --- | --- |
+| 1 | Uploaded media | Photo, audio, and panorama files that users upload in various services. |
+| 2 | Media processing and storage | Secure upload of files, their storage, generation of different versions of media, and management of the background processing workflow. |
+| 3 | Media processing status | Recording the processing status of files, retrying failed jobs, and moving repeatedly failed jobs to a separate queue. |
+| 4 | Media privacy information | Extracting the time and location of photo capture and removing this information from the public version of the file before publication. |
+| 5 | Media duplicate information | Identifying duplicate photos uploaded to the system. |
+| 6 | User comments | Recording and maintaining user comments about places, routes, and experiences they have attended. |
+| 7 | Comment verification status | Identifying comments with attendance credibility and displaying verified comments separately from other comments. |
+| 8 | Place ratings | Calculating and maintaining place ratings in a fair manner, especially for places with few comments. |
+| 9 | Trust and fraud detection information | Identifying suspicious patterns such as sudden surges of comments and suspicious account activity. |
+| 10 | Content moderation | Applying automated moderation rules, managing suspicious cases, referring to a human arbitration queue, and determining the display or hiding status of content. |
+| 11 | Organizers | Evaluating and maintaining credibility information of event organizers for provision to the events service. |
+| 12 | Verified place features | Information that users record and verify about place features, such as wheelchair accessibility. |
+| 13 | User damage reports | Receiving and managing user reports about damage to historical monuments and sending them to the monument owner service. |
+
+### We do not own
+
+| Row | Data or capability | Owning service |
+| --- | --- | --- |
+| 1 | Core place information, unique place identifiers, and their geographic information | Facilities and Transportation (base service) |
+| 2 | Information on roads, accommodations, and travel time between places | Facilities and Transportation (base service) |
+| 3 | Information on trips, itinerary stops, and confirmation of travelers' presence at stops | S2 — Group Trip Planner |
+| 4 | Information on events, programs, participant registration, and confirmation of their attendance | S3 — Events and Experiences |
+| 5 | Identity information and verified role of event organizers | S3 — Events and Experiences |
+| 6 | Information on traversed routes, GPX files, and user traversal records | S4 — Nature Tourism, Status, and Safety |
+| 7 | Information on safety programs, status announcements, and warnings for routes and places | S4 — Nature Tourism, Status, and Safety |
+| 8 | Core information on historical monuments, monument records, and their official status | S7 — Heritage and History |
+| 9 | Information on historical names, historical periods, and their relationship to places | S7 — Heritage and History |
+| 10 | Information on historical documents, including source, date, and usage rights status of historical documents and images | S7 — Heritage and History |
+| 11 | Content of travelogues, role-based narratives, and user memories | S8 — Narratives and Virtual Tours |
+| 12 | Structure of virtual tour scenes, relationships between scenes, and conversion of panoramas into multilevel tiles specifically for tour display | S8 — Narratives and Virtual Tours |
+
+### We provide to others
+
+| Row | Provided data or capability | Receiving service |
+| --- | --- | --- |
+| 1 | Capability for secure upload, processing, and storage of users' photos, audio files, and panoramas, and access to processed media | All services in the system |
+| 2 | Calculated place ratings based on user comments | S1 — Atlas and Search |
+| 3 | Calculated place ratings for use in trip planning | S2 — Group Trip Planner |
+| 4 | Organizer credibility information for reviewing and evaluating programs | S3 — Events and Experiences |
+| 5 | User reports about damage to historical monuments, for reviewing and updating the status of monuments | S7 — Heritage and History |
 
 ## Run and test
 

@@ -10,6 +10,6 @@ Each team has one folder named after its team code (`s4`, or `s5a` and `s5b` for
 | `docs/changes/` | Impact analysis of each controlled change | P6 |
 | `docs/validation/` | Results of user-journey tests, usability tests and the R&D question | P7 |
 | `src/`, `tests/` | Service code and tests | P4 |
-| `Dockerfile`, `compose.yaml`, `.env.example` | Running the service and its database | P4 |
+| `Dockerfile`, `compose.yaml`, `.dockerignore`, `.env.example` | Running the service and its database | P4 |
 
-[`_template/`](_template/) is a ready-to-run Django service skeleton. `python scripts/se.py new-service <folder>` copies it into a team folder without overwriting existing files. Document templates are in [`docs/templates/`](../docs/templates/).
+[`_template/`](_template/) is a ready-to-run Django service skeleton. Any stack that meets the [Docker contract](../docs/guides/docker.md) is welcome. `python scripts/se.py new-service <folder>` copies it into a team folder without overwriting existing files. Document templates are in [`docs/templates/`](../docs/templates/).

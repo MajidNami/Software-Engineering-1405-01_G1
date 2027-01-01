@@ -115,6 +115,9 @@
 - name: consumer:s8b
   color: bfd4f2
   description: 'Consumer: S8B'
+- name: ready-for-agent
+  color: 0e8a16
+  description: Approved specification ready for implementation
 - name: type:contract-request
   color: c2e0c6
   description: Request for data or a capability from a provider
