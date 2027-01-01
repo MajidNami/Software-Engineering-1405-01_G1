@@ -5,7 +5,7 @@
 | --- | --- |
 | Service | `S3` · Events & Experiences |
 | Team | `S3` · REST In Peace |
-| Members | Not registered yet |
+| Members | [@MParsa-ES](https://github.com/MParsa-ES), [@MHadiab](https://github.com/MHadiab), [@Abolfazl-Tajik](https://github.com/Abolfazl-Tajik), [@aminagah7](https://github.com/aminagah7) |
 | Local port | `9103` |
 | Contract | `contracts/s3/` |
 | Requirements | [`docs/srs.md`](docs/srs.md) |

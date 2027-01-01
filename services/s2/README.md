@@ -5,7 +5,7 @@
 | --- | --- |
 | Service | `S2` · Group Trip Planner |
 | Team | `S2` · The Endgame |
-| Members | Not registered yet |
+| Members | [@Nikiua](https://github.com/Nikiua), [@fatemetz](https://github.com/fatemetz), [@Masouma-kanso](https://github.com/Masouma-kanso), [@TahamiMahdieh](https://github.com/TahamiMahdieh) |
 | Local port | `9102` |
 | Contract | `contracts/s2/` |
 | Requirements | [`docs/srs.md`](docs/srs.md) |

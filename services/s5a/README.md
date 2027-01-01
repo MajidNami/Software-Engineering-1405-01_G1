@@ -5,7 +5,7 @@
 | --- | --- |
 | Service | `S5` · Reviews, Media & Trust |
 | Team | `S5A` · Prometheus |
-| Members | Not registered yet |
+| Members | [@avamoiii](https://github.com/avamoiii), [@AmirmahdiGolahmar](https://github.com/AmirmahdiGolahmar), [@AliJohari05](https://github.com/AliJohari05), [@mreza127](https://github.com/mreza127) |
 | Local port | `9105` |
 | Contract | `contracts/s5a/` |
 | Requirements | [`docs/srs.md`](docs/srs.md) |

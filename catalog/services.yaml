@@ -58,7 +58,11 @@ services:
     teams:
       - code: S2
         name: The Endgame
-        members: []
+        members:
+          - Nikiua
+          - fatemetz
+          - Masouma-kanso
+          - TahamiMahdieh
         port: 9102
         stack: docker
         implementation: pending
@@ -71,7 +75,11 @@ services:
     teams:
       - code: S3
         name: REST In Peace
-        members: []
+        members:
+          - MParsa-ES
+          - MHadiab
+          - Abolfazl-Tajik
+          - aminagah7
         port: 9103
         stack: docker
         implementation: pending
@@ -97,7 +105,11 @@ services:
     teams:
       - code: S5A
         name: Prometheus
-        members: []
+        members:
+          - avamoiii
+          - AmirmahdiGolahmar
+          - AliJohari05
+          - mreza127
         port: 9105
         stack: docker
         implementation: pending
