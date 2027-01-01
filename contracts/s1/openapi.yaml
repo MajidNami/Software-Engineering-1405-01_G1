@@ -227,11 +227,14 @@ paths:
                 previous: null
                 results:
                   - {id: 1, code: heritage-sites, owner_service: S7, title: آثار تاریخی, theme: history, version: "1.0", valid_from: "2027-01-01", valid_to: null, status: active, rejection_reason: null, invalid_fields: []}
+        "400":
+          $ref: "../_shared/components.yaml#/components/responses/BadRequest"
     post:
       operationId: registerLayer
       summary: Register a new layer
       description: >-
         The layer is validated and its data is fetched from data_url (3 attempts, 10 s apart).
+        owner_service is taken from the caller's service bearer token.
         A contract with a missing or invalid field is recorded as rejected, with invalid_fields;
         400 is only for a body without code or one that is not JSON. Follow the status with getLayer.
       tags: [layers]
