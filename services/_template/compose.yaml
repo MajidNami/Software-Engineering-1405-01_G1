@@ -41,6 +41,14 @@ services:
       context: .
       target: test
     networks: ["{{folder}}-private"]
+    environment:
+      POSTGRES_HOST: {{folder}}-db
+      POSTGRES_DB: {{folder}}
+      POSTGRES_USER: {{folder}}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    depends_on:
+      {{folder}}-db:
+        condition: service_healthy
 
 networks:
   {{folder}}-private:

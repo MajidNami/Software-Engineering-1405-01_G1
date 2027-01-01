@@ -42,8 +42,8 @@ REST_FRAMEWORK = {
 # Address of each service this one calls, for example:
 # S5A_URL = os.environ.get("S5A_URL", "")
 
-# Each service owns its database. Without POSTGRES_HOST (tests, quick local runs)
-# a local SQLite file is used; it is ignored by git.
+# Each service owns its database. In Docker it is PostgreSQL, for the tests as well.
+# Without Docker, a local SQLite file is used; it is ignored by git.
 if os.environ.get("POSTGRES_HOST"):
     DATABASES = {
         "default": {

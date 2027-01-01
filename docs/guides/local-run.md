@@ -72,3 +72,13 @@ python src/manage.py migrate
 python src/manage.py runserver 9104
 pytest                            # the service's tests
 ```
+
+A model that uses PostgreSQL features works only in Docker.
+
+## Map data with PostGIS
+
+A service that stores points, routes or areas as geometry can use PostGIS, the map extension of PostgreSQL. In the service's folder:
+
+1. In `compose.yaml`, set the image of `s4-db` to `postgis/postgis:17-3.5-alpine`.
+2. In `Dockerfile`, add `RUN apt-get update && apt-get install -y --no-install-recommends gdal-bin` after the `ENV` lines.
+3. In `src/config/settings.py`, add `django.contrib.gis` to `INSTALLED_APPS` and set `ENGINE` to `django.contrib.gis.db.backends.postgis`.
