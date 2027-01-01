@@ -376,7 +376,8 @@ def cmd_new_service(args: argparse.Namespace) -> int:
             shutil.copy2(src, dst)
         print(f"  created {rel(dst)}")
         created += 1
-    print(f"se.py new-service {team.folder}: {created} files created")
+    print(f"se.py new-service {team.folder}: {created} files created, existing files unchanged")
+    print(f"Next: python scripts/se.py up {team.folder}")
     return 0
 
 

@@ -18,7 +18,7 @@ pip install -r scripts/requirements.txt
 
 ## Start your service
 
-1. Create the Django project in your team's folder. One member does this once per team; existing files are kept.
+1. Create the Django project in your team's folder. One member does this once per team. Only missing files are added; your README and the documents from Phase 4 stay as they are.
 
    ```bash
    python scripts/se.py new-service s4
@@ -42,6 +42,8 @@ pip install -r scripts/requirements.txt
    ```
 
    Add the app to `INSTALLED_APPS` in `src/config/settings.py` and its addresses to `src/config/urls.py`. After you change the models, run `python manage.py makemigrations`.
+
+   Build on your Phase 4 work: the models follow `docs/design/data-model.md`, and the addresses, parameters and responses follow your contract in `contracts/s4/openapi.yaml`.
 
 4. Run `up s4` again to see your changes; it also applies the migrations. Before opening a PR, run `python scripts/se.py test s4`.
 

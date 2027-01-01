@@ -109,6 +109,16 @@ class Project(unittest.TestCase):
         head = self.commit()
         authorize("Alice", False)
 
+    def test_new_service_keeps_existing_files(self):
+        documents = {name: self.repo / "services/s1" / name for name in ("README.md", "docs/design/data-model.md")}
+        for path in documents.values():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("Phase 4 work")
+        self.cli("new-service", "s1")
+        self.assertTrue((self.repo / "services/s1/src/manage.py").is_file())
+        for path in documents.values():
+            self.assertEqual(path.read_text(), "Phase 4 work")
+
     def test_composition(self):
         self.cli("new-service", "s1")
         self.cli("new-service", "s2")
