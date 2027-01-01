@@ -215,15 +215,17 @@ erDiagram
 
 دفتر رخدادهای معتبر (FR-09.6)؛ منبع بازسازی نمایه (DE-08).
 
+در `publishContentEvent`، فیلدهای `type`، `item_id` و `version` به‌ترتیب به `item_type`، `source_item_id` و `item_version` نگاشت می‌شوند. برای هر ترکیب `(source_service, item_type, source_item_id)`، مقایسه نسخه و ثبت رخداد باید اتمی باشد. اگر نسخه ورودی از بیشترین نسخه پذیرفته‌شده (حتی پس از حذف) بزرگ‌تر نباشد، نتیجه `ignored` است و رخداد در هیچ‌یک از دو جدول ثبت نمی‌شود.
+
 | ستون | نوع | قید | توضیح |
 | --- | --- | --- | --- |
 | `id` | BIGINT | PK | شناسه |
 | `source_service` | VARCHAR(4) | NOT NULL | سرویس فرستنده |
 | `item_type` | VARCHAR(20) | NOT NULL, CHECK (place, monument, document, route, event, story) | نوع |
 | `source_item_id` | VARCHAR(80) | NOT NULL | شناسه آیتم |
-| `item_version` | BIGINT | NOT NULL; UNIQUE (source_service, item_type, source_item_id, item_version) | نسخه (idempotency) |
+| `item_version` | BIGINT | NOT NULL, CHECK (item_version >= 1); UNIQUE (source_service, item_type, source_item_id, item_version) | نسخه (idempotency) |
 | `action` | VARCHAR(10) | NOT NULL, CHECK (created, updated, deleted) | عمل |
-| `title` | VARCHAR(300) | NULL | عنوان |
+| `title` | VARCHAR(300) | CHECK (action = 'deleted' OR title IS NOT NULL) | عنوان |
 | `body` | TEXT | NULL | متن |
 | `detail_url` | TEXT | NULL | پیوند جزئیات |
 | `place_id` | BIGINT | NULL | مکان |
@@ -254,8 +256,8 @@ erDiagram
 
 | `id` | `source_service` | `reason` | `payload` | `received_at` |
 | --- | --- | --- | --- | --- |
-| 1 | S3 | source_item_id is missing | {"action":"created"} | 2027-01-04T10:05:00+03:30 |
-| 2 | S7 | item_version is missing | {"source_item_id":"h-1"} | 2027-01-04T10:06:00+03:30 |
+| 1 | S3 | item_id is missing | {"source_service":"S3","type":"event","version":1,"action":"created","title":"جشنواره بهاری"} | 2027-01-04T10:05:00+03:30 |
+| 2 | S7 | version is missing | {"source_service":"S7","type":"monument","item_id":"h-1","action":"created","title":"خانه تاریخی"} | 2027-01-04T10:06:00+03:30 |
 
 ### `s1_index_generation`
 
