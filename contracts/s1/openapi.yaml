@@ -255,7 +255,7 @@ paths:
               valid_from: "2027-01-01"
               valid_to: null
               fields:
-                - {name: name, data_type: string, role: none}
+                - {name: title, data_type: string, role: none}
                 - {name: built_year, data_type: integer, role: time_from}
       responses:
         "201":
@@ -331,7 +331,7 @@ paths:
               valid_from: "2027-01-01"
               valid_to: null
               fields:
-                - {name: name, data_type: string, role: none}
+                - {name: title, data_type: string, role: none}
                 - {name: built_year, data_type: integer, role: time_from}
                 - {name: season, data_type: string, role: season}
       responses:
@@ -403,7 +403,7 @@ paths:
                 features:
                   - type: Feature
                     geometry: {type: Point, coordinates: [51.4363, 33.985]}
-                    properties: {kind: item, layer_id: 1, item_id: h-12, title: خانه طباطبایی‌ها, place_id: 4821}
+                    properties: {kind: item, layer_id: 1, item_id: h-12, title: خانه طباطبایی‌ها, place_id: 4821, style: {color: "#8B4513", icon: monument}}
         "400":
           $ref: "../_shared/components.yaml#/components/responses/BadRequest"
 
@@ -428,7 +428,7 @@ webhooks:
         "200":
           description: The current data of the layer inside bbox
           content:
-            application/json:
+            application/geo+json:
               schema: {$ref: "#/components/schemas/LayerData"}
               example:
                 type: FeatureCollection
@@ -599,6 +599,7 @@ components:
                   item_id: {type: string}
                   title: {type: string}
                   place_id: {type: integer}
+                  style: {type: object, description: Display style (color, icon) from the layer contract}
                   count: {type: integer, description: Size of a cluster}
 
     LayerData:
