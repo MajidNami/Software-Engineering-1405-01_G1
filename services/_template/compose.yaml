@@ -4,6 +4,7 @@
 services:
   {{folder}}-web:
     build: .
+    networks: [default, "{{folder}}-private"]
     env_file:
       - path: .env
         required: false
@@ -14,12 +15,13 @@ services:
       POSTGRES_USER: {{folder}}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
     ports:
-      - "{{port}}:8000"
+      - "127.0.0.1:{{port}}:8000"
     depends_on:
       {{folder}}-db:
         condition: service_healthy
 
   {{folder}}-db:
+    networks: ["{{folder}}-private"]
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: {{folder}}
@@ -32,6 +34,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  {{folder}}-test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    networks: ["{{folder}}-private"]
+
+networks:
+  {{folder}}-private:
 
 volumes:
   {{folder}}-db:

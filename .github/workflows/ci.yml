@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -21,12 +21,16 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       services: ${{ steps.paths.outputs.services }}
+      releases: ${{ steps.paths.outputs.releases }}
+      integration: ${{ steps.paths.outputs.integration }}
+      template: ${{ steps.paths.outputs.template }}
       contracts: ${{ steps.paths.outputs.contracts }}
       markdown: ${{ steps.paths.outputs.markdown }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -68,42 +72,69 @@ jobs:
       - run: pip install -r scripts/requirements.txt
       - run: python scripts/ci.py pr-check
 
+  template:
+    needs: changes
+    if: needs.changes.outputs.template == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/requirements.txt
+      - run: python -m unittest discover -s scripts/tests -v
+      - name: Exercise the Django skeleton in a disposable copy
+        run: |
+          mkdir "$RUNNER_TEMP/course"
+          cp -R catalog scripts "$RUNNER_TEMP/course/"
+          cd "$RUNNER_TEMP/course"
+          mkdir services
+          cp -R "$GITHUB_WORKSPACE/services/_template" services/
+          python scripts/se.py new-service s1
+          python scripts/se.py test s1 --export "$RUNNER_TEMP/example"
+
   services:
     name: Service
     needs: changes
     if: needs.changes.outputs.services != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         service: ${{ fromJSON(needs.changes.outputs.services) }}
-    defaults:
-      run:
-        working-directory: services/${{ matrix.service }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install
-        run: pip install -r requirements.txt -r requirements-dev.txt
-      - name: Code format (fix with python scripts/se.py fix)
-        run: ruff format --check --diff .
-      - name: Lint (warnings only)
-        run: ruff check . --exit-zero --output-format=github | sed 's/^::error/::warning/'
-      - name: Tests
-        run: pytest -p no:cacheprovider
-      - name: Docker build and health check
-        if: matrix.service != '_template'
+      - run: pip install -r scripts/requirements.txt
+      - name: Test and probe the selected project
         env:
-          SERVICE: ${{ matrix.service }}
+          TEAM: ${{ matrix.service }}
+          EXPORT: ${{ github.event_name == 'push' && contains(fromJSON(needs.changes.outputs.releases), matrix.service) }}
         run: |
-          docker compose up -d --build --wait --wait-timeout 180
-          address=$(docker compose port "${SERVICE}-web" 8000)
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 3 "http://localhost:${address##*:}/health/"
-      - name: Stop containers
-        if: always() && matrix.service != '_template'
-        run: docker compose down -v
+          args=()
+          if [[ "$EXPORT" == true ]]; then args=(--export "$RUNNER_TEMP/verified"); fi
+          python scripts/se.py test "$TEAM" "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && contains(fromJSON(needs.changes.outputs.releases), matrix.service)
+        with:
+          name: verified-${{ matrix.service }}
+          path: ${{ runner.temp }}/verified/
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
+
+  integration:
+    needs: changes
+    if: needs.changes.outputs.integration == 'true'
+    uses: ./.github/workflows/integration.yml
 
   contracts:
     name: Contract
@@ -124,7 +155,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: ${{ !cancelled() }}
-    needs: [changes, hygiene, pr-form, services, contracts]
+    needs: [changes, hygiene, pr-form, services, contracts, template, integration]
     runs-on: ubuntu-latest
     steps:
       - name: All checks for changed paths passed
@@ -141,3 +172,19 @@ jobs:
               print(f"::error::Failed checks: {', '.join(failed)}. Open them above to see what to fix.")
               sys.exit(1)
           PY
+
+  release:
+    needs: [ci-ok, changes]
+    if: >-
+      ${{ !cancelled() && needs.ci-ok.result == 'success' &&
+          github.event_name == 'push' && needs.changes.outputs.releases != '[]' }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        team: ${{ fromJSON(needs.changes.outputs.releases) }}
+    uses: ./.github/workflows/release.yml
+    with:
+      team: ${{ matrix.team }}

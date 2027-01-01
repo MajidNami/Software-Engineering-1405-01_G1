@@ -61,7 +61,9 @@ Content checks (build, tests, contracts and secrets) always block a merge. Form 
 | PR title format | Required | Edit the PR title |
 | PR description questions 1, 2 and 4 | Required | Edit the PR description |
 | Review conversations resolved | Required | Reply and resolve |
-| Python code formatting | Required | `python scripts/se.py fix s4` |
+| Team folder ownership | Required | See [registration](docs/guides/ci-cd.md) |
+| Docker build, team tests and health in development | Required | `python scripts/se.py test s4` |
+| Python code formatting | Recommended for Django | `python scripts/se.py fix s4` |
 | `srs.md` structure, internal links and consistency with the catalog | Required | `python scripts/se.py check` |
 | Branch name | Warning | — |
 | PR larger than about 400 lines | Warning | Split the work into smaller PRs when possible |

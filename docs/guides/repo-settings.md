@@ -15,7 +15,7 @@ This guide is for the course staff only. The repository belongs to a GitHub orga
 
 3. Under the organization's **Settings → Actions → General**, choose **Allow *organization*, and select non-*organization*, actions and reusable workflows** with only **Allow actions created by GitHub** checked, and set **Workflow permissions** to **Read repository contents and packages permissions**. Every workflow in this repository uses only actions published by GitHub.
 4. Transfer the repository to the organization: repository **Settings → General → Danger Zone → Transfer ownership**. History, issues, pull requests, labels and workflow runs move with it, and GitHub redirects the old address.
-5. Set `org` in [`catalog/services.yaml`](../../catalog/services.yaml) to the organization name, run `python scripts/se.py generate` and merge the result through a PR. From then on, CODEOWNERS names teams (`@<org>/s5a`, `@<org>/staff`) instead of people.
+5. Set `org` in [`catalog/services.yaml`](../../catalog/services.yaml) to the organization name, run `python scripts/se.py generate` and merge the result through a PR. From then on, CODEOWNERS assigns required reviews to `@<org>/staff`. Student teams contribute from forks under [ADR-003](../system/adr/0003-docker-delivery.md).
 
 ## 2. General
 
@@ -36,10 +36,10 @@ This guide is for the course staff only. The repository belongs to a GitHub orga
 | Restrict deletions | On |
 | Require linear history | On |
 | Require a pull request before merging | On: required approvals = 1; dismiss stale pull request approvals when new commits are pushed; require review from Code Owners; require conversation resolution before merging; allowed merge methods = Squash |
-| Require status checks to pass | On: `ci-ok`; **Require branches to be up to date before merging** off |
+| Require status checks to pass | On: `ci-ok` and `team-ownership`; **Require branches to be up to date before merging** off |
 | Block force pushes | On |
 
-The `ci-ok` check appears in the list after CI has run once.
+Both checks must run before selection. See the [delivery guide](ci-cd.md) for rollout.
 
 ## 4. Code security
 
@@ -56,7 +56,7 @@ The **Sync teams** workflow keeps the organization's teams in line with the cata
 | Team | Access |
 | --- | --- |
 | `staff` | Maintain |
-| Team of an active or proposed service | Write |
+| Team of an active or proposed service | Read |
 | Team of a frozen or retired service | Read |
 
 Teams that are not in the catalog, such as `coaches`, are never changed.
@@ -80,8 +80,8 @@ Teams that are not in the catalog, such as `coaches`, are never changed.
 ### Day to day
 
 1. Add each member's GitHub username to `members` in [`catalog/services.yaml`](../../catalog/services.yaml), run `python scripts/se.py generate` and merge the result through a PR. **Sync teams** runs on its own after the merge, and its summary lists every invitation and removal.
-2. Members get an invitation by email and on GitHub. A team's review counts only after its members accept the invitation; until a team has members in the catalog, its folders are reviewed by staff.
-3. Coaches go in a `coaches` team created by hand, with the **Triage** role on this repository (**Settings → Collaborators and teams**).
+2. Members get an invitation by email and on GitHub. Students review their teammates’ PRs. Staff provide the required code owner approval.
+3. Include coaches who approve and merge PRs in the staff roster. Review existing direct permissions separately when moving to forks.
 4. When the token expires, create a new one and replace the secret.
 
 ## 7. Labels

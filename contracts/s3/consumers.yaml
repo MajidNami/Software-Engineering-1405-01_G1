@@ -1,0 +1,9 @@
+consumers:
+  - team: S2
+    needs: [S2:N-03]
+  - team: S4
+    needs: [S4:N-03]
+  - team: S5A
+    needs: [S5A:N-03, S5A:N-04, S5A:N-08]
+  - team: S5B
+    needs: [S5B:N-02, S5B:N-08]

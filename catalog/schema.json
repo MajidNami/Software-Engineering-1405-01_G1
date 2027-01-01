@@ -4,8 +4,9 @@
   "description": "Schema for catalog/services.yaml. Checked by `python scripts/se.py check`.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["term", "org", "staff", "services"],
+  "required": ["term", "org", "staff", "services", "registration"],
   "properties": {
+    "registration": { "enum": ["warn", "strict"] },
     "term": {
       "type": "string",
       "pattern": "^[0-9]{4}-[12]$"
@@ -62,7 +63,8 @@
           "items": { "$ref": "#/$defs/github_user" }
         },
         "port": { "type": "integer", "minimum": 9101, "maximum": 9199 },
-        "stack": { "enum": ["django", "mock"] }
+        "stack": { "enum": ["docker", "mock"] },
+        "implementation": { "enum": ["pending", "development"] }
       }
     }
   }
