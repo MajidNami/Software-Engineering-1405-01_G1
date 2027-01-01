@@ -218,8 +218,13 @@ def command(args):
     if names:
         teams = [t for t in teams if t.folder in names]
         if len(teams) != len(set(names)):
-            print("Unknown team")
+            folders = ", ".join(t.folder for t in cat.folder_teams)
+            print(f"Unknown team folder. Use one of: {folders}")
             return 1
+        for team in teams:
+            if not team.has_code:
+                print(f"{team.folder} has no code yet. Create it with: python scripts/se.py new-service {team.folder}")
+                return 1
     else:
         teams = [t for t in teams if t.has_code]
     if not teams:

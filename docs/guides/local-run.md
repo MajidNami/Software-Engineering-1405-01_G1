@@ -18,7 +18,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r scripts/requirements.txt
 ```
 
-Activate it again in every new terminal. All commands in this guide use it. If PowerShell refuses to run the activation script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+Activate it again in every new terminal. All commands in this guide use it. On Linux and macOS, if `python` is not found, run the first command with `python3`; after the activation, `python` works. If PowerShell refuses to run the activation script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
 ## Start your service
 
@@ -76,7 +76,7 @@ Build on your Phase 4 work: the models follow `docs/design/data-model.md`, and t
 | `python scripts/se.py up` | Build and run every service that has code |
 | `python scripts/se.py up s4` | Build and run one service and its database |
 | `python scripts/se.py down` | Stop everything started by `up` |
-| `python scripts/se.py mock c1` | Run a mock of a published contract on that service's port |
+| `python scripts/se.py mock s5a` | Run a mock of a published contract on that service's port |
 | `python scripts/se.py fix s4` | Format a service's Python code before opening a PR |
 
 ## Running a Django service without Docker

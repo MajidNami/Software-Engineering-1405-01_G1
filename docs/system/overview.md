@@ -30,7 +30,7 @@ flowchart LR
 | Look and feel | A shared UI package (Vazirmatn font, right-to-left layout) installed in the service template |
 | Local runs | `python scripts/se.py up` for the whole system, `python scripts/se.py up s4` for one service; see the [guide](../guides/local-run.md) |
 
-The gateway, the core and the shared UI package live in [`platform/`](../../platform/). Each team's local port is listed in the catalog: teams from `9101`, mocks of staff-maintained services from `9121`.
+The gateway, the core and the shared UI package live in [`platform/`](../../platform/), where the course staff publish them before Phase 6. Until then, each service is opened on its own port. Each team's local port is listed in the catalog: teams from `9101`, mocks of staff-maintained services from `9121`.
 
 ## Architecture decisions
 
