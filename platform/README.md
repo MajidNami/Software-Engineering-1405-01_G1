@@ -1,6 +1,6 @@
 # Platform
 
-This folder holds the shared components every service relies on. They are owned by the course staff:
+This folder is for the shared components every service relies on. The course staff maintain them and publish them before Phase 6:
 
 | Folder | Contents |
 | --- | --- |

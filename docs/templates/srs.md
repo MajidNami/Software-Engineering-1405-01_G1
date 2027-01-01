@@ -168,7 +168,7 @@ From Phase 3: the cross-service needs table, with one new first column for the n
 - When needed: at request time, or on every change in the provider.
 - Behavior when unavailable: stop and inform the user (fail-closed), or continue with less data (graceful degradation), and how.
 - In Phase 2 description: Yes, or New need.
-Other teams refer to a row as <your code>:N-01. In Phase 4, each row becomes one Contract request issue.
+Other teams refer to a row as <your code>:N-01. In Phase 4, each row becomes one request in the coordination forum on Courses.
 -->
 
 | ID | Provider | Data or capability | When needed | Related to | Behavior when unavailable | In Phase 2 description |

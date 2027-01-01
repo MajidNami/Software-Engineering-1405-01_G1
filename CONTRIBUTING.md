@@ -34,7 +34,7 @@ The PR template asks five short questions. Questions 1, 2 and 4 are required and
 | # | Question |
 | --- | --- |
 | 1 | What changed and why |
-| 2 | Related work: task key on the team board or issue number (`Closes #12`) |
+| 2 | Related work: task key on the team board, for example `S4-12` |
 | 3 | Tests added or run |
 | 4 | Use of AI: whether it was used, for what, and how its output was checked |
 | 5 | For UI changes, screenshots before and after |
@@ -71,20 +71,7 @@ Content checks (build, tests, contracts and secrets) always block a merge. Form 
 
 ## Working with other teams
 
-Every conversation between two teams is an issue created from a form, and only what is recorded in the issue counts. There are four forms: contract request, contract change request, integration bug and boundary question. Blank issues are disabled; general course questions belong on the course forum.
-
-Labels are applied automatically: `svc:` from the paths a PR changes, and `provider:` and `consumer:` from the issue form. A `status:` label tracks each request:
-
-| Label | Meaning |
-| --- | --- |
-| `status:registered` | Recorded in the team's documents, not yet sent to the provider |
-| `status:negotiating` | The two teams are discussing the request |
-| `status:accepted` | Accepted by the provider, not yet published in the contract |
-| `status:published` | Published in a contract version |
-| `status:changed-or-rejected` | Changed or rejected, with a reason |
-| `status:escalated` | Escalated to the course staff |
-
-How contracts are published and versioned is described in [`contracts/README.md`](contracts/README.md).
+Requests and discussions between teams take place in the service coordination forum on Courses. Their results are recorded in this repository, in the provider's contract. [`contracts/README.md`](contracts/README.md) describes the steps and the contract versions. Course questions also belong on Courses.
 
 ## Documents
 

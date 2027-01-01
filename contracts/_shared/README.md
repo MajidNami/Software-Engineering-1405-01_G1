@@ -35,4 +35,4 @@ These follow what Django REST Framework does by default, so a Django service mee
 
 ## Notifying other services
 
-When a consumer needs to know about a change, such as a newly published item, the provider sends it a `POST` with a JSON body. The two teams agree on the body and the address in the request issue, and the provider describes it under `webhooks` in its contract. See `foodPublished` in the example.
+When a consumer needs to know about a change, such as a newly published item, the provider sends it a `POST` with a JSON body. The two teams agree on the body and the address in the forum, and the provider describes it under `webhooks` in its contract. See `foodPublished` in the example.

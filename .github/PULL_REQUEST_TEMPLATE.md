@@ -6,7 +6,7 @@
 
 ## 2. Related work
 
-<!-- Task key on the team board or issue number, for example "Closes #12". -->
+<!-- Task key on the team board, for example "S4-12". -->
 
 ## 3. Tests
 

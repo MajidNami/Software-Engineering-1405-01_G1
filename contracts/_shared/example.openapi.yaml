@@ -134,7 +134,7 @@ webhooks:
       summary: A food was published
       description: >-
         LF sends this POST to each team that asked for it, at the address that team gave in its
-        request issue, when a suggestion is approved or the team adds a food.
+        request, when a suggestion is approved or the team adds a food.
       tags: [foods]
       requestBody:
         required: true

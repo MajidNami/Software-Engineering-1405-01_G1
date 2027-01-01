@@ -1,6 +1,6 @@
 # Docker contract for student teams
 
-Use any framework, database and workers. The course tools use Docker Compose to build and test each team. Install the Python tools from the [local guide](local-run.md) and Docker with Compose v2.24 or newer.
+Django is the default, and the course staff support it. A team can choose another framework if it gives the reason in its ADR-001; the database and the workers are the team's choice. The course tools use Docker Compose to build and test each team. Install the Python tools from the [local guide](local-run.md) and Docker with Compose v2.24 or newer.
 
 For Django, [`new-service`](local-run.md#start-your-service) creates a project that already meets this contract. For another stack, supply the same interface in your own folder; the [Django skeleton](../../services/_template/) is a working example. Check your Compose file with `python scripts/se.py validate s4`.
 
