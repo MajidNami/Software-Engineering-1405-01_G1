@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Course repository tool: one command line for Linux, macOS and Windows.
 
+    python scripts/se.py new-service s4     create the Django project of a service
     python scripts/se.py check              check the repository before you open a PR
     python scripts/se.py fix [s4 ...]       format Python code of service folders
     python scripts/se.py up [s4 ...]        run the system (or some services) with Docker
     python scripts/se.py down               stop everything started by up
     python scripts/se.py mock s5            run a mock of a published contract
     python scripts/se.py generate           (staff) rebuild files generated from the catalog
-    python scripts/se.py new-service s4     (staff) add code skeleton to a service folder
 
 Install the tool's packages once: pip install -r scripts/requirements.txt
 """
@@ -458,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("mock", help="run a mock server from a published contract")
     p.add_argument("service", help="service folder, e.g. s5a or c1")
     sub.add_parser("generate", help="(staff) rebuild files generated from catalog/services.yaml")
-    p = sub.add_parser("new-service", help="(staff) add the code skeleton from services/_template")
+    p = sub.add_parser("new-service", help="create the Django project of a service from services/_template")
     p.add_argument("folder", help="team folder from the catalog, e.g. s4")
 
     args = parser.parse_args(argv)

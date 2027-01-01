@@ -2,18 +2,7 @@
 
 Use any framework, database and workers. The course tools use Docker Compose to build and test each team. Install the Python tools from the [local guide](local-run.md) and Docker with Compose v2.24 or newer.
 
-## Start a team
-
-For Django, run the following from the repository root, substituting your team code.
-
-```bash
-python scripts/se.py new-service s4
-python scripts/se.py validate s4
-python scripts/se.py test s4
-python scripts/se.py up s4
-```
-
-The generator fills missing files and preserves existing work. For another stack, supply the same interface in your own folder. See the [Django skeleton](../../services/_template/) for an example. The generator replaces the placeholders with actual team codes and ports.
+For Django, [`new-service`](local-run.md#start-your-service) creates a project that already meets this contract. For another stack, supply the same interface in your own folder; the [Django skeleton](../../services/_template/) is a working example. Check your Compose file with `python scripts/se.py validate s4`.
 
 ## Required interface
 

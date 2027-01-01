@@ -16,6 +16,37 @@ Install the tool's dependencies once:
 pip install -r scripts/requirements.txt
 ```
 
+## Start your service
+
+1. Create the Django project in your team's folder. One member does this once per team; existing files are kept.
+
+   ```bash
+   python scripts/se.py new-service s4
+   ```
+
+2. Run the service with its database, then open <http://localhost:9104/health/>. Each team's port is in the [services table](../../README.md).
+
+   ```bash
+   python scripts/se.py up s4
+   ```
+
+3. Install the packages on your machine as well, for Django's own commands, and create your first app:
+
+   ```bash
+   cd services/s4
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt -r requirements-dev.txt
+   cd src
+   python manage.py startapp trails
+   ```
+
+   Add the app to `INSTALLED_APPS` in `src/config/settings.py` and its addresses to `src/config/urls.py`. After you change the models, run `python manage.py makemigrations`.
+
+4. Run `up s4` again to see your changes; it also applies the migrations. Before opening a PR, run `python scripts/se.py test s4`.
+
+Put your tests in `services/s4/tests/`. To change local settings, such as the address of a service you call, copy `.env.example` to `.env`. Never commit `.env`.
+
 ## Commands
 
 | Command | What it does |
@@ -32,20 +63,12 @@ pip install -r scripts/requirements.txt
 | `python scripts/se.py mock c1` | Run a mock of a published contract on that service's port |
 | `python scripts/se.py fix s4` | Format a service's Python code before opening a PR |
 
-After `up s4`, the service listens on its own port, for example `http://localhost:9104/health/`. Each team's port is in the [services table](../../README.md).
-
 ## Running a Django service without Docker
 
-For fast iteration, you can run a service without Docker, using a local SQLite database:
+For quick changes, you can run a service without Docker, using a local SQLite database. With the virtual environment of step 3 active, in `services/s4`:
 
 ```bash
-cd services/s4
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt -r requirements-dev.txt
 python src/manage.py migrate
 python src/manage.py runserver 9104
 pytest                            # the service's tests
 ```
-
-Put local settings in a `.env` file created from `.env.example`. Never commit `.env`.

@@ -51,7 +51,7 @@ This table is generated from [`catalog/services.yaml`](catalog/services.yaml). S
    python scripts/se.py check
    ```
 
-3. For implementation, read the [Docker contract](docs/guides/docker.md) and [CI and delivery guide](docs/guides/ci-cd.md).
+3. To start the code of your service, follow [Start your service](docs/guides/local-run.md#start-your-service).
 4. Before your first change, read the [contribution guide](CONTRIBUTING.md) and the [Git guide](docs/guides/git.md).
 
 Phase descriptions, deadlines and official submissions are on Courses. This repository is where the engineering work and the collaboration between teams happen.

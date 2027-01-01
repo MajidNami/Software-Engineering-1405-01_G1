@@ -14,6 +14,8 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.staticfiles",
+    "rest_framework",
+    # Your apps go here, for example "trails".
 ]
 
 MIDDLEWARE = [
@@ -23,6 +25,22 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "APP_DIRS": True,
+        "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+    },
+]
+
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PAGINATION_CLASS": "config.pagination.Pagination",
+}
+
+# Address of each service this one calls, for example:
+# S5A_URL = os.environ.get("S5A_URL", "")
 
 # Each service owns its database. Without POSTGRES_HOST (tests, quick local runs)
 # a local SQLite file is used; it is ignored by git.
