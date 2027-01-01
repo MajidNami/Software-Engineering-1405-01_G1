@@ -31,7 +31,7 @@ class Runtime(unittest.TestCase):
         service.mkdir()
         for filename in ("README.md", "Dockerfile", ".dockerignore", ".env.example"):
             (service / filename).touch()
-        model = yaml.safe_load(catalog.fill((catalog.TEMPLATE_DIR / "compose.yaml").read_text(), team))
+        model = yaml.safe_load(catalog.fill((catalog.TEMPLATE_DIR / "compose.yaml").read_text(encoding="utf-8"), team))
         model["services"]["s1-worker"] = {"build": ".", "networks": ["s1-private"]}
         (service / "compose.yaml").write_text(yaml.safe_dump(model))
         self.export = self.root / "verified"
@@ -81,7 +81,7 @@ class Runtime(unittest.TestCase):
             release.publish("s1", self.export)
         self.assertEqual(sum("build" in cmd for cmd in self.calls), 1)
         self.assertEqual(sum("push" in cmd for cmd in self.calls), 2)
-        self.assertIn("ghcr.io/course/se1-s1-worker@sha256:" + "c" * 64, summary.read_text())
+        self.assertIn("ghcr.io/course/se1-s1-worker@sha256:" + "c" * 64, summary.read_text(encoding="utf-8"))
 
     def test_down_works_with_an_invalid_project(self):
         (self.root / "s1/compose.yaml").write_text("servicez: {}")

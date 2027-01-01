@@ -22,7 +22,7 @@ class Project(unittest.TestCase):
         for path in ("catalog", "scripts", "services/_template"):
             shutil.copytree(ROOT / path, self.repo / path, ignore=shutil.ignore_patterns("__pycache__"))
         self.catalog = self.repo / "catalog/services.yaml"
-        self.roster = yaml.safe_load(self.catalog.read_text())
+        self.roster = yaml.safe_load(self.catalog.read_text(encoding="utf-8"))
         self.team = self.roster["services"][0]["teams"][0]
         self.team["members"] = ["Alice"]
         self.roster["registration"] = "warn"
