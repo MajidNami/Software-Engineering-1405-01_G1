@@ -342,7 +342,7 @@ def codeowners(cat: Catalog) -> str:
             "# The staff team reviews upstream changes. Student teams use forks."
         )
     lines += [
-        "# Staff review upstream changes. The team-ownership status checks PR authors.",
+        "# Course staff review every change. CI checks that a PR stays in the folders of its author's team.",
         "",
     ]
     lines += [f"{p.ljust(width)}{o}" for p, o in rules]

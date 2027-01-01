@@ -72,6 +72,29 @@ jobs:
       - run: pip install -r scripts/requirements.txt
       - run: python scripts/ci.py pr-check
 
+  ownership:
+    name: Team folders
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      # The script and the member lists come from main. The PR is only compared, never run.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - name: Fetch the commits of the PR
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/$NUMBER/head"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/requirements.txt
+      - name: The PR changes only the folders of its author's team
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/ownership.py
+
   template:
     needs: changes
     if: needs.changes.outputs.template == 'true'
@@ -155,7 +178,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: ${{ !cancelled() }}
-    needs: [changes, hygiene, pr-form, services, contracts, template, integration]
+    needs: [changes, hygiene, pr-form, ownership, services, contracts, template, integration]
     runs-on: ubuntu-latest
     steps:
       - name: All checks for changed paths passed

@@ -36,10 +36,10 @@ This guide is for the course staff only. The repository belongs to a GitHub orga
 | Restrict deletions | On |
 | Require linear history | On |
 | Require a pull request before merging | On: required approvals = 1; dismiss stale pull request approvals when new commits are pushed; require review from Code Owners; require conversation resolution before merging; allowed merge methods = Squash |
-| Require status checks to pass | On: `ci-ok` and `team-ownership`; **Require branches to be up to date before merging** off |
+| Require status checks to pass | On: `ci-ok`; **Require branches to be up to date before merging** off |
 | Block force pushes | On |
 
-Both checks must run before selection. See the [delivery guide](ci-cd.md) for rollout.
+`ci-ok` collects the results of every other check.
 
 ## 4. Code security
 
