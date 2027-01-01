@@ -1,0 +1,750 @@
+openapi: 3.1.0
+info:
+  title: S7 Heritage & History API (میراث و تاریخ)
+  version: 0.1.0
+  description: |
+    قرارداد رسمی سرویس S7 (تیم QuadCore) برای ارائه شناسنامه آثار تاریخی،
+    میراث ناملموس، فرهنگ نام‌های تاریخی، دوره‌ها، اقلام گنجینه و رخدادهای مرتبط.
+    قواعد DRF: احراز هویت با Bearer، صفحه‌بندی با page/page_size، تاریخ با +03:30 و مختصات GeoJSON به ترتیب [longitude, latitude].
+servers:
+  - url: http://localhost:9109/api/v1/s7
+    description: محیط توسعه محلی (Docker)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /heritage-sites/{id}:
+    get:
+      summary: دریافت آخرین نسخه منتشرشده شناسنامه اثر تاریخی
+      description: برای آثار حساس (is_sensitive=true)، مختصات دقیق (geom) فقط به نقش پژوهشگر مجاز برگردانده می‌شود و سایر نقش‌ها approximate_geom دریافت می‌کنند.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 101
+      responses:
+        "200":
+          description: شناسنامه اثر با موفقیت بازیابی شد.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeritageSite"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /heritage-sites/{id}/visiting-info:
+    get:
+      summary: دریافت ساعت کاری، تعطیلی‌های استثنایی و شرایط بازدید اثر (نیاز S2:N-05)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 101
+      responses:
+        "200":
+          description: اطلاعات بازدید اثر.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  site_id:
+                    type: integer
+                    example: 101
+                  place_id:
+                    type: string
+                    nullable: true
+                    example: "c1-place-isfahan-naqsh"
+                  current_status:
+                    type: string
+                    enum: [open, closed_restoration, closed_damage]
+                    example: open
+                  visiting_hours:
+                    type: string
+                    nullable: true
+                    example: "همه‌روزه ۰۹:۰۰ تا ۱۸:۰۰"
+                  visiting_conditions:
+                    type: string
+                    nullable: true
+                    example: "عکاسی بدون فلش مجاز است."
+                  exceptional_closures:
+                    type: array
+                    items:
+                      type: string
+                      example: "۱۴۰۵-۱۰-۲۰: تعطیل به دلیل مرمت اضطراری"
+                  updated_at:
+                    type: string
+                    format: date-time
+                    example: "2026-12-30T14:30:00+03:30"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /intangible-heritage:
+    get:
+      summary: فهرست عناصر منتشرشده میراث ناملموس (نیاز S3:N-02)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: فهرست صفحه‌بندی‌شده میراث ناملموس.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedIntangibleHeritage"
+
+  /intangible-heritage/{id}:
+    get:
+      summary: دریافت جزئیات یک عنصر میراث ناملموس بر اساس شناسه (نیاز S3:N-02)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 205
+      responses:
+        "200":
+          description: جزئیات عنصر میراث ناملموس.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntangibleHeritage"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /periods:
+    get:
+      summary: دریافت فهرست دوره‌های تاریخی با بازه استاندارد EDTF
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: فهرست دوره‌های تاریخی.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 1
+                  next:
+                    type: string
+                    nullable: true
+                    example: null
+                  previous:
+                    type: string
+                    nullable: true
+                    example: null
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Period"
+
+  /historical-names/match:
+    get:
+      summary: تطبیق نام تاریخی با تفکیک نتایج قطعی و احتمالی (نیاز S1 و S8)
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "اصفهان"
+        - name: period_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: lon
+          in: query
+          required: false
+          schema:
+            type: number
+            example: 51.6776
+        - name: lat
+          in: query
+          required: false
+          schema:
+            type: number
+            example: 32.6577
+      responses:
+        "200":
+          description: نتایج تطبیق نام تاریخی.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  certain:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HistoricalNameMatch"
+                  probable:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HistoricalNameMatch"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /heritage-sites/nearby:
+    post:
+      summary: جست‌وجوی مکانی آثار تاریخی نزدیک یک مسیر (نیاز S6A:N-05)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [route_geometry, radius_km]
+              properties:
+                route_geometry:
+                  $ref: "#/components/schemas/GeoJSONLineString"
+                radius_km:
+                  type: number
+                  minimum: 0.1
+                  maximum: 5.0
+                  example: 1.5
+      responses:
+        "200":
+          description: فهرست آثار ملموس در شعاع درخواستی (با رعایت محدودیت حساسیت).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HeritageSiteSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /archive-items:
+    get:
+      summary: فهرست اقلام گنجینه (اسناد، عکس‌های تاریخی و نقشه‌های زمین‌مرجع‌شده)
+      parameters:
+        - name: site_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: period_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: item_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [document, photo, newspaper, map]
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: فهرست صفحه‌بندی‌شده اقلام گنجینه منتشرشده.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 1
+                  next:
+                    type: string
+                    nullable: true
+                    example: null
+                  previous:
+                    type: string
+                    nullable: true
+                    example: null
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ArchiveItem"
+
+  /damage-reports:
+    post:
+      summary: دریافت گزارش آسیب از سرویس S5 برای بازبینی در S7 (نیاز S5A/S5B)
+      description: بر پایه external_damage_report_id تکرارناپذیر (idempotent) است.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [external_damage_report_id, site_id, reporter_user_id, description, reported_at]
+              properties:
+                external_damage_report_id:
+                  type: string
+                  example: "s5-dmg-9921"
+                site_id:
+                  type: integer
+                  example: 101
+                reporter_user_id:
+                  type: string
+                  example: "usr-452"
+                description:
+                  type: string
+                  example: "ترک‌خوردگی در طاق ورودی شرقی"
+                media_ids:
+                  type: array
+                  items:
+                    type: string
+                  example: ["s5-media-881"]
+                reported_at:
+                  type: string
+                  format: date-time
+                  example: "2026-12-30T11:00:00+03:30"
+      responses:
+        "201":
+          description: گزارش آسیب ثبت و در صف بازبینی قرار گرفت.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  external_damage_report_id:
+                    type: string
+                    example: "s5-dmg-9921"
+                  status:
+                    type: string
+                    example: pending_review
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /media-events/hidden:
+    post:
+      summary: دریافت اعلان پنهان‌شدن یا حذف رسانه از سرویس S5 (نیاز S5B:N-06)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id, media_id, status, occurred_at]
+              properties:
+                event_id:
+                  type: string
+                  example: "s5-evt-7741"
+                media_id:
+                  type: string
+                  example: "s5-media-881"
+                status:
+                  type: string
+                  enum: [hidden, deleted]
+                  example: hidden
+                occurred_at:
+                  type: string
+                  format: date-time
+                  example: "2026-12-30T12:15:00+03:30"
+      responses:
+        "200":
+          description: اعلان دریافت و رسانه از نمایش عمومی S7 حذف شد.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  acknowledged:
+                    type: boolean
+                    example: true
+
+webhooks:
+  heritageSiteClosurePublished:
+    post:
+      summary: اطلاع‌رسانی تعطیلی اثر تاریخی به سرویس S4 (نیاز S4:N-06)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [notice_id, site_id, status, message, severity, valid_from]
+              properties:
+                notice_id:
+                  type: string
+                  example: "s7-closure-501"
+                site_id:
+                  type: integer
+                  example: 101
+                place_id:
+                  type: string
+                  nullable: true
+                  example: "c1-place-isfahan-naqsh"
+                area_geom:
+                  $ref: "#/components/schemas/GeoJSONPoint"
+                status:
+                  type: string
+                  enum: [closed_restoration, closed_damage]
+                  example: closed_damage
+                severity:
+                  type: string
+                  enum: [low, medium, high]
+                  example: high
+                message:
+                  type: string
+                  example: "بنا به دلیل آسیب سازه‌ای تا اطلاع ثانوی تعطیل است."
+                valid_from:
+                  type: string
+                  format: date-time
+                  example: "2026-12-30T15:00:00+03:30"
+                valid_until:
+                  type: string
+                  format: date-time
+                  nullable: true
+                  example: null
+      responses:
+        "200":
+          description: دریافت اطلاعیه توسط S4 تأیید شد.
+
+  heritageReferenceChanged:
+    post:
+      summary: اطلاع‌رسانی تغییر یا حذف قطعی مرجع تاریخی به S1، S8A و S8B (نیاز S8A:N-08 و S8B:N-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id, reference_type, reference_id, change_type, occurred_at]
+              properties:
+                event_id:
+                  type: string
+                  example: "s7-evt-3091"
+                reference_type:
+                  type: string
+                  enum: [heritage_site, archive_item]
+                  example: heritage_site
+                reference_id:
+                  type: integer
+                  example: 101
+                change_type:
+                  type: string
+                  enum: [updated, permanently_deleted]
+                  example: updated
+                version_number:
+                  type: integer
+                  nullable: true
+                  example: 3
+                occurred_at:
+                  type: string
+                  format: date-time
+                  example: "2026-12-30T16:00:00+03:30"
+      responses:
+        "200":
+          description: دریافت رخداد تأیید شد.
+
+  damageReportReviewed:
+    post:
+      summary: ارسال نتیجه بررسی گزارش آسیب به سرویس S5A (نیاز S5A:N-05)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [external_damage_report_id, status, reviewed_at]
+              properties:
+                external_damage_report_id:
+                  type: string
+                  example: "s5-dmg-9921"
+                status:
+                  type: string
+                  enum: [approved, rejected]
+                  example: approved
+                rejection_reason:
+                  type: string
+                  nullable: true
+                  example: null
+                reviewed_at:
+                  type: string
+                  format: date-time
+                  example: "2026-12-30T17:00:00+03:30"
+      responses:
+        "200":
+          description: دریافت نتیجه توسط S5A تأیید شد.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  responses:
+    BadRequest:
+      description: خطای اعتبارسنجی ورودی (قالب DRF به تفکیک فیلد)
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties:
+              type: array
+              items:
+                type: string
+            example:
+              route_geometry: ["INVALID_GEOMETRY: هندسه مسیر معتبر نیست."]
+    NotFound:
+      description: منبع درخواستی یافت نشد.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+                example: "Not found."
+
+  schemas:
+    GeoJSONPoint:
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          type: string
+          enum: [Point]
+        coordinates:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+          example: [51.6776, 32.6577]
+
+    GeoJSONLineString:
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          type: string
+          enum: [LineString]
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+            minItems: 2
+            maxItems: 2
+          example: [[51.6700, 32.6500], [51.6800, 32.6600]]
+
+    Period:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        code:
+          type: string
+          example: "safavid"
+        title:
+          type: string
+          example: "دوره صفویه"
+        start_edtf:
+          type: string
+          example: "1501"
+        end_edtf:
+          type: string
+          example: "1736"
+
+    HeritageSite:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        slug:
+          type: string
+          example: "naqsh-e-jahan-square"
+        title:
+          type: string
+          example: "میدان نقش جهان"
+        description:
+          type: string
+          nullable: true
+          example: "میدان مرکزی تاریخی شهر اصفهان از دوره صفویه."
+        site_type:
+          type: string
+          enum: [building, site, fabric, intangible]
+          example: fabric
+        period_id:
+          type: integer
+          example: 1
+        place_id:
+          type: string
+          nullable: true
+          example: "c1-place-isfahan-naqsh"
+        encyclopedia_article_id:
+          type: string
+          nullable: true
+          example: "c2-art-naqsh"
+        current_status:
+          type: string
+          enum: [open, closed_restoration, closed_damage]
+          example: open
+        is_sensitive:
+          type: boolean
+          example: false
+        geom:
+          nullable: true
+          $ref: "#/components/schemas/GeoJSONPoint"
+        approximate_geom:
+          nullable: true
+          $ref: "#/components/schemas/GeoJSONPoint"
+        source_reference:
+          type: string
+          example: "فهرست آثار ملی ایران، شماره ۱۰۲"
+        current_version:
+          type: integer
+          example: 2
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-12-30T14:30:00+03:30"
+
+    HeritageSiteSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        title:
+          type: string
+          example: "میدان نقش جهان"
+        site_type:
+          type: string
+          example: fabric
+        is_sensitive:
+          type: boolean
+          example: false
+        public_geom:
+          $ref: "#/components/schemas/GeoJSONPoint"
+
+    IntangibleHeritage:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 205
+        title:
+          type: string
+          example: "آیین قالی‌شویان مشهد اردهال"
+        description:
+          type: string
+          example: "مراسم سنتی سالانه در دومین جمعه مهرماه."
+        place_id:
+          type: string
+          nullable: true
+          example: "c1-place-kashan"
+        source_reference:
+          type: string
+          example: "فهرست میراث ناملموس یونسکو"
+
+    PaginatedIntangibleHeritage:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 1
+        next:
+          type: string
+          nullable: true
+          example: null
+        previous:
+          type: string
+          nullable: true
+          example: null
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntangibleHeritage"
+
+    HistoricalNameMatch:
+      type: object
+      properties:
+        historical_name:
+          type: string
+          example: "سپاهان"
+        place_id:
+          type: string
+          nullable: true
+          example: "c1-place-isfahan"
+        site_id:
+          type: integer
+          nullable: true
+          example: 101
+        period_id:
+          type: integer
+          example: 1
+        certainty:
+          type: string
+          enum: [certain, probable]
+          example: certain
+
+    ArchiveItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 301
+        site_id:
+          type: integer
+          nullable: true
+          example: 101
+        period_id:
+          type: integer
+          nullable: true
+          example: 1
+        media_id:
+          type: string
+          example: "s5-media-550"
+        item_type:
+          type: string
+          enum: [document, photo, newspaper, map]
+          example: photo
+        title:
+          type: string
+          example: "عکس تاریخی عالی‌قاپو"
+        date_edtf:
+          type: string
+          example: "1910~"
+        rights_status:
+          type: string
+          example: "public_domain"
+        approved_location:
+          nullable: true
+          $ref: "#/components/schemas/GeoJSONPoint"
+        approved_heading_degrees:
+          type: number
+          nullable: true
+          example: 145.0
