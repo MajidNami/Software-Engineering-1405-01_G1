@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Course repository tool: one command line for Linux, macOS and Windows.
 
+    python scripts/se.py new-service s4     create the Django project of a service
     python scripts/se.py check              check the repository before you open a PR
     python scripts/se.py fix [s4 ...]       format Python code of service folders
     python scripts/se.py up [s4 ...]        run the system (or some services) with Docker
     python scripts/se.py down               stop everything started by up
     python scripts/se.py mock s5            run a mock of a published contract
     python scripts/se.py generate           (staff) rebuild files generated from the catalog
-    python scripts/se.py new-service s4     (staff) add code skeleton to a service folder
 
 Install the tool's packages once: pip install -r scripts/requirements.txt
 """
@@ -376,13 +376,14 @@ def cmd_new_service(args: argparse.Namespace) -> int:
             shutil.copy2(src, dst)
         print(f"  created {rel(dst)}")
         created += 1
-    print(f"se.py new-service {team.folder}: {created} files created")
+    print(f"se.py new-service {team.folder}: {created} files created, existing files unchanged")
+    print(f"Next: python scripts/se.py up {team.folder}")
     return 0
 
 
 def folders_or_all(cat: cat_mod.Catalog, names: list[str]) -> list[cat_mod.Team] | None:
     if not names:
-        return [t for t in cat.folder_teams if (cat_mod.SERVICES_DIR / t.folder / "compose.yaml").is_file()]
+        return [t for t in cat.folder_teams if t.has_code]
     teams = []
     for name in names:
         team = cat.team(name)
@@ -415,10 +416,13 @@ def cmd_mock(args: argparse.Namespace) -> int:
             f"{team.port}:4010",
             "-v",
             f"{ROOT.resolve()}:/repo:ro",
-            "stoplight/prism:5",
+            "stoplight/prism:5.15.10",
             "mock",
             "-h",
             "0.0.0.0",
+            # In its default multiprocess mode, this version stops with an error at startup.
+            "--multiprocess",
+            "false",
             f"/repo/{inside}",
         ]
     )
@@ -453,12 +457,12 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("services", nargs="*", help="service folders, e.g. s4")
         if action == "test":
             p.add_argument("--export", type=Path, help="save verified runtime images for delivery")
-    sub.add_parser("integration", help="check all teams in development together")
+    sub.add_parser("integration", help="check all services that have code together")
     sub.add_parser("down", help="stop everything started by up")
     p = sub.add_parser("mock", help="run a mock server from a published contract")
     p.add_argument("service", help="service folder, e.g. s5a or c1")
     sub.add_parser("generate", help="(staff) rebuild files generated from catalog/services.yaml")
-    p = sub.add_parser("new-service", help="(staff) add the code skeleton from services/_template")
+    p = sub.add_parser("new-service", help="create the Django project of a service from services/_template")
     p.add_argument("folder", help="team folder from the catalog, e.g. s4")
 
     args = parser.parse_args(argv)

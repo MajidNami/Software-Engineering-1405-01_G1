@@ -63,8 +63,7 @@
           "items": { "$ref": "#/$defs/github_user" }
         },
         "port": { "type": "integer", "minimum": 9101, "maximum": 9199 },
-        "stack": { "enum": ["docker", "mock"] },
-        "implementation": { "enum": ["pending", "development"] }
+        "stack": { "enum": ["docker", "mock"] }
       }
     }
   }

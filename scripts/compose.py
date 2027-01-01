@@ -16,8 +16,9 @@ import catalog
 
 SERVICE_FIELDS = set("""
 build image command entrypoint environment env_file depends_on healthcheck networks ports
-profiles volumes working_dir user restart init stop_grace_period expose read_only
+profiles volumes extra_hosts working_dir user restart init stop_grace_period expose read_only
 """.split())
+HOST_GATEWAY = "host.docker.internal:host-gateway"  # lets a container reach mocks on the host
 
 
 def require(condition, message):
@@ -97,6 +98,8 @@ def validate(team):
         if "build" in config:
             validate_build(config["build"], root, name)
         validate_environment(config, name)
+        require(config.get("extra_hosts", [HOST_GATEWAY]) == [HOST_GATEWAY],
+                f"{name}: extra_hosts may contain only {HOST_GATEWAY}")
         expected = ["test"] if name == test else []
         require(config.get("profiles", []) == expected, f"{name}: expected profiles {expected}")
         networks = config.get("networks", ["default"])
@@ -117,11 +120,13 @@ def validate(team):
 
 
 @contextmanager
-def project(teams, name):
+def project(teams, name, free_ports=False):
     with tempfile.TemporaryDirectory() as tmp:
         includes = []
         for team in teams:
             root, model = validate(team)
+            if free_ports:  # so that a test can run while `up` uses the port of the team
+                model["services"][team.folder + "-web"]["ports"] = ["127.0.0.1::8000"]
             # Give Compose the exact checked model. Keep relative paths anchored in the team folder.
             path = Path(tmp) / f"{team.folder}.json"
             path.write_text(json.dumps(model), encoding="utf-8")
@@ -133,10 +138,13 @@ def project(teams, name):
         yield cmd
 
 
-def health(team):
+def health(cmd, team):
+    address = subprocess.run([*cmd, "port", team.folder + "-web", "8000"],
+                             check=True, capture_output=True, text=True).stdout
+    port = int(address.rpartition(":")[2])
     deadline = time.monotonic() + 45
     while True:
-        conn = http.client.HTTPConnection("127.0.0.1", team.port, timeout=3)
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
             conn.request("GET", "/health/")
             status = conn.getresponse().status
@@ -153,17 +161,20 @@ def health(team):
         time.sleep(2)
 
 
+def down():
+    # By project name, so that an invalid compose.yaml of one team cannot block it.
+    subprocess.run(["docker", "compose", "-p", "se1", "down", "--remove-orphans"], cwd=catalog.ROOT, check=True)
+
+
 def execute(teams, action, export=None):
     ephemeral = action in {"test", "integration"}
     name = f"se1-check-{uuid.uuid4().hex[:12]}" if ephemeral else "se1"
-    with project(teams, name) as cmd:
+    with project(teams, name, free_ports=ephemeral) as cmd:
         def run(*args):
             subprocess.run([*cmd, *args], check=True)
 
         if action == "validate":
             print("Compose OK:", ", ".join(t.folder for t in teams))
-        elif action == "down":
-            run("down", "--remove-orphans")
         elif action == "up":
             run("up", "-d", "--build")
         else:
@@ -179,7 +190,7 @@ def execute(teams, action, export=None):
                         run("run", "--rm", team.folder + "-test")
                 run("up", "-d", "--no-build", "--wait", "--wait-timeout", "180")
                 for team in teams:
-                    health(team)
+                    health(cmd, team)
                 if action == "integration":
                     for team in teams:
                         subprocess.run(["docker", "run", "--rm", "--network", name + "_default",
@@ -190,10 +201,17 @@ def execute(teams, action, export=None):
                     release.save(cmd, teams[0], export)
             finally:
                 if ephemeral:
-                    run("--profile", "test", "down", "-v", "--remove-orphans")
+                    run("--profile", "test", "down", "-v", "--rmi", "local", "--remove-orphans")
 
 
 def command(args):
+    if args.command == "down":
+        try:
+            down()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            print(f"Compose failed: {exc}")
+            return 1
+        return 0
     cat = catalog.load()
     names = getattr(args, "services", [])
     teams = cat.folder_teams
@@ -202,11 +220,8 @@ def command(args):
         if len(teams) != len(set(names)):
             print("Unknown team")
             return 1
-    elif args.command == "integration":
-        teams = [t for t in teams if t.implementation == "development"]
     else:
-        teams = [t for t in teams if t.implementation == "development"
-                 or (catalog.SERVICES_DIR / t.folder / "compose.yaml").is_file()]
+        teams = [t for t in teams if t.has_code]
     if not teams:
         print("No participating services yet.")
         return 0

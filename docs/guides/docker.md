@@ -2,18 +2,7 @@
 
 Use any framework, database and workers. The course tools use Docker Compose to build and test each team. Install the Python tools from the [local guide](local-run.md) and Docker with Compose v2.24 or newer.
 
-## Start a team
-
-For Django, run the following from the repository root, substituting your team code.
-
-```bash
-python scripts/se.py new-service s4
-python scripts/se.py validate s4
-python scripts/se.py test s4
-python scripts/se.py up s4
-```
-
-The generator fills missing files and preserves existing work. For another stack, supply the same interface in your own folder. See the [Django skeleton](../../services/_template/) for an example. The generator replaces the placeholders with actual team codes and ports.
+For Django, [`new-service`](local-run.md#start-your-service) creates a project that already meets this contract. For another stack, supply the same interface in your own folder; the [Django skeleton](../../services/_template/) is a working example. Check your Compose file with `python scripts/se.py validate s4`.
 
 ## Required interface
 
@@ -23,10 +12,10 @@ The generator fills missing files and preserves existing work. For another stack
 - Provide `s4-test` with `profiles: [test]`. Run the team's own tests by default. Exit zero on success and nonzero on failure. Declare dependencies and readiness checks if tests need a database. Only this service uses a profile. Coaches review test quality.
 - Join web to the default API network. Put each team's other containers on team networks only. Join web to the private network when it needs database access. Other teams can reach a provider in a combined run at an address such as `http://s4-web:8000/health/`. Use published contracts for application requests. Avoid startup dependencies on another team's containers.
 - Declare plain, project-local named volumes with short mounts such as `s4-data:/var/lib/data`. Log to standard output and error. Keep secrets in environment variables. Only a team-local `.env` may be used as an environment file.
-- Keep the full definition in a single Compose file. The course CLI accepts a restricted subset. Host bind mounts, the Docker socket, privileged containers, host networking, external storage, extra capabilities, arbitrary includes and cross-team builds are forbidden. Check Dockerfiles and commands during review. A passing validator cannot establish the safety of arbitrary code.
+- Keep the full definition in a single Compose file. The course CLI accepts a restricted subset. Host bind mounts, the Docker socket, privileged containers, host networking, external storage, extra hosts other than `host.docker.internal:host-gateway`, extra capabilities, arbitrary includes and cross-team builds are forbidden. Check Dockerfiles and commands during review. A passing validator cannot establish the safety of arbitrary code.
 
 ## Reproduce CI
 
-Use `python scripts/se.py build s4` for an image build including the test profile. Use `python scripts/se.py test s4` to build, run the test container and start the runtime services. The CLI waits up to 180 seconds for Compose readiness, then retries the HTTP probe for 45 seconds. It removes the temporary test project's containers and volumes on exit. Stop an existing stack using the same ports first.
+Use `python scripts/se.py build s4` for an image build including the test profile. Use `python scripts/se.py test s4` to build, run the test container and start the runtime services. The CLI waits up to 180 seconds for Compose readiness, then retries the HTTP probe for 45 seconds. It removes the temporary test project's containers, images and volumes on exit.
 
 Run `docker compose up --build` inside your team folder for standalone development. Use `docker compose down` there to stop it. Run the course CLI from the repository root for [combined runs](local-run.md). Local development data persists across normal shutdowns.

@@ -20,7 +20,8 @@ The section above is generated from the catalog. The rest of this page belongs t
 Run these commands from the repository root. See [`docs/guides/local-run.md`](../../docs/guides/local-run.md) for details.
 
 ```bash
-python scripts/se.py up {{folder}}     # build and run the service with Docker on port {{port}}
+python scripts/se.py up {{folder}}     # build and run the service, then open http://localhost:{{port}}/health/
+python scripts/se.py test {{folder}}   # run the tests as CI does
 python scripts/se.py fix {{folder}}    # format the code before opening a PR
-python scripts/se.py check            # the repository checks that CI runs
+python scripts/se.py down             # stop the service
 ```

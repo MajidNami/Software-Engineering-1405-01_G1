@@ -19,7 +19,6 @@
 #     members   GitHub usernames. Names, student numbers and contacts never go here.
 #     port      Local port of the team container (teams from 9101, staff mocks from 9121)
 #     stack     docker for students, mock for course staff
-#     implementation  pending until staff enable mandatory Docker CI and releases
 
 term: "1405-1"
 registration: warn  # change to strict after onboarding
@@ -48,7 +47,6 @@ services:
         members: []
         port: 9101
         stack: docker
-        implementation: pending
 
   - code: S2
     name_fa: برنامه‌ریز سفر گروهی
@@ -65,7 +63,6 @@ services:
           - TahamiMahdieh
         port: 9102
         stack: docker
-        implementation: pending
 
   - code: S3
     name_fa: رویدادها و تجربه‌ها
@@ -82,7 +79,6 @@ services:
           - aminagah7
         port: 9103
         stack: docker
-        implementation: pending
 
   - code: S4
     name_fa: طبیعت‌گردی، وضعیت و ایمنی
@@ -95,7 +91,6 @@ services:
         members: []
         port: 9104
         stack: docker
-        implementation: pending
 
   - code: S5
     name_fa: نظر، رسانه و اعتماد
@@ -112,13 +107,11 @@ services:
           - mreza127
         port: 9105
         stack: docker
-        implementation: pending
       - code: S5B
         name: Stardust
         members: []
         port: 9106
         stack: docker
-        implementation: pending
 
   - code: S6
     name_fa: طراحی مسیر
@@ -131,13 +124,11 @@ services:
         members: []
         port: 9107
         stack: docker
-        implementation: pending
       - code: S6B
         name: Ctrl Z
         members: []
         port: 9108
         stack: docker
-        implementation: pending
 
   - code: S7
     name_fa: میراث و تاریخ
@@ -150,7 +141,6 @@ services:
         members: []
         port: 9109
         stack: docker
-        implementation: pending
 
   - code: S8
     name_fa: روایت‌ها و گشت‌های مجازی
@@ -163,13 +153,11 @@ services:
         members: []
         port: 9110
         stack: docker
-        implementation: pending
       - code: S8B
         name: "314"
         members: []
         port: 9111
         stack: docker
-        implementation: pending
 
   - code: C1
     name_fa: امکانات و حمل‌ونقل

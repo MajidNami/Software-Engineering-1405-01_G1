@@ -22,14 +22,9 @@ class Project(unittest.TestCase):
         for path in ("catalog", "scripts", "services/_template"):
             shutil.copytree(ROOT / path, self.repo / path, ignore=shutil.ignore_patterns("__pycache__"))
         self.catalog = self.repo / "catalog/services.yaml"
-        self.roster = yaml.safe_load(self.catalog.read_text())
-        for service in self.roster["services"]:
-            if service["kind"] == "team":
-                for team in service["teams"]:
-                    team["implementation"] = "pending"
+        self.roster = yaml.safe_load(self.catalog.read_text(encoding="utf-8"))
         self.team = self.roster["services"][0]["teams"][0]
         self.team["members"] = ["Alice"]
-        self.team["implementation"] = "pending"
         self.roster["registration"] = "warn"
         self.write_catalog()
         self.run_cmd("git", "init", "-q")
@@ -58,12 +53,13 @@ class Project(unittest.TestCase):
         lines = self.run_cmd(sys.executable, "scripts/ci.py", "changes", base, "HEAD").splitlines()
         return {name: json.loads(value) for name, value in (line.split("=", 1) for line in lines)}
 
-    def test_activation_and_release_filters(self):
+    def test_service_and_release_filters(self):
         base = self.commit()
-        self.cli("new-service", "s1")
+        target = self.repo / "services/s1/docs/srs.md"
+        target.parent.mkdir(parents=True)
+        target.write_text("example")
         self.assertEqual(self.changes(base)["services"], [])
-        self.team["implementation"] = "development"
-        self.write_catalog()
+        self.cli("new-service", "s1")
         changes = self.changes("HEAD~1")
         self.assertEqual(changes["services"], ["s1"])
         self.assertEqual(changes["releases"], ["s1"])
@@ -113,6 +109,16 @@ class Project(unittest.TestCase):
         head = self.commit()
         authorize("Alice", False)
 
+    def test_new_service_keeps_existing_files(self):
+        documents = {name: self.repo / "services/s1" / name for name in ("README.md", "docs/design/data-model.md")}
+        for path in documents.values():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("Phase 4 work")
+        self.cli("new-service", "s1")
+        self.assertTrue((self.repo / "services/s1/src/manage.py").is_file())
+        for path in documents.values():
+            self.assertEqual(path.read_text(), "Phase 4 work")
+
     def test_composition(self):
         self.cli("new-service", "s1")
         self.cli("new-service", "s2")
@@ -129,6 +135,7 @@ class Project(unittest.TestCase):
             ("environment", {"API_TOKEN": "example"}), ("privileged", True), ("network_mode", "host"), ("volumes", ["/tmp:/host"]),
             ("build", "../s2"), ("build", {"context": ".", "dockerfile": "../Dockerfile"}),
             ("cap_add", ["SYS_ADMIN"]), ("ports", ["9000:8000"]), ("env_file", "../.env"),
+            ("extra_hosts", ["example.org:127.0.0.1"]),
             ("extends", {"file": "../compose.yaml", "service": "app"}),
         ]:
             with self.subTest(key=key):
@@ -138,10 +145,8 @@ class Project(unittest.TestCase):
                 self.assertIn("Compose failed", self.cli("validate", "s1", ok=False))
                 model["services"]["s1-web"] = raw
 
-    def test_missing_development_project_fails_integration(self):
-        self.team["implementation"] = "development"
-        self.write_catalog()
-        self.cli("integration", ok=False)
+    def test_integration_without_code_succeeds(self):
+        self.assertIn("No participating services yet", self.cli("integration"))
 
     def test_reject_wrong_team_publication(self):
         (self.repo / "images.json").write_text(json.dumps({"s2-web": "sha256:" + "a" * 64}))

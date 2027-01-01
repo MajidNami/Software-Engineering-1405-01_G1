@@ -14,18 +14,37 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.staticfiles",
+    "rest_framework",
+    # Your apps go here, for example "trails".
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # serves the CSS, images and scripts of the apps
     "django.middleware.common.CommonMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Each service owns its database. Without POSTGRES_HOST (tests, quick local runs)
-# a local SQLite file is used; it is ignored by git.
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "APP_DIRS": True,
+        "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+    },
+]
+
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PAGINATION_CLASS": "config.pagination.Pagination",
+}
+
+# Address of each service this one calls, for example:
+# S5A_URL = os.environ.get("S5A_URL", "")
+
+# Each service owns its database. In Docker it is PostgreSQL, for the tests as well.
+# Without Docker, a local SQLite file is used; it is ignored by git.
 if os.environ.get("POSTGRES_HOST"):
     DATABASES = {
         "default": {
@@ -51,4 +70,12 @@ TIME_ZONE = "Asia/Tehran"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+WHITENOISE_USE_FINDERS = True  # no collectstatic step is needed
+
+# Errors go to the log of the container, also when DEBUG is off.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django": {"handlers": ["console"]}},
+}

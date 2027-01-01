@@ -47,11 +47,13 @@ This table is generated from [`catalog/services.yaml`](catalog/services.yaml). S
    git clone https://github.com/MajidNami/Software-Engineering-1405-01_G1.git
    cd Software-Engineering-1405-01_G1
    git remote add fork https://github.com/<username>/Software-Engineering-1405-01_G1.git
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
    pip install -r scripts/requirements.txt
    python scripts/se.py check
    ```
 
-3. For implementation, read the [Docker contract](docs/guides/docker.md) and [CI and delivery guide](docs/guides/ci-cd.md).
+3. To start the code of your service, follow [Start your service](docs/guides/local-run.md#start-your-service).
 4. Before your first change, read the [contribution guide](CONTRIBUTING.md) and the [Git guide](docs/guides/git.md).
 
 Phase descriptions, deadlines and official submissions are on Courses. This repository is where the engineering work and the collaboration between teams happen.

@@ -31,11 +31,12 @@ class Runtime(unittest.TestCase):
         service.mkdir()
         for filename in ("README.md", "Dockerfile", ".dockerignore", ".env.example"):
             (service / filename).touch()
-        model = yaml.safe_load(catalog.fill((catalog.TEMPLATE_DIR / "compose.yaml").read_text(), team))
+        model = yaml.safe_load(catalog.fill((catalog.TEMPLATE_DIR / "compose.yaml").read_text(encoding="utf-8"), team))
         model["services"]["s1-worker"] = {"build": ".", "networks": ["s1-private"]}
         (service / "compose.yaml").write_text(yaml.safe_dump(model))
         self.export = self.root / "verified"
-        self.http = self.enterContext(patch.object(compose.http.client, "HTTPConnection")).return_value
+        self.connection = self.enterContext(patch.object(compose.http.client, "HTTPConnection"))
+        self.http = self.connection.return_value
         self.http.getresponse.return_value.status = 200
         self.real_run = subprocess.run
         self.calls = []
@@ -54,6 +55,8 @@ class Runtime(unittest.TestCase):
             stdout = args[-1]
         if "inspect" in args:
             stdout = "sha256:" + ("a" if args[-1] == "s1-web" else "b") * 64
+        if "port" in args:
+            stdout = "127.0.0.1:49153"
         if "push" in args:
             stdout = "digest: sha256:" + "c" * 64
         return subprocess.CompletedProcess(args, 0, stdout)
@@ -63,8 +66,10 @@ class Runtime(unittest.TestCase):
 
     def test_release_traces_only_custom_runtime_images(self):
         self.assertEqual(self.verify(), 0)
+        self.assertEqual(self.connection.call_args.args, ("127.0.0.1", 49153))
         self.http.request.assert_called_once_with("GET", "/health/")
         self.assertIn("down", self.calls[-1])
+        self.assertIn("--rmi", self.calls[-1])
         self.assertEqual(json.loads((self.export / "images.json").read_text()), {
             "s1-web": "sha256:" + "a" * 64,
             "s1-worker": "sha256:" + "b" * 64,
@@ -76,7 +81,12 @@ class Runtime(unittest.TestCase):
             release.publish("s1", self.export)
         self.assertEqual(sum("build" in cmd for cmd in self.calls), 1)
         self.assertEqual(sum("push" in cmd for cmd in self.calls), 2)
-        self.assertIn("ghcr.io/course/se1-s1-worker@sha256:" + "c" * 64, summary.read_text())
+        self.assertIn("ghcr.io/course/se1-s1-worker@sha256:" + "c" * 64, summary.read_text(encoding="utf-8"))
+
+    def test_down_works_with_an_invalid_project(self):
+        (self.root / "s1/compose.yaml").write_text("servicez: {}")
+        self.assertEqual(se.main(["down"]), 0)
+        self.assertEqual(self.calls, [["docker", "compose", "-p", "se1", "down", "--remove-orphans"]])
 
     def test_failed_test_stops_before_health_and_cleans_up(self):
         self.failed_test = True
