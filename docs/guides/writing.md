@@ -36,7 +36,7 @@ After the baseline, every requirement change increases the version and adds a ro
 
 ## Diagrams
 
-Diagrams are written in [Mermaid](https://mermaid.js.org/) inside the document, and GitHub renders them. Diagram images are not accepted because they cannot be reviewed like text. Example state model:
+Diagrams are written in [Mermaid](https://mermaid.js.org/) inside the document, and GitHub renders them. Diagram images are not accepted because they cannot be reviewed like text. The UML diagrams of Phase 5 are the exception: they are drawn in Enterprise Architect and submitted on Courses, not here. Example state model:
 
 ````markdown
 ```mermaid

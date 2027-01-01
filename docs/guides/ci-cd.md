@@ -1,25 +1,33 @@
 # Continuous integration and delivery
 
-## Staff setup
-
-1. Keep students on forks. Register GitHub logins in the catalog's team members lists. Run `python scripts/se.py generate` for membership changes. Review the generated team headers. See [repository settings](repo-settings.md) for upstream access.
-2. Require `ci-ok` on main; it includes the **Team folders** check. That check takes its script and the member lists from main and compares the PR with its merge base. A student can edit one team's service and contract folders. Moves include both paths. Shared changes require a staff login. Workflow files come from the PR itself, so review any change under `.github/` with care.
-3. During `registration: warn`, coaches verify any unregistered author manually. An unregistered account can submit changes to **any single team** until staff set `registration: strict`. Shared or mixed-team edits fail throughout. Recheck open PRs after roster or policy changes.
-4. Allow GitHub-hosted runners, the official GitHub actions and publishing to the repository owner's GHCR namespace. Ensure the repository has write access to existing packages of the same names. Review package visibility separately. No server credentials are needed.
-5. Nothing needs to be switched on per team. CI builds and tests a service from the PR that adds its `compose.yaml`.
+CI runs on every PR and every push to `main`. Its result is one check, `ci-ok`, and a PR is merged only when it is green.
 
 ## What runs
 
-PRs and pushes to main run repository checks and changed contract checks. PRs also validate the PR form. A team without `compose.yaml` has no Docker job. For the other teams, changes under the team documentation directory and Markdown edits skip builds. Tests under the top-level tests directory trigger verification only. Other service changes trigger verification and, on main, delivery. Shared tooling changes also check the Django skeleton and exercise the delivery tests.
+| Job | When | What it does |
+| --- | --- | --- |
+| Repository checks | Always | The same as `python scripts/se.py check`, and a search for secrets |
+| PR title and description | On every PR | Checks the [PR rules](../../CONTRIBUTING.md#branch-names-and-pr-titles) |
+| Team folders | On every PR | Checks that a student changes only `services/<team>/` and `contracts/<team>/` of one team |
+| Contract | A contract changed | Checks the OpenAPI rules in [`contracts/`](../../contracts/README.md) |
+| Service | The code of a team that has a `compose.yaml` changed | The same as `python scripts/se.py test s4`: builds the images, runs the team's tests and probes `/health/` |
+| Template, integration | Shared files changed | Checks the Django skeleton, the repository tool and all services together |
+| Release | The code of a service was merged and every check passed | Publishes the image that was tested |
 
-A build checks the [Docker contract](docker.md), runs the team's test command, starts the runtime without rebuilding and probes health independently. A failing job blocks the aggregate check. The login used to publish packages is available only in a separate release job. Fork runs never publish.
+A change in `docs/` or in a Markdown file does not build the service, and a change in `tests/` alone does not publish it. Nothing has to be switched on per team: the checks of a service start with the PR that adds its `compose.yaml`.
 
-On a successful main run, the service job exports each locally built runtime image by its running container's image ID. It omits test services and upstream dependencies. A fresh release runner loads that short-lived artifact and pushes the verified IDs to GHCR. The workflow summary records each commit tag and registry digest. For example, the S4 web image uses `ghcr.io/<owner>/se1-s4-web:sha-<full-commit>`. Use the digest when deploying later. If publishing fails, inspect the release job and rerun while the verified artifact is available (two days). Otherwise rerun the whole workflow.
+The integration job also runs every night. It starts all services that have code and probes each of them from the shared network; it does not test user journeys. Run `python scripts/se.py integration` to reproduce it.
 
-The integration workflow runs nightly at 01:17 UTC, on demand and on relevant catalog or infrastructure changes. It starts all services that have code together, checks their HTTP endpoints and probes each web service from the shared network. Without any service it succeeds with a message. This smoke test does not verify business journeys. Run `python scripts/se.py integration` locally to reproduce it.
+## Published images
 
-## Verification and rollout
+After a merge, the images the team builds are pushed to the GitHub container registry, without the test image and without standard images such as PostgreSQL. The name has the service and the commit, for example `ghcr.io/majidnami/se1-s4-web:sha-<full-commit>`, and the summary of the run lists each tag with its digest. A server needs only this image, a PostgreSQL database and the environment variables of the service. See the [specification](../specs/docker-delivery.md) for the design.
 
-Run `python -m unittest discover -s scripts/tests -v` with the Compose CLI installed. The template job additionally builds, tests, probes and exports a disposable S1 reference project on a hosted runner. Verify the first real package and digest in the release job.
+If publishing fails, rerun the release job within two days; later, rerun the whole workflow. PRs from forks never publish.
 
-The milestone ends at image publication. Server access, production configuration and rollback are deferred.
+## For the course staff
+
+- **Members.** Add GitHub usernames to `members` in the [catalog](../../catalog/services.yaml), run `python scripts/se.py generate` and merge the result through a PR.
+- **Team folders.** The check takes its script and the member lists from `main`. With `registration: warn`, an author who is not registered may change the folders of any single team and gets a warning, so the coach verifies the membership. Set `registration: strict` when all members are registered. Changes to shared files always need a staff account.
+- **Changes under `.github/`.** Workflow files come from the PR itself, so review them with care.
+- **Visibility of images.** A new package is private. Make it public once in its package settings, or sign the server in with a token that has `read:packages`.
+- **Tests of the repository tool.** Run `python -m unittest discover -s scripts/tests`; Docker Compose must be installed.

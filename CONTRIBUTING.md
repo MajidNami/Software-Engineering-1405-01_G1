@@ -21,7 +21,9 @@ When the PR is opened, CI runs the checks and a teammate reviews the change. If 
 | Item | Format | Example |
 | --- | --- | --- |
 | Branch | `<service-folder>/<type>/<short-description>` | `s4/feat/trail-alerts`, `s4/docs/srs-p3`, `s5a/contract/v0.2` |
-| PR title | `<type>(<service-folder>): <description>` | `feat(s4): notify users when a trail is closed` |
+| PR title | `<type>(<service-folder>): <task key> <description>` | `feat(s4): S4-12 notify users when a trail is closed` |
+
+The task key is the ID of the card on the team board.
 
 Types: `feat` new feature, `fix` bug fix, `docs` documentation, `contract` API contract, `test` tests, `refactor` code change without behavior change, `chore` maintenance such as configuration.
 
@@ -75,4 +77,4 @@ Requests and discussions between teams take place in the service coordination fo
 
 ## Documents
 
-Team documents are Markdown files in the service's `docs/` folder. Diagrams are written in Mermaid inside the document so they are reviewed like code. Requirement IDs from the Phase 3 document (`US-01`, `FR-01.2`) never change inside the team's document and are prefixed with the team code when referenced from elsewhere, for example `S4:FR-01.2`. See the [writing guide](docs/guides/writing.md).
+Team documents are Markdown files in the service's `docs/` folder. Diagrams are written in Mermaid inside the document so they are reviewed like code; the UML diagrams of Phase 5 are drawn in Enterprise Architect and submitted on Courses instead. Requirement IDs from the Phase 3 document (`US-01`, `FR-01.2`) never change inside the team's document and are prefixed with the team code when referenced from elsewhere, for example `S4:FR-01.2`. See the [writing guide](docs/guides/writing.md).
