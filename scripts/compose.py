@@ -215,11 +215,8 @@ def command(args):
         if len(teams) != len(set(names)):
             print("Unknown team")
             return 1
-    elif args.command == "integration":
-        teams = [t for t in teams if t.implementation == "development"]
     else:
-        teams = [t for t in teams if t.implementation == "development"
-                 or (catalog.SERVICES_DIR / t.folder / "compose.yaml").is_file()]
+        teams = [t for t in teams if t.has_code]
     if not teams:
         print("No participating services yet.")
         return 0

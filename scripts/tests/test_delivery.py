@@ -23,13 +23,8 @@ class Project(unittest.TestCase):
             shutil.copytree(ROOT / path, self.repo / path, ignore=shutil.ignore_patterns("__pycache__"))
         self.catalog = self.repo / "catalog/services.yaml"
         self.roster = yaml.safe_load(self.catalog.read_text())
-        for service in self.roster["services"]:
-            if service["kind"] == "team":
-                for team in service["teams"]:
-                    team["implementation"] = "pending"
         self.team = self.roster["services"][0]["teams"][0]
         self.team["members"] = ["Alice"]
-        self.team["implementation"] = "pending"
         self.roster["registration"] = "warn"
         self.write_catalog()
         self.run_cmd("git", "init", "-q")
@@ -58,12 +53,13 @@ class Project(unittest.TestCase):
         lines = self.run_cmd(sys.executable, "scripts/ci.py", "changes", base, "HEAD").splitlines()
         return {name: json.loads(value) for name, value in (line.split("=", 1) for line in lines)}
 
-    def test_activation_and_release_filters(self):
+    def test_service_and_release_filters(self):
         base = self.commit()
-        self.cli("new-service", "s1")
+        target = self.repo / "services/s1/docs/srs.md"
+        target.parent.mkdir(parents=True)
+        target.write_text("example")
         self.assertEqual(self.changes(base)["services"], [])
-        self.team["implementation"] = "development"
-        self.write_catalog()
+        self.cli("new-service", "s1")
         changes = self.changes("HEAD~1")
         self.assertEqual(changes["services"], ["s1"])
         self.assertEqual(changes["releases"], ["s1"])
@@ -139,10 +135,8 @@ class Project(unittest.TestCase):
                 self.assertIn("Compose failed", self.cli("validate", "s1", ok=False))
                 model["services"]["s1-web"] = raw
 
-    def test_missing_development_project_fails_integration(self):
-        self.team["implementation"] = "development"
-        self.write_catalog()
-        self.cli("integration", ok=False)
+    def test_integration_without_code_succeeds(self):
+        self.assertIn("No participating services yet", self.cli("integration"))
 
     def test_reject_wrong_team_publication(self):
         (self.repo / "images.json").write_text(json.dumps({"s2-web": "sha256:" + "a" * 64}))

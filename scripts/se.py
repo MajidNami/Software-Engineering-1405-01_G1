@@ -382,7 +382,7 @@ def cmd_new_service(args: argparse.Namespace) -> int:
 
 def folders_or_all(cat: cat_mod.Catalog, names: list[str]) -> list[cat_mod.Team] | None:
     if not names:
-        return [t for t in cat.folder_teams if (cat_mod.SERVICES_DIR / t.folder / "compose.yaml").is_file()]
+        return [t for t in cat.folder_teams if t.has_code]
     teams = []
     for name in names:
         team = cat.team(name)
@@ -456,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("services", nargs="*", help="service folders, e.g. s4")
         if action == "test":
             p.add_argument("--export", type=Path, help="save verified runtime images for delivery")
-    sub.add_parser("integration", help="check all teams in development together")
+    sub.add_parser("integration", help="check all services that have code together")
     sub.add_parser("down", help="stop everything started by up")
     p = sub.add_parser("mock", help="run a mock server from a published contract")
     p.add_argument("service", help="service folder, e.g. s5a or c1")

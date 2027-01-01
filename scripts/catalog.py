@@ -36,12 +36,16 @@ class Team:
     members: list[str]
     port: int
     stack: str
-    implementation: str | None
     service: Service = field(repr=False)
 
     @property
     def folder(self) -> str:
         return self.code.lower()
+
+    @property
+    def has_code(self) -> bool:
+        """A service can run, and CI tests it, once its folder has a compose.yaml."""
+        return (SERVICES_DIR / self.folder / "compose.yaml").is_file()
 
     @property
     def owners(self) -> list[str]:
@@ -128,7 +132,6 @@ def load() -> Catalog:
                     members=list(t.get("members") or []),
                     port=int(t["port"]),
                     stack=t["stack"],
-                    implementation=t.get("implementation"),
                     service=service,
                 )
             )
@@ -180,9 +183,9 @@ def validate(raw: dict) -> list[str]:
             if port in seen_ports:
                 problems.append(f"catalog: port {port} is used by both {seen_ports[port]} and {tcode}")
             seen_ports[port] = tcode
-            if s["kind"] == "team" and (t["stack"] != "docker" or "implementation" not in t):
-                problems.append(f"catalog: {tcode} requires stack: docker and implementation: pending or development")
-            if s["kind"] == "staff" and (t["stack"] != "mock" or "implementation" in t):
+            if s["kind"] == "team" and t["stack"] != "docker":
+                problems.append(f"catalog: {tcode} must use stack: docker")
+            if s["kind"] == "staff" and t["stack"] != "mock":
                 problems.append(f"catalog: staff service {tcode} must use stack: mock")
     all_users = [u.lower() for s in raw["services"] for t in (s.get("teams") or []) for u in t["members"]]
     dupes = sorted({u for u in all_users if all_users.count(u) > 1})

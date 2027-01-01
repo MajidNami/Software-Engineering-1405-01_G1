@@ -91,11 +91,10 @@ def cmd_changes(base: str, head: str) -> int:
         code = {f for f in files if not f.startswith("docs/") and not f.endswith(".md")}
         runtime = {f for f in code if not f.startswith("tests/")}
         prev = old.get(team.folder, {})
-        activated = prev.get("implementation") != "development"
-        if team.implementation == "development":
-            if shared or code or activated or prev.get("port") != team.port:
+        if team.has_code:
+            if shared or code or prev.get("port") != team.port:
                 services.append(team.folder)
-            if runtime or activated:
+            if runtime:
                 releases.append(team.folder)
     output("services", services)
     output("releases", releases)
