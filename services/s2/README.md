@@ -5,32 +5,38 @@
 | --- | --- |
 | Service | `S2` · Group Trip Planner |
 | Team | `S2` · The Endgame |
-| Members | Not registered yet |
+| Members | [@Nikiua](https://github.com/Nikiua), [@fatemetz](https://github.com/fatemetz), [@Masouma-kanso](https://github.com/Masouma-kanso), [@TahamiMahdieh](https://github.com/TahamiMahdieh) |
 | Local port | `9102` |
 | Contract | `contracts/s2/` |
 | Requirements | [`docs/srs.md`](docs/srs.md) |
 <!-- <<< catalog:team -->
 
-The section above is generated from the catalog. The rest of this page belongs to the team and is filled in during Phase 4 from the service boundary table of the Phase 3 document.
+The section above is generated from the catalog. The rest of this page
+belongs to the team and is filled in during Phase 4 from the service
+boundary table of the Phase 3 document.
 
 ## Purpose
 
-<!-- One or two sentences: which problem this service solves, and for whom. -->
+S2 (Group Trip Planner) helps a group of travellers turn their
+preferences into a shared, feasible, day-by-day and hour-by-hour
+itinerary. It supports joint trip planning and keeps the itinerary up to
+date as conditions change during the trip.
 
 ## Service boundary
 
 | Part | Items |
 | --- | --- |
-| We own | |
-| We do not own (with the owning service) | |
-| We provide to others | |
+| We own | Group trip (destination, duration, members, status); member invitations (invitation and participation status); member preferences; shared places list; voting (deadline, quorum, results); group place scores (average, least misery); itinerary (days, stops, visit order, time per stop); itinerary validation (time and place conflicts); collaborative editing (detection of incompatible edits); rescheduling (replacement plan, applied after group approval); attendance confirmation (attendance at stops, completed visits). |
+| We do not own (with the owning service) | Place information and IDs, travel time between places: C1 Facilities & Transportation; suggested places per area: S1 Atlas & Discovery; event session information: S3 Events & Experiences; place closure notices and travel condition alerts: S4 Trails, Conditions & Safety; place ratings and reviews: S5 Reviews, Media & Trust; walking and cycling routes: S6 Route Planner; visiting hours and conditions of historical sites: S7 Heritage & History; stops of published narratives and travelogues: S8 Stories & Virtual Tours. |
+| We provide to others | Planned trip information: S4; attendance confirmation at stops: S5; executed itinerary: S8. |
 
 ## Run and test
 
-Run these commands from the repository root. See [`docs/guides/local-run.md`](../../docs/guides/local-run.md) for details.
+Run these commands from the repository root. See
+[`docs/guides/local-run.md`](../../docs/guides/local-run.md) for details.
 
 ```bash
 python scripts/se.py up s2     # build and run the service with Docker on port 9102
 python scripts/se.py fix s2    # format the code before opening a PR
-python scripts/se.py check            # the repository checks that CI runs
+python scripts/se.py check     # the repository checks that CI runs
 ```

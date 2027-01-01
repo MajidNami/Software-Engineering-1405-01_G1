@@ -1,0 +1,42 @@
+# Only the base revision is checked out. The PR is inspected as Git objects.
+name: Ownership
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    env:
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - name: Fetch PR history without checking it out
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/$NUMBER/head"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Verify paths against base roster
+        run: |
+          pip install -r scripts/requirements.txt
+          git cat-file -e "$HEAD_SHA^{commit}"
+          python scripts/ownership.py
+      - name: Record the required status on the exact PR head
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f state="$RESULT" -f context=team-ownership \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -5,33 +5,72 @@
 | --- | --- |
 | Service | `S5` · Reviews, Media & Trust |
 | Team | `S5A` · Prometheus |
-| Members | Not registered yet |
+| Members | [@avamoiii](https://github.com/avamoiii), [@AmirmahdiGolahmar](https://github.com/AmirmahdiGolahmar), [@AliJohari05](https://github.com/AliJohari05), [@mreza127](https://github.com/mreza127) |
 | Local port | `9105` |
 | Contract | `contracts/s5a/` |
 | Requirements | [`docs/srs.md`](docs/srs.md) |
 | Other team on this service | `S5B` · Stardust (separate folder, contract and container) |
 <!-- <<< catalog:team -->
 
-The section above is generated from the catalog. The rest of this page belongs to the team and is filled in during Phase 4 from the service boundary table of the Phase 3 document.
+The section above is generated from the catalog. The sections below are maintained by team Prometheus. The service boundary is kept in sync with the [SRS](docs/srs.md).
 
 ## Purpose
 
-<!-- One or two sentences: which problem this service solves, and for whom. -->
+`S5A` is designed as the shared layer for user-generated content: reviews and ratings, media, and trust (fraud detection and moderation). It helps travelers and the other services decide based on experiences they can trust. The planned service verifies attendance licenses issued by other services, processes media without exposing private metadata in public versions, and checks suspicious content through rule-based fraud detection and human moderation.
+
+## Team members
+
+| GitHub username |
+| --- |
+| [@avamoiii](https://github.com/avamoiii) |
+| [@AmirmahdiGolahmar](https://github.com/AmirmahdiGolahmar) |
+| [@AliJohari05](https://github.com/AliJohari05) |
+| [@mreza127](https://github.com/mreza127) |
 
 ## Service boundary
 
 | Part | Items |
 | --- | --- |
-| We own | |
-| We do not own (with the owning service) | |
-| We provide to others | |
+| We own | Reviews (rating 1–5, text, previous versions, status); consumed review licenses (`jti`); target scores (Bayesian average and count); media files, processed versions and processing status; private media metadata (EXIF time and location, pHash); fraud rules, flags, user reports and the moderation queue; moderation and appeal decisions; computed organizer reputation |
+| We do not own (with the owning service) | Places (C1); trails and hike verification (S4); programs, events, organizers and participation verification (S3); trips and stop attendance (S2); issuing review licenses (S2, S3, S4); heritage records and applying damage reports to them (S7); stories, virtual tours and panorama tiling (S8); search index and map layers (S1); links from media to other services' content (the content owner); user identity and roles, including moderator (core authentication service) |
+| We provide to others | Score and count of public reviews for one or up to 100 targets (S1, S2); public reviews of a target (S1, S2, S3, S4; pending coordination); media upload, processing and storage with a result event (S4, S7, S8); content-removed events (S1, S2, S4, S7, S8); organizer reputation (S3, conditional on OQ-04); heritage damage reports (S7, proposed, conditional on OQ-02); confirmed place attributes (C1, S1; optional, conditional on OQ-01) |
+| Pending ownership | Damage reports (OQ-02): S5A is proposed to receive, validate and hand them to S7. Place attributes (OQ-01): S5A is proposed to collect answers and compute agreement |
+
+## Service dependencies
+
+- S5A requires review licenses from S2, S3 and S4. The proposed approach uses signed licenses and public keys for verification; the mechanism, license format and key management remain subject to agreement (OQ-03).
+- C1, S3 and S4 own place, program and trail identifiers, respectively. Target existence checks are subject to cross-service agreement.
+- The shared authentication service provides user identity and roles. S5A does not manage accounts or credentials.
+- S7 is expected to receive heritage damage reports and answer with acceptance or rejection (N-05, conditional on OQ-02).
+- S1 and S2 are intended consumers of public ratings; S4, S7 and S8 are the intended media consumers. Event delivery and the exact consumer list are subject to the published contracts (OQ-09). The exact S8 team endpoints must be agreed before integration.
+- Organizer reputation, heritage damage reports and place attributes remain conditional on OQ-04, OQ-02 and OQ-01, respectively.
+
+S5B (Stardust) is a separate team assigned to the same service description, with its own folder, contract and container. No direct S5A–S5B dependency is currently documented in the SRS. S5A does not access another team's database.
+
+## Documents and API contract
+
+- [Software Requirements Specification](docs/srs.md): service scope, stories, requirements and cross-service needs.
+- Service contract (`contracts/s5a/`, not yet published): the OpenAPI contract, consumer tracking and version history for Phase 4. The expected files are `openapi.yaml`, `consumers.yaml` and `CHANGELOG.md`.
+- [Local run guide](../../docs/guides/local-run.md): repository setup, local execution and testing.
 
 ## Run and test
 
-Run these commands from the repository root. See [`docs/guides/local-run.md`](../../docs/guides/local-run.md) for details.
+**Current status:** Phase 4 — requirements, database design and cross-service contract design. The service implementation, runtime endpoints and service-specific tests are not yet available. No successful service execution or test results are claimed in this README.
+
+The following commands are retained as the planned repository workflow, to be used when the implementation is available. See the [local run guide](../../docs/guides/local-run.md) for prerequisites, environment setup and platform-specific instructions.
 
 ```bash
-python scripts/se.py up s5a     # build and run the service with Docker on port 9105
-python scripts/se.py fix s5a    # format the code before opening a PR
-python scripts/se.py check            # the repository checks that CI runs
+# From the repository root, once the service is implemented
+python scripts/se.py up s5a
+python scripts/se.py fix s5a
 ```
+
+The assigned local port is `9105`. The service-specific test instructions and runtime API documentation will be completed during implementation.
+
+For the current design phase, run the repository checks from the repository root before opening a pull request:
+
+```bash
+python scripts/se.py check
+```
+
+This command is a repository validation step; it is not evidence that the S5A service has been implemented or tested.

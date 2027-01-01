@@ -1,0 +1,687 @@
+openapi: 3.1.0
+info:
+  title: S3 Events & Experiences
+  version: 0.2.0
+  description: Sessions of events, programs of local hosts, and signed review permits. Places are owned
+    by C1; this contract holds only their IDs. User IDs come from the platform core (open question S3:OQ-01).
+tags:
+- name: sessions
+  description: Scheduled sessions
+- name: programs
+  description: Programs of local hosts
+- name: review-permits
+  description: Proof of attendance for reviews
+- name: organizers
+  description: Approved organizers
+paths:
+  /sessions:
+    get:
+      operationId: listSessions
+      tags:
+      - sessions
+      summary: Sessions in a date range (S2:N-03, S4:N-03)
+      description: Published and held sessions that overlap the range, ordered by start time. Cancelled
+        and draft sessions are not listed. The range is at most 90 days. The calendar day is in the Asia/Tehran
+        time zone. For nature events, use category=nature. The area of a session is its place_id; coordinates
+        come from C1.
+      parameters:
+      - name: from
+        in: query
+        required: true
+        description: First day of the range
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        description: Last day of the range
+        schema:
+          type: string
+          format: date
+      - name: place_id
+        in: query
+        required: false
+        description: C1 place IDs; repeat the parameter for several places
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+          maxItems: 100
+        style: form
+        explode: true
+      - name: city_id
+        in: query
+        required: false
+        description: C1 city ID
+        schema:
+          type: integer
+          format: int64
+      - name: category
+        in: query
+        required: false
+        description: Event category
+        schema:
+          type: string
+          enum:
+          - culture
+          - nature
+          - food
+          - craft
+      - $ref: ../_shared/components.yaml#/components/parameters/Page
+      - $ref: ../_shared/components.yaml#/components/parameters/PageSize
+      responses:
+        '200':
+          description: One page of sessions; results is empty if there are none.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: ../_shared/components.yaml#/components/schemas/Page
+                - type: object
+                  properties:
+                    results:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Session'
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                - session_id: 500
+                  program_id: 11
+                  title: نان‌پزی با خانواده روستایی
+                  category: food
+                  starts_at: '2027-04-30T08:00:00+03:30'
+                  ends_at: '2027-04-30T18:00:00+03:30'
+                  place_id: 4907
+                  capacity: 8
+                  remaining_capacity: 4
+                  status: published
+        '400':
+          description: An input is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/ValidationError
+              example:
+                to:
+                - The range must end on or after 'from' and be at most 90 days.
+  /sessions/{session_id}:
+    get:
+      operationId: getSession
+      tags:
+      - sessions
+      summary: Current state of one session (S2:N-03)
+      description: Returns any session that has been published, including cancelled ones, so that a consumer
+        can check a saved session.
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        description: session id in S3
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example:
+                session_id: 500
+                program_id: 11
+                title: نان‌پزی با خانواده روستایی
+                category: food
+                starts_at: '2027-04-30T08:00:00+03:30'
+                ends_at: '2027-04-30T18:00:00+03:30'
+                place_id: 4907
+                capacity: 8
+                remaining_capacity: 4
+                status: published
+        '404':
+          description: No published session has this ID.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/Error
+              example:
+                detail: Not found.
+  /programs/{program_id}:
+    get:
+      operationId: getProgram
+      tags:
+      - programs
+      summary: Organizer and existence of a program (S5A:N-04, S5A:N-08)
+      description: 200 means that the program exists; 404 means that S3 has no published program with
+        this ID. A program stays available after its sessions are held or cancelled. A timeout or 5xx
+        means unknown, not missing.
+      parameters:
+      - name: program_id
+        in: path
+        required: true
+        description: program id in S3
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The program
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+              example:
+                program_id: 11
+                title: نان‌پزی با خانواده روستایی
+                category: food
+                organizer_id: 2
+        '404':
+          description: No published program has this ID.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/Error
+              example:
+                detail: Not found.
+  /me/registrations/{registration_id}/review-permit:
+    get:
+      operationId: getMyReviewPermit
+      tags:
+      - review-permits
+      summary: Review permit of an attended registration (S5A:N-03, S5B:N-02)
+      description: 'The signed-in attendee gets the permit and sends it to S5 with the review. There is
+        at most one permit per registration; repeated calls return the same permit. The audience is fixed
+        by the first call. S3 does not track whether the permit was used: the receiver enforces single
+        use by jti, and marks it used only after the review is saved.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: registration_id
+        in: path
+        required: true
+        description: registration id in S3
+        schema:
+          type: integer
+          format: int64
+      - name: audience
+        in: query
+        required: true
+        description: Service that will receive the review
+        schema:
+          type: string
+          enum:
+          - s5a
+          - s5b
+      responses:
+        '200':
+          description: The permit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewPermit'
+              example:
+                permit: <signed-review-permit>
+                expires_at: '2027-06-29T19:00:00+03:30'
+        '400':
+          description: An input is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/ValidationError
+              example:
+                audience:
+                - This field is required.
+        '401':
+          $ref: ../_shared/components.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: ../_shared/components.yaml#/components/responses/Forbidden
+        '404':
+          description: No such registration of this user, or attendance is not confirmed.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/Error
+              example:
+                detail: Not found.
+        '409':
+          description: The permit was already issued for the other audience.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/Error
+              example:
+                detail: The permit was issued for another audience.
+        '410':
+          description: The permit has expired.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/Error
+              example:
+                detail: The permit has expired.
+  /review-permit-keys:
+    get:
+      operationId: listReviewPermitKeys
+      tags:
+      - review-permits
+      summary: Public keys that verify review permits (S5A:N-03, S5B:N-02)
+      description: A JSON Web Key Set. Cache it, and fetch it again when a permit carries an unknown kid.
+        A replaced key stays listed for at least 60 days, until every permit signed with it has expired.
+      responses:
+        '200':
+          description: The key set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeySet'
+              example:
+                keys:
+                - kty: OKP
+                  crv: Ed25519
+                  alg: EdDSA
+                  use: sig
+                  kid: s3-2027-01
+                  x: 8N0xpoIuj1IGakoTrd-k70FzwsaNDljtQfRDkDNqddc
+  /organizers/{organizer_id}:
+    get:
+      operationId: getOrganizer
+      tags:
+      - organizers
+      summary: Approval status and programs of an organizer (S5B:N-08)
+      description: Only approved organizers are returned.
+      parameters:
+      - name: organizer_id
+        in: path
+        required: true
+        description: User ID of the organizer
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The organizer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organizer'
+              example:
+                organizer_id: 2
+                status: approved
+                programs:
+                - program_id: 11
+                  title: نان‌پزی با خانواده روستایی
+                  category: food
+                  organizer_id: 2
+        '404':
+          description: No approved organizer has this ID.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/Error
+              example:
+                detail: Not found.
+  /organizers/{organizer_id}/sessions:
+    get:
+      operationId: listOrganizerSessions
+      tags:
+      - organizers
+      summary: Sessions of an organizer (S5B:N-08)
+      description: All sessions that have been published, including cancelled and held ones, newest start
+        first.
+      parameters:
+      - name: organizer_id
+        in: path
+        required: true
+        description: User ID of the organizer
+        schema:
+          type: integer
+          format: int64
+      - $ref: ../_shared/components.yaml#/components/parameters/Page
+      - $ref: ../_shared/components.yaml#/components/parameters/PageSize
+      responses:
+        '200':
+          description: One page of sessions
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: ../_shared/components.yaml#/components/schemas/Page
+                - type: object
+                  properties:
+                    results:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Session'
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                - session_id: 500
+                  program_id: 11
+                  title: نان‌پزی با خانواده روستایی
+                  category: food
+                  starts_at: '2027-04-30T08:00:00+03:30'
+                  ends_at: '2027-04-30T18:00:00+03:30'
+                  place_id: 4907
+                  capacity: 8
+                  remaining_capacity: 4
+                  status: published
+        '404':
+          description: No approved organizer has this ID.
+          content:
+            application/json:
+              schema:
+                $ref: ../_shared/components.yaml#/components/schemas/Error
+              example:
+                detail: Not found.
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: ../_shared/components.yaml#/components/securitySchemes/bearerAuth
+  schemas:
+    Session:
+      type: object
+      required:
+      - session_id
+      - program_id
+      - title
+      - category
+      - starts_at
+      - ends_at
+      - place_id
+      - capacity
+      - remaining_capacity
+      - status
+      properties:
+        session_id:
+          type: integer
+          format: int64
+        program_id:
+          type: integer
+          format: int64
+          description: ID of the event or program the session belongs to
+        title:
+          type: string
+        category:
+          type: string
+          enum:
+          - culture
+          - nature
+          - food
+          - craft
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        place_id:
+          type: integer
+          format: int64
+          description: C1 place ID
+        capacity:
+          type:
+          - integer
+          - 'null'
+          description: null for events without registration
+        remaining_capacity:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - published
+          - cancelling
+          - cancelled
+          - held
+    Program:
+      type: object
+      required:
+      - program_id
+      - title
+      - category
+      - organizer_id
+      properties:
+        program_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        category:
+          type: string
+          enum:
+          - culture
+          - nature
+          - food
+          - craft
+        organizer_id:
+          type: integer
+          format: int64
+          description: User ID of the organizer
+    ReviewPermit:
+      type: object
+      required:
+      - permit
+      - expires_at
+      properties:
+        permit:
+          type: string
+          description: 'Compact JWT signed with EdDSA (Ed25519); the header has kid. Claims: iss (''s3''),
+            sub (user ID as a string), aud (''s5a'' or ''s5b''), jti (unique permit ID), iat, exp (iat
+            + 60 days), program_id, session_id, organizer_id, place_id (C1 place of the session). The
+            receiver checks the signature, iss, aud, exp, and that sub is the user sending the review.'
+        expires_at:
+          type: string
+          format: date-time
+    KeySet:
+      type: object
+      required:
+      - keys
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            required:
+            - kty
+            - crv
+            - kid
+            - x
+            properties:
+              kty:
+                type: string
+              crv:
+                type: string
+              alg:
+                type: string
+              use:
+                type: string
+              kid:
+                type: string
+              x:
+                type: string
+    Organizer:
+      type: object
+      required:
+      - organizer_id
+      - status
+      - programs
+      properties:
+        organizer_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - approved
+        programs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Program'
+    SessionSlot:
+      type: object
+      required:
+      - starts_at
+      - ends_at
+      - place_id
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        place_id:
+          type: integer
+          format: int64
+    SessionCancelled:
+      type: object
+      required:
+      - event_id
+      - version
+      - session_id
+      - program_id
+      - organizer_id
+      - changed_at
+      - change_type
+      - reason
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          description: Unique ID of this notification; ignore repeats
+        version:
+          type: integer
+          description: Grows with each change of the session; ignore a lower version than the one already
+            applied
+        session_id:
+          type: integer
+          format: int64
+        program_id:
+          type: integer
+          format: int64
+        organizer_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        changed_at:
+          type: string
+          format: date-time
+        change_type:
+          type: string
+          enum:
+          - cancelled
+        reason:
+          type: string
+    SessionRescheduled:
+      type: object
+      required:
+      - event_id
+      - version
+      - session_id
+      - program_id
+      - organizer_id
+      - changed_at
+      - change_type
+      - previous
+      - current
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          description: Unique ID of this notification; ignore repeats
+        version:
+          type: integer
+          description: Grows with each change of the session; ignore a lower version than the one already
+            applied
+        session_id:
+          type: integer
+          format: int64
+        program_id:
+          type: integer
+          format: int64
+        organizer_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        changed_at:
+          type: string
+          format: date-time
+        change_type:
+          type: string
+          enum:
+          - rescheduled
+        previous:
+          $ref: '#/components/schemas/SessionSlot'
+        current:
+          $ref: '#/components/schemas/SessionSlot'
+webhooks:
+  sessionCancelled:
+    post:
+      operationId: sessionCancelled
+      tags:
+      - sessions
+      summary: A published session was cancelled
+      description: Sent by S3 to the URL registered by each consumer (S5B:N-08; also offered to S2, S4,
+        S5A). Any 2xx confirms delivery; otherwise S3 retries at least every 5 minutes for 24 hours.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCancelled'
+            example:
+              event_id: 6f1c2a9e-3b7d-4c51-9a10-2f0d8e5b7aa1
+              version: 2
+              session_id: 500
+              program_id: 11
+              organizer_id: 2
+              changed_at: '2027-04-25T10:00:00+03:30'
+              change_type: cancelled
+              reason: بارش برف
+      responses:
+        '204':
+          description: Received
+  sessionRescheduled:
+    post:
+      operationId: sessionRescheduled
+      tags:
+      - sessions
+      summary: Time or place of a published session changed
+      description: Sent by S3 to the URL registered by each consumer (S5B:N-08; also offered to S2, S4,
+        S5A). Any 2xx confirms delivery; otherwise S3 retries at least every 5 minutes for 24 hours.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionRescheduled'
+            example:
+              event_id: 6f1c2a9e-3b7d-4c51-9a10-2f0d8e5b7aa1
+              version: 2
+              session_id: 500
+              program_id: 11
+              organizer_id: 2
+              changed_at: '2027-04-25T10:00:00+03:30'
+              change_type: rescheduled
+              previous:
+                starts_at: '2027-04-30T08:00:00+03:30'
+                ends_at: '2027-04-30T18:00:00+03:30'
+                place_id: 4907
+              current:
+                starts_at: '2027-05-07T08:00:00+03:30'
+                ends_at: '2027-05-07T18:00:00+03:30'
+                place_id: 4907
+      responses:
+        '204':
+          description: Received
