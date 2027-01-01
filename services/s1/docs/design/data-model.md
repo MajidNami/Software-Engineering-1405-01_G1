@@ -208,7 +208,7 @@ erDiagram
 
 | `id` | `contract_version_id` | `name` | `data_type` | `role` |
 | --- | --- | --- | --- | --- |
-| 31 | 12 | name | string | none |
+| 31 | 12 | title | string | none |
 | 32 | 12 | built_year | integer | time_from |
 
 ### `s1_content_event`
