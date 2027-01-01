@@ -16,6 +16,6 @@ For Django, [`new-service`](local-run.md#start-your-service) creates a project t
 
 ## Reproduce CI
 
-Use `python scripts/se.py build s4` for an image build including the test profile. Use `python scripts/se.py test s4` to build, run the test container and start the runtime services. The CLI waits up to 180 seconds for Compose readiness, then retries the HTTP probe for 45 seconds. It removes the temporary test project's containers and volumes on exit. Stop an existing stack using the same ports first.
+Use `python scripts/se.py build s4` for an image build including the test profile. Use `python scripts/se.py test s4` to build, run the test container and start the runtime services. The CLI waits up to 180 seconds for Compose readiness, then retries the HTTP probe for 45 seconds. It removes the temporary test project's containers, images and volumes on exit. Stop an existing stack using the same ports first.
 
 Run `docker compose up --build` inside your team folder for standalone development. Use `docker compose down` there to stop it. Run the course CLI from the repository root for [combined runs](local-run.md). Local development data persists across normal shutdowns.

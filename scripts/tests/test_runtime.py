@@ -65,6 +65,7 @@ class Runtime(unittest.TestCase):
         self.assertEqual(self.verify(), 0)
         self.http.request.assert_called_once_with("GET", "/health/")
         self.assertIn("down", self.calls[-1])
+        self.assertIn("--rmi", self.calls[-1])
         self.assertEqual(json.loads((self.export / "images.json").read_text()), {
             "s1-web": "sha256:" + "a" * 64,
             "s1-worker": "sha256:" + "b" * 64,
@@ -77,6 +78,11 @@ class Runtime(unittest.TestCase):
         self.assertEqual(sum("build" in cmd for cmd in self.calls), 1)
         self.assertEqual(sum("push" in cmd for cmd in self.calls), 2)
         self.assertIn("ghcr.io/course/se1-s1-worker@sha256:" + "c" * 64, summary.read_text())
+
+    def test_down_works_with_an_invalid_project(self):
+        (self.root / "s1/compose.yaml").write_text("servicez: {}")
+        self.assertEqual(se.main(["down"]), 0)
+        self.assertEqual(self.calls, [["docker", "compose", "-p", "se1", "down", "--remove-orphans"]])
 
     def test_failed_test_stops_before_health_and_cleans_up(self):
         self.failed_test = True

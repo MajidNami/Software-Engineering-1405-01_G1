@@ -153,6 +153,11 @@ def health(team):
         time.sleep(2)
 
 
+def down():
+    # By project name, so that an invalid compose.yaml of one team cannot block it.
+    subprocess.run(["docker", "compose", "-p", "se1", "down", "--remove-orphans"], cwd=catalog.ROOT, check=True)
+
+
 def execute(teams, action, export=None):
     ephemeral = action in {"test", "integration"}
     name = f"se1-check-{uuid.uuid4().hex[:12]}" if ephemeral else "se1"
@@ -162,8 +167,6 @@ def execute(teams, action, export=None):
 
         if action == "validate":
             print("Compose OK:", ", ".join(t.folder for t in teams))
-        elif action == "down":
-            run("down", "--remove-orphans")
         elif action == "up":
             run("up", "-d", "--build")
         else:
@@ -190,10 +193,17 @@ def execute(teams, action, export=None):
                     release.save(cmd, teams[0], export)
             finally:
                 if ephemeral:
-                    run("--profile", "test", "down", "-v", "--remove-orphans")
+                    run("--profile", "test", "down", "-v", "--rmi", "local", "--remove-orphans")
 
 
 def command(args):
+    if args.command == "down":
+        try:
+            down()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            print(f"Compose failed: {exc}")
+            return 1
+        return 0
     cat = catalog.load()
     names = getattr(args, "services", [])
     teams = cat.folder_teams
